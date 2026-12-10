@@ -1,6 +1,7 @@
 // 잠금 설정(하루 한계·잠금 시간·잠근 앱·공부 앱). Android 에서는 네이티브 저장소가 단일 원본이고
 // 접근성 서비스가 같은 값을 읽어 앱을 막는다. 네이티브가 없으면(웹·iOS) 메모리에만 둔다.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import * as fake from '@/data/fake';
 
@@ -41,7 +42,7 @@ const DEFAULTS: Settings = {
   studyNames: FokkoUsage ? {} : Object.fromEntries(fake.allApps.map((a) => [a.id, a.name])),
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),
   peekUntil: 0,
-  nudges: { appHopping: false, videoSkipping: false, shortsReels: true, webtoon: true, level: 1, webtoonEps: 3, webtoonGapMin: 10 },
+  nudges: { appHopping: false, videoSkipping: false, shortsReels: false, webtoon: false, level: 1, webtoonEps: 3, webtoonGapMin: 10 },
   task: fake.nowTask,
   focus: null,
   focusLog: [],
@@ -88,9 +89,22 @@ export function useSettings(): Settings {
 
 export const fmtTime = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
-export function accessibilityState(): 'on' | 'off' | 'none' {
+/** on: 켜져 돌고 있음 · off: 꺼짐 · stalled: 켜져 있는데 서비스가 1분 넘게 안 돎(앱 업데이트 뒤 다시 안 붙는 경우) · none: Android 아님 */
+export function accessibilityState(now = Date.now()): 'on' | 'off' | 'stalled' | 'none' {
   if (!FokkoUsage) return 'none';
-  return FokkoUsage.isAccessibilityEnabled() ? 'on' : 'off';
+  if (!FokkoUsage.isAccessibilityEnabled()) return 'off';
+  return now - FokkoUsage.getServiceBeat() > 60_000 ? 'stalled' : 'on';
+}
+
+/** 접근성 서비스 상태. 설정에서 돌아올 때마다 다시 본다. */
+export function useAccessibilityState() {
+  const [a11y, setA11y] = useState(() => accessibilityState());
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setA11y(accessibilityState()); });
+    const t = setInterval(() => setA11y(accessibilityState()), 30_000);
+    return () => { sub.remove(); clearInterval(t); };
+  }, []);
+  return a11y;
 }
 
 export function openAccessibilitySettings() {

@@ -10,6 +10,7 @@ import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missio
 import { focusMinutesToday, nowTask } from '@/data/fake';
 import { fmtTime, focusMinutesTodayOf, updateSettings, useSettings } from '@/data/settings';
 import { openUsageAccessSettings, useToday } from '@/data/usage';
+import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
 const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중이야.' } as const;
 
@@ -55,11 +56,12 @@ export default function Today() {
         <IconButton label="설정" onPress={() => router.push('/nudge-settings')}><Settings size={20} color={color.ink} /></IconButton>
       </View>
 
+      <AccessibilityCard />
       {needsAccess ? (
         <Press onPress={openUsageAccessSettings} label="사용 정보 접근 허용">
           <Card tone="dark" style={{ gap: space.xs }}>
             <Text v="bodyStrong" c={color.onDark}>사용 시간을 재려면 허용이 필요해요</Text>
-            <Text v="label" c={color.inkFaint}>설정 → 사용 정보 접근 → Fokko 켜기. 앱 이름과 시간만 보고 화면 내용은 읽지 않아요.</Text>
+            <Text v="label" c={color.inkFaint}>설정 → 사용 정보 접근 → Fokko 켜기. 어떤 앱을 몇 분 썼는지만 보고, 기기 밖으로 보내지 않아요.</Text>
           </Card>
         </Press>
       ) : null}

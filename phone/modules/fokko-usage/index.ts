@@ -10,6 +10,7 @@ type FokkoUsageNative = {
   setConfig(json: string): void;
   getConfig(): string | null;
   isAccessibilityEnabled(): boolean;
+  getServiceBeat(): number;
   openAccessibilitySettings(): void;
   getToday(): Promise<TodayUsage>;
   getMinutesToday(packages: string[]): Record<string, number>;

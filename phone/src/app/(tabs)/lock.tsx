@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
-import { AppState, View } from 'react-native';
+import { Switch, View } from 'react-native';
 import { BookOpen, ChevronRight, Hourglass, Plus, Timer } from 'lucide-react-native';
 import { AppIcon, Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
 import { lockedApps } from '@/data/fake';
-import { accessibilityState, fmtTime, openAccessibilitySettings, useSettings } from '@/data/settings';
-import { useEffect, useState } from 'react';
+import { fmtTime, updateSettings, useSettings } from '@/data/settings';
+import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -23,23 +23,11 @@ function DayStrip({ start, end }: { start: number; end: number }) {
 
 export default function LockTab() {
   const { limitMin, schedules, study, studyNames } = useSettings();
-  const [a11y, setA11y] = useState(accessibilityState);
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setA11y(accessibilityState()); });
-    return () => sub.remove();
-  }, []);
   return (
     <Screen>
       <Text v="title">잠금</Text>
 
-      {a11y === 'off' ? (
-        <Press onPress={openAccessibilitySettings} label="앱 잠금 켜기">
-          <Card tone="dark" style={{ gap: space.xs }}>
-            <Text v="bodyStrong" c={color.onDark}>앱을 잠그려면 “Fokko 앱 잠금”을 켜 주세요</Text>
-            <Text v="label" c={color.inkFaint}>설정 → 접근성 → 설치된 앱 → Fokko 앱 잠금. 앞에 뜬 앱 이름만 확인하고 화면 내용은 읽지 않아요.</Text>
-          </Card>
-        </Press>
-      ) : null}
+      <AccessibilityCard />
 
       <Press onPress={() => router.push('/limit')} label="하루 한계 바꾸기">
         <Card style={{ gap: space.s }}>
@@ -57,17 +45,22 @@ export default function LockTab() {
         {schedules.map((s) => (
           <Press key={s.id} onPress={() => router.push({ pathname: '/schedule', params: { id: s.id } })} label={s.name}>
             <Card style={{ gap: space.m }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                <Text v="bodyStrong">{s.name}</Text>
-                <Text v="label" num c={color.inkSub}>{fmtTime(s.startMin)} → {fmtTime(s.endMin)}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text v="bodyStrong" c={s.on ? color.ink : color.inkFaint}>{s.name}{s.on ? '' : ' · 꺼짐'}</Text>
+                  <Text v="label" num c={color.inkSub}>{fmtTime(s.startMin)} → {fmtTime(s.endMin)}</Text>
+                </View>
+                <Switch accessibilityLabel={`${s.name} 켜기`} value={s.on} onValueChange={(on) => updateSettings({ schedules: schedules.map((x) => (x.id === s.id ? { ...x, on } : x)) })} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" />
               </View>
-              <DayStrip start={s.startMin} end={s.endMin} />
-              <View style={{ flexDirection: 'row', gap: 6 }}>
-                {DAYS.map((d, i) => (
-                  <View key={d} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.ink : color.surfaceMuted }}>
-                    <Text v="caption" c={s.days.includes(i) ? color.onDark : color.inkFaint}>{d}</Text>
-                  </View>
-                ))}
+              <View style={{ gap: space.m, opacity: s.on ? 1 : 0.4 }}>
+                <DayStrip start={s.startMin} end={s.endMin} />
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {DAYS.map((d, i) => (
+                    <View key={d} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.ink : color.surfaceMuted }}>
+                      <Text v="caption" c={s.days.includes(i) ? color.onDark : color.inkFaint}>{d}</Text>
+                    </View>
+                  ))}
+                </View>
               </View>
             </Card>
           </Press>

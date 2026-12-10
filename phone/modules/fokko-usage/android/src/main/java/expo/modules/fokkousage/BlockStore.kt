@@ -21,6 +21,10 @@ object BlockStore {
     usedCache = null
   }
 
+  /** 서비스가 살아 있다는 표시(15초마다). 켜져 있는데 오래됐으면 '멈춤'(앱 업데이트 뒤 다시 안 붙는 경우 등). */
+  fun beat(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("beat", System.currentTimeMillis()).apply()
+  fun lastBeat(c: Context): Long = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("beat", 0L)
+
   fun getConfig(c: Context): String? = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
 
   fun config(c: Context): JSONObject? = getConfig(c)?.let { runCatching { JSONObject(it) }.getOrNull() }

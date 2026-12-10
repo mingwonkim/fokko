@@ -31,6 +31,9 @@ class FokkoUsageModule : Module() {
       enabled.split(':').any { it.equals(me, ignoreCase = true) }
     }
 
+    /** 접근성 서비스가 마지막으로 살아 있던 시각(ms), 없으면 0 */
+    Function("getServiceBeat") { BlockStore.lastBeat(context).toDouble() }
+
     Function("openAccessibilitySettings") {
       context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
