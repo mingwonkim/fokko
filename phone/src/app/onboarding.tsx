@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, EyeOff, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
+import { getSettings, updateSettings } from '@/data/settings';
 
-const STEPS = 7;
+const STEPS = 8;
 const ANSWERS = [120, 180, 240, 300, 360, 480];
 
 export default function Onboarding() {
@@ -16,6 +17,11 @@ export default function Onboarding() {
   const [step, setStep] = useState(Number(params.step ?? 1));
   const [answer, setAnswer] = useState(240);
   const next = () => (step < STEPS ? setStep(step + 1) : router.replace('/'));
+  // 마지막 단계: 실험 개입(기본 꺼짐)을 한 번에 켠다. 빠른 앱 전환은 화면을 안 읽으니 따로 묻지 않는다.
+  const turnOnWatching = () => {
+    updateSettings({ nudges: { ...getSettings().nudges, shortsReels: true, videoSkipping: true, webtoon: true } });
+    router.replace('/');
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: step === 1 ? stateTint.clear : color.bg, paddingHorizontal: space.gutter }}>
@@ -23,7 +29,7 @@ export default function Onboarding() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 52 }}>
           <IconButton label="뒤로" onPress={() => setStep(step - 1)}><ChevronLeft size={22} color={color.ink} /></IconButton>
           <View style={{ flex: 1 }}><Bar ratio={(step - 1) / (STEPS - 1)} h={6} fill={color.ink} /></View>
-          {step >= 6 ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
+          {step >= 6 && step < STEPS ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
         </View>
       ) : null}
 
@@ -117,9 +123,38 @@ export default function Onboarding() {
             </View>
           </>
         )}
+        {step === 8 && (
+          <>
+            <Mascot mood="ask" size={96} />
+            <Text v="title">쇼츠·릴스·웹툰 연속 시청{'\n'}막기, 켤까요?</Text>
+            <Text v="body" c={color.inkSub}>쇼츠·릴스를 3분 넘게 보거나, 영상을 자꾸 넘기거나, 웹툰을 3화 연달아 보면 Fokko가 한 번 물어봐요.</Text>
+            <Card style={{ gap: space.l }}>
+              {[
+                [ScanEye, '켜면 화면을 조금 읽어요', '유튜브·인스타에서 쇼츠·릴스 화면인지, 웹툰 앱에서 회차 화면이 열렸는지만 확인해요'],
+                [EyeOff, '본 내용은 남기지 않아요', '무슨 영상·웹툰을 봤는지 저장하거나 보내지 않아요'],
+              ].map(([Icon, t, d]) => {
+                const I = Icon as typeof Smartphone;
+                return (
+                  <View key={t as string} style={{ flexDirection: 'row', gap: space.m }}>
+                    <I size={22} color={color.accent} />
+                    <View style={{ flex: 1, gap: 2 }}><Text v="bodyStrong">{t as string}</Text><Text v="label" c={color.inkSub}>{d as string}</Text></View>
+                  </View>
+                );
+              })}
+            </Card>
+            <Text v="caption" c={color.inkFaint}>실험 기능이라 앱이 업데이트되면 가끔 못 알아챌 수 있어요. 설정 › 캐릭터가 말려 주기에서 언제든 끄고 켤 수 있어요. iPhone은 사파리 확장으로 사파리 안에서만 돼요.</Text>
+          </>
+        )}
       </View>
       <View style={{ paddingBottom: space.xl, gap: space.s }}>
-        <Button kind="dark" title={step === 1 ? '시작하기' : step === 4 ? '권한 허용하러 가기' : step === STEPS ? '다 됐어요' : '다음'} onPress={next} />
+        {step === STEPS ? (
+          <>
+            <Button kind="dark" title="켜기" onPress={turnOnWatching} />
+            <Button kind="ghost" title="나중에" onPress={next} />
+          </>
+        ) : (
+          <Button kind="dark" title={step === 1 ? '시작하기' : step === 4 ? '권한 허용하러 가기' : '다음'} onPress={next} />
+        )}
       </View>
     </SafeAreaView>
   );
