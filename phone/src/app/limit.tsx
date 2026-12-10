@@ -5,9 +5,10 @@ import Animated, { SlideInDown } from 'react-native-reanimated';
 import { Button, Chip, Press, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes, LIMIT_LADDER } from '@/domain/rules';
-import { limitMin } from '@/data/fake';
+import { updateSettings, useSettings } from '@/data/settings';
 
 export default function LimitSheet() {
+  const { limitMin } = useSettings();
   const [v, setV] = useState(limitMin);
   return (
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -30,7 +31,7 @@ export default function LimitSheet() {
             );
           })}
         </View>
-        <Button kind="dark" title="이걸로 할게요" onPress={() => router.back()} />
+        <Button kind="dark" title="이걸로 할게요" onPress={() => { updateSettings({ limitMin: v }); router.back(); }} />
       </Animated.View>
     </View>
   );

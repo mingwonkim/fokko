@@ -7,6 +7,10 @@ export type LaunchableApp = { packageName: string; label: string; icon: string }
 type FokkoUsageNative = {
   hasUsageAccess(): boolean;
   openUsageAccessSettings(): void;
+  setConfig(json: string): void;
+  getConfig(): string | null;
+  isAccessibilityEnabled(): boolean;
+  openAccessibilitySettings(): void;
   getToday(): Promise<TodayUsage>;
   getMinutesToday(packages: string[]): Record<string, number>;
   getDailyScreen(days: number): number[];

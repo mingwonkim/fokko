@@ -13,4 +13,20 @@
             <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
+
+    <application>
+        <!-- 잠근 앱 감지: 앞에 뜬 앱의 패키지 이름만 확인한다 (화면 내용은 읽지 않음) -->
+        <service
+            android:name="expo.modules.fokkousage.FokkoBlockService"
+            android:exported="false"
+            android:label="@string/block_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/fokko_block_service" />
+        </service>
+    </application>
 </manifest>

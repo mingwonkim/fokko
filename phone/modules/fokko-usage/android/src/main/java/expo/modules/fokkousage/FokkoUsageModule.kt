@@ -1,5 +1,6 @@
 package expo.modules.fokkousage
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -19,6 +20,20 @@ class FokkoUsageModule : Module() {
     Name("FokkoUsage")
 
     Function("hasUsageAccess") { UsageStore.hasUsageAccess(context) }
+
+    /** 잠금 설정 저장(앱 재시작·접근성 서비스가 읽는 단일 원본) */
+    Function("setConfig") { json: String -> BlockStore.setConfig(context, json) }
+    Function("getConfig") { BlockStore.getConfig(context) }
+
+    Function("isAccessibilityEnabled") {
+      val me = ComponentName(context, FokkoBlockService::class.java).flattenToString()
+      val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+      enabled.split(':').any { it.equals(me, ignoreCase = true) }
+    }
+
+    Function("openAccessibilitySettings") {
+      context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
 
     Function("openUsageAccessSettings") {
       context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

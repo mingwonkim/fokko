@@ -7,12 +7,13 @@ import { Bar, Card, Chip, IconButton, Press, Screen, Text } from '@/ui/kit';
 import { color, radius, size, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
-import { focusMinutesToday, limitMin, nowTask, schedules } from '@/data/fake';
+import { focusMinutesToday, nowTask } from '@/data/fake';
+import { fmtTime, useSettings } from '@/data/settings';
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 
 const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중이야.' } as const;
 
-function MissionBars({ focus, used }: { focus: number; used: number }) {
+function MissionBars({ focus, used, limitMin }: { focus: number; used: number; limitMin: number }) {
   const max = Math.max(limitMin, focus, used, 1);
   const done = missionDone(focus, used);
   return (
@@ -36,6 +37,8 @@ function MissionBars({ focus, used }: { focus: number; used: number }) {
 export default function Today() {
   const { focus: f } = useLocalSearchParams<{ focus?: string }>();
   const { usage: today, live, needsAccess } = useToday();
+  const { limitMin, schedules } = useSettings();
+  const next = schedules.find((s) => s.on);
   const focus = f ? Number(f) : live || needsAccess ? 0 : focusMinutesToday;
   const used = countedMinutes(today);
   const state = mascotWithFocus(used, limitMin, focus);
@@ -81,7 +84,7 @@ export default function Today() {
         <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={132} />
       </View>
 
-      <MissionBars focus={focus} used={used} />
+      <MissionBars focus={focus} used={used} limitMin={limitMin} />
 
       <Press onPress={() => router.push('/focus')} label="집중 시작">
         <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
@@ -101,10 +104,12 @@ export default function Today() {
         <TextInput value={task} onChangeText={setTask} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkFaint} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
       </View>
 
-      <Card tone="muted" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <Moon size={20} color={color.inkSub} />
-        <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{schedules[0].start}부터 {schedules[0].name} 잠금 · 공부 앱은 열려요</Text>
-      </Card>
+      {next ? (
+        <Card tone="muted" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+          <Moon size={20} color={color.inkSub} />
+          <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{fmtTime(next.startMin)}부터 {next.name} 잠금 · 공부 앱은 열려요</Text>
+        </Card>
+      ) : null}
     </Screen>
   );
 }

@@ -1,17 +1,18 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { BookOpen, ChevronRight, Hourglass, Plus, Timer } from 'lucide-react-native';
 import { AppIcon, Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
-import { allApps, limitMin, lockedApps, schedules, studyAppIds } from '@/data/fake';
+import { allApps, lockedApps, studyAppIds } from '@/data/fake';
+import { accessibilityState, fmtTime, openAccessibilitySettings, useSettings } from '@/data/settings';
+import { useEffect, useState } from 'react';
 
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
-function DayStrip({ start, end }: { start: string; end: string }) {
+function DayStrip({ start, end }: { start: number; end: number }) {
   // 하루 24칸 막대에 잠금 구간 표시(자정 넘김 포함)
-  const toH = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3)) / 60;
-  const s = toH(start), e = toH(end);
+  const s = start / 60, e = end / 60;
   const segs = s < e ? [[s, e]] : [[s, 24], [0, e]];
   return (
     <View style={{ height: 8, borderRadius: 4, backgroundColor: color.surfaceMuted, overflow: 'hidden' }}>
@@ -22,9 +23,24 @@ function DayStrip({ start, end }: { start: string; end: string }) {
 
 export default function LockTab() {
   const study = allApps.filter((a) => studyAppIds.includes(a.id));
+  const { limitMin, schedules } = useSettings();
+  const [a11y, setA11y] = useState(accessibilityState);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setA11y(accessibilityState()); });
+    return () => sub.remove();
+  }, []);
   return (
     <Screen>
       <Text v="title">잠금</Text>
+
+      {a11y === 'off' ? (
+        <Press onPress={openAccessibilitySettings} label="앱 잠금 켜기">
+          <Card tone="dark" style={{ gap: space.xs }}>
+            <Text v="bodyStrong" c={color.onDark}>앱을 잠그려면 “Fokko 앱 잠금”을 켜 주세요</Text>
+            <Text v="label" c={color.inkFaint}>설정 → 접근성 → 설치된 앱 → Fokko 앱 잠금. 앞에 뜬 앱 이름만 확인하고 화면 내용은 읽지 않아요.</Text>
+          </Card>
+        </Press>
+      ) : null}
 
       <Press onPress={() => router.push('/limit')} label="하루 한계 바꾸기">
         <Card style={{ gap: space.s }}>
@@ -40,13 +56,13 @@ export default function LockTab() {
 
       <Section title="잠금 시간" action={<Press onPress={() => router.push('/schedule')} label="잠금 시간 추가"><Plus size={22} color={color.ink} /></Press>}>
         {schedules.map((s) => (
-          <Press key={s.id} onPress={() => router.push('/schedule')} label={s.name}>
+          <Press key={s.id} onPress={() => router.push({ pathname: '/schedule', params: { id: s.id } })} label={s.name}>
             <Card style={{ gap: space.m }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
                 <Text v="bodyStrong">{s.name}</Text>
-                <Text v="label" num c={color.inkSub}>{s.start} → {s.end}</Text>
+                <Text v="label" num c={color.inkSub}>{fmtTime(s.startMin)} → {fmtTime(s.endMin)}</Text>
               </View>
-              <DayStrip start={s.start} end={s.end} />
+              <DayStrip start={s.startMin} end={s.endMin} />
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {DAYS.map((d, i) => (
                   <View key={d} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.ink : color.surfaceMuted }}>
