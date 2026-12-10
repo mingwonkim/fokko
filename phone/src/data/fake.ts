@@ -1,10 +1,10 @@
 // 1차안 가짜 데이터. 네이티브 측정·잠금 연결 전까지 화면은 이것만 본다.
 import type { Usage } from '@/domain/rules';
 
-export const today: Usage = { screenOnMin: 152, callMin: 6, fokkoFocusMin: 50, studyMin: 26 };
+export const today: Usage = { screenOnMin: 232, callMin: 6, fokkoFocusMin: 50, studyMin: 26 };
 export const limitMin = 180;
 export const peeksUsed = 1;
-export const focusMinutesToday = 75;
+export const focusMinutesToday = 40;
 
 export const nowTask = '영단어 Day 12 외우기';
 

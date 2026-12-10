@@ -1,17 +1,41 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { View } from 'react-native';
 import { Moon, Play, Settings } from 'lucide-react-native';
 import { Bar, Card, Chip, IconButton, Press, Screen, Text } from '@/ui/kit';
 import { color, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
-import { countedMinutes, excludedMinutes, formatMinutes, mascotState, remainingMinutes } from '@/domain/rules';
-import { limitMin, nowTask, schedules, today } from '@/data/fake';
+import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
+import { focusMinutesToday, limitMin, nowTask, schedules, today } from '@/data/fake';
 
-const LINES = { clear: '오늘 좋다. 이대로 가자', calm: '반 정도 썼어. 아직 여유 있어', sleepy: '조금 쉬어 갈까?', tired: '거의 다 왔어', asleep: '오늘은 여기까지. 내일 또 보자', focus: '집중 중이야' } as const;
+const LINES = { clear: '탱탱! 오늘 좋다', calm: '반 정도 썼어. 아직 말랑해', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중' } as const;
+
+function MissionBars({ focus, used }: { focus: number; used: number }) {
+  const max = Math.max(focus, used, 1);
+  const done = missionDone(focus, used);
+  return (
+    <Card style={{ gap: space.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text v="bodyStrong">오늘의 미션</Text>
+        {done ? <Animated.View entering={ZoomIn.springify().damping(12)}><Chip tone="good" text="완료!" /></Animated.View> : <Text v="label" c={color.inkSub}>{formatMinutes(used - focus)} 더 집중하면 완료</Text>}
+      </View>
+      <Text v="label" c={color.inkSub}>집중한 시간이 폰 쓴 시간을 따라잡으면 성공</Text>
+      {[['집중', focus, color.good], ['폰', used, color.inkFaint]].map(([t, v, c]) => (
+        <View key={t as string} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+          <Text v="label" style={{ width: 28 }}>{t as string}</Text>
+          <View style={{ flex: 1 }}><Bar ratio={(v as number) / max} fill={c as string} h={12} /></View>
+          <Text v="label" num lines={1} style={{ width: 84, textAlign: 'right' }}>{formatMinutes(v as number)}</Text>
+        </View>
+      ))}
+    </Card>
+  );
+}
 
 export default function Today() {
+  const { focus: f } = useLocalSearchParams<{ focus?: string }>();
+  const focus = f ? Number(f) : focusMinutesToday;
   const used = countedMinutes(today);
-  const state = mascotState(used, limitMin);
+  const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
   return (
     <Screen bg={stateTint[state]}>
@@ -24,7 +48,7 @@ export default function Today() {
         <View style={{ backgroundColor: color.surface, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 }}>
           <Text v="label">{LINES[state]}</Text>
         </View>
-        <Mascot mood={state} size={168} />
+        <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={168} />
       </View>
 
       <Card>
@@ -40,6 +64,8 @@ export default function Today() {
           <Chip tone="good" text={`집중·공부 앱 ${formatMinutes(excludedMinutes(today) - today.callMin)}은 계산에서 빠졌어요`} />
         </View>
       </Card>
+
+      <MissionBars focus={focus} used={used} />
 
       <Press onPress={() => router.push('/focus')} label="집중 시작">
         <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>

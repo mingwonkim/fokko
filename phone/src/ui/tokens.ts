@@ -52,3 +52,12 @@ export const motion = {
   sheet: { damping: 22, stiffness: 220 },
   pressScale: 0.97,
 } as const;
+
+export const mascotColor = {
+  body: '#FFB59A',
+  cheek: '#FF8E7A',
+  ink: '#2A2126',
+  line: '#E0866B',
+  shadow: 'rgba(42,33,38,0.08)',
+  prop: '#FFFFFF',
+} as const;
