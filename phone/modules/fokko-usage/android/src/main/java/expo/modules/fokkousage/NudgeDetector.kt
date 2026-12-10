@@ -60,11 +60,11 @@ object NudgeDetector {
   }
 
   /** 유튜브·인스타 화면 내용이 바뀔 때 — 2초에 한 번만 확인 */
-  fun onContent(c: Context, pkg: String, root: AccessibilityNodeInfo?, cfg: JSONObject): String? {
+  fun onContent(c: Context, pkg: String, root: AccessibilityNodeInfo?, cfg: JSONObject, force: Boolean = false): String? {
     if (pkg != YT && pkg != IG) return null
     val n = cfg.optJSONObject("nudges") ?: return null
     val now = System.currentTimeMillis()
-    if (now - lastContentCheck < 2000) return null
+    if (!force && now - lastContentCheck < 2000) return null
     lastContentCheck = now
     root ?: return null
     val level = n.optInt("level", 1)
@@ -88,6 +88,13 @@ object NudgeDetector {
       }
     }
     return null
+  }
+
+  /** 쇼츠·릴스를 보는 중이면 문턱까지 남은 ms(가만히 한 편만 봐도 화면 변화 없이 확인하려고), 아니면 null */
+  fun msUntilShortsDue(cfg: JSONObject): Long? {
+    if (shortsSince == 0L) return null
+    val level = cfg.optJSONObject("nudges")?.optInt("level", 1) ?: return null
+    return maxOf(0L, shortsSince + intArrayOf(5, 3, 2)[level] * 60_000L - System.currentTimeMillis())
   }
 
   /** 쉬는 시간·하루 최대 횟수를 지키면 kind, 아니면 null */

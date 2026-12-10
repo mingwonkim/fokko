@@ -3,6 +3,8 @@ package expo.modules.fokkousage
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 
 /**
@@ -13,6 +15,13 @@ class FokkoBlockService : AccessibilityService() {
   private var lastPkg: String? = null
   private var lastAt = 0L
   private val launchers by lazy { NudgeDetector.launchers(this) }
+  private val handler = Handler(Looper.getMainLooper())
+  private val recheck = Runnable {
+    val root = rootInActiveWindow ?: return@Runnable
+    val pkg = root.packageName?.toString() ?: return@Runnable
+    val cfg = BlockStore.config(this) ?: return@Runnable
+    NudgeDetector.onContent(this, pkg, root, cfg, force = true)?.let { open("nudge?kind=$it&app=${Uri.encode(pkg)}") }
+  }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     event ?: return
@@ -22,6 +31,8 @@ class FokkoBlockService : AccessibilityService() {
       if (pkg !in NudgeDetector.CONTENT_APPS) return // 내용 변경은 유튜브·인스타만 본다
       val cfg = BlockStore.config(this) ?: return
       NudgeDetector.onContent(this, pkg, rootInActiveWindow, cfg)?.let { open("nudge?kind=$it&app=${Uri.encode(pkg)}") }
+      handler.removeCallbacks(recheck)
+      NudgeDetector.msUntilShortsDue(cfg)?.let { handler.postDelayed(recheck, it + 500) }
       return
     }
     if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
