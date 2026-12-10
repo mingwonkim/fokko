@@ -53,7 +53,7 @@ export default function NudgeSettings() {
         </View>
       </View>
       <Card tone="muted" style={{ gap: 4 }}>
-        <Text v="label" c={color.inkSub}>'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요.</Text>
+        <Text v="label" c={color.inkSub}>{"'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요."}</Text>
       </Card>
       <Press onPress={() => router.push('/safari-guide')} label="iPhone 사파리 확장 안내">
         <Text v="label" c={color.accentInk}>iPhone을 쓰나요? 사파리 확장 켜는 법 →</Text>

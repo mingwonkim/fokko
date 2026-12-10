@@ -96,7 +96,7 @@ export default function Onboarding() {
                 <View style={{ width: 48, height: 28, borderRadius: 14, backgroundColor: color.accent, padding: 3, alignItems: 'flex-end' }}><View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' }} /></View>
               </View>
             </Card>
-            <Text v="caption" c={color.inkFaint}>iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요.</Text>
+            <Text v="caption" c={color.inkFaint}>{"iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요."}</Text>
           </>
         )}
         {step === 6 && (

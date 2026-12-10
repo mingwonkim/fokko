@@ -258,6 +258,7 @@
 - [x] PRD `docs/v4/PRD.md` (docs/v2·v3는 이전 Flutter 디자인 기록이라 덮지 않고 v4로) — 4탭·온보딩·개입 5종·iOS 우회 3종·Safari 확장 1차·Android 주력·탱탱/녹음 캐릭터·오늘의 미션 반영, Expo 위치 `phone/` 제안
 - [ ] astra 설계서 `docs/v4/app-design-spec.md` — 완료 조건: codex gpt-6-astra 실행 결과 저장 (14:36 OpenAI 한도 → 16:54 재실행 예약)
 - [x] Mobbin 레퍼런스 `docs/v4/refs/` — 홈·잠금·공부 앱·기록·개입·온보딩, 검색 24회(Jomo·Finch·Headspace·Forest 등), 링크 ID 원본 대조
-- [ ] 새 캐릭터·일러스트 ≤12장 `phone/assets/` — 완료 조건: higgsfield-log 기록, 실존 캐릭터 모방 없음 (1차안은 임시 SVG 캐릭터. Dreamina 연결됨 → 5단계 생성 진행 중)
+- [x] 새 캐릭터 5단계 `phone/assets/mascot/` — Dreamina 1장(30크레딧)을 5장으로 잘라 앱 전체에 적용, 기록 `docs/v4/assets-log.md`
+- [ ] 캐릭터 추가 표정(집중·묻기·칭찬·걱정) — 완료 조건: 같은 캐릭터로 생성해 해당 화면에 적용
 - [x] Expo 앱 골격 + 주요 화면(가짜 데이터) `phone/` — 화면 21장 + GIF 4개 `docs/v4/screens/` (안드로이드 틀, 웹 내보내기로 캡처)
 - [x] Fable 피드백 받아 반영 — `docs/v4/fable-feedback.md`, 10개 중 7개 반영, 나머지는 설계서와 함께

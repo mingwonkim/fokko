@@ -41,8 +41,8 @@ export function Press({ onPress, children, style, disabled, label }: { onPress?:
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      onPressIn={() => { if (!reduce) s.value = withSpring(motion.pressScale, motion.press); }}
-      onPressOut={() => { s.value = withSpring(1, motion.press); }}>
+      onPressIn={() => { if (!reduce) s.set(withSpring(motion.pressScale, motion.press)); }}
+      onPressOut={() => { s.set(withSpring(1, motion.press)); }}>
       <Animated.View style={[a, style]}>{children}</Animated.View>
     </Pressable>
   );
