@@ -31,6 +31,9 @@ class FokkoUsageModule : Module() {
       enabled.split(':').any { it.equals(me, ignoreCase = true) }
     }
 
+    /** 항상 열려야 해서 잠글 수 없는 앱(전화·문자·설정·홈·시계 등) */
+    Function("getEssentialPackages") { BlockStore.essentialPackages(context).toList() }
+
     /** 접근성 서비스가 마지막으로 살아 있던 시각(ms), 없으면 0 */
     Function("getServiceBeat") { BlockStore.lastBeat(context).toDouble() }
 

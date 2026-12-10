@@ -70,7 +70,7 @@ class FokkoBlockService : AccessibilityService() {
     lastPkg = pkg; lastAt = now
     val cfg = BlockStore.config(this) ?: return
     if (checkBlock(pkg)) return
-    val ignore = launchers + BlockStore.commPackages(this) + BlockStore.studyPackages(cfg) + setOf("com.android.systemui", packageName)
+    val ignore = launchers + BlockStore.essentialPackages(this) + BlockStore.studyPackages(cfg) + setOf("com.android.systemui", packageName)
     NudgeDetector.onWindow(this, pkg, event.className?.toString(), cfg, ignore)?.let { open("nudge?kind=$it&app=${Uri.encode(pkg)}") }
   }
 

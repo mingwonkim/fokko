@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Button, Screen, Text, TopBar } from '@/ui/kit';
 import { color, space } from '@/ui/tokens';
 import { lockedApps } from '@/data/fake';
-import { updateSettings, useSettings } from '@/data/settings';
+import { ESSENTIAL, updateSettings, useSettings } from '@/data/settings';
 import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
 const fakeItems = lockedApps.map((a) => ({ id: a.id, name: a.name, glyph: a.glyph, color: a.color }));
@@ -12,7 +12,7 @@ const fakeItems = lockedApps.map((a) => ({ id: a.id, name: a.name, glyph: a.glyp
 export default function LockedApps() {
   const { locked, lockedNames, study } = useSettings();
   const [sel, setSel] = useState<string[]>(locked);
-  const items = useInstalledApps(study, fakeItems); // 공부 앱은 잠글 앱 후보에서 뺀다
+  const items = useInstalledApps([...study, ...ESSENTIAL], fakeItems); // 공부 앱·필수 앱(전화·설정 등)은 잠글 앱 후보에서 뺀다
   const save = () => {
     updateSettings({ locked: sel, lockedNames: { ...lockedNames, ...namesOf(items, sel) } });
     router.back();

@@ -35,6 +35,9 @@ export type Settings = {
   focusLog: { start: number; end: number }[]; // 끝난 집중(최근 14일)
 };
 
+/** 항상 열려야 해서 잠글 수 없는 앱(전화·문자·연락처·긴급·설정·홈·시계·Fokko). 네이티브가 기기 기본 앱으로 계산. */
+export const ESSENTIAL: Set<string> = new Set(FokkoUsage?.getEssentialPackages() ?? []);
+
 const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
 const DEFAULTS: Settings = {
@@ -57,7 +60,8 @@ function load(): Settings {
   if (!raw) return DEFAULTS;
   try {
     const j = JSON.parse(raw);
-    return { ...DEFAULTS, ...j.app } as Settings; // 화면용 원본은 app 에, 네이티브용 변환본은 최상위에
+    const s = { ...DEFAULTS, ...j.app } as Settings;
+    return { ...s, locked: s.locked.filter((p) => !ESSENTIAL.has(p)) }; // 예전에 저장된 필수 앱은 뺀다(네이티브도 무시) // 화면용 원본은 app 에, 네이티브용 변환본은 최상위에
   } catch {
     return DEFAULTS;
   }

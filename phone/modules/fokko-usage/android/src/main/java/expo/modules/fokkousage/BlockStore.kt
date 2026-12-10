@@ -1,6 +1,9 @@
 package expo.modules.fokkousage
 
 import android.content.Context
+import android.content.Intent
+import android.provider.AlarmClock
+import android.provider.Settings
 import android.telecom.TelecomManager
 import android.provider.Telephony
 import org.json.JSONObject
@@ -40,7 +43,7 @@ object BlockStore {
     val cfg = config(c) ?: return null
     if (pkg !in strings(cfg, "locked")) return null
     if (pkg in strings(cfg, "study")) return null
-    if (pkg in commPackages(c)) return null // 문자·전화는 항상 허용
+    if (pkg in essentialPackages(c)) return null // 전화·문자·설정·홈 등은 저장값에 들어 있어도 항상 허용
     if (cfg.optLong("focusUntil", 0L) > System.currentTimeMillis()) return "focus" // 집중 중엔 잠글 앱 모두 잠김
     val limit = cfg.optDouble("limitMin", 0.0)
     if (limit > 0 && countedMinutesToday(c, strings(cfg, "study")) >= limit) return "limit"
@@ -86,5 +89,29 @@ object BlockStore {
     val sms = Telephony.Sms.getDefaultSmsPackage(c)
     val dialer = (c.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage
     return setOfNotNull(sms, dialer)
+  }
+
+  private var essentialCache: Pair<Long, Set<String>>? = null
+
+  /** 항상 열려야 하는 앱: Fokko·전화·문자·연락처·긴급·설정·홈(런처)·시계/알람. 기본 앱이 바뀔 수 있어 10분 캐시. */
+  fun essentialPackages(c: Context): Set<String> {
+    val now = System.currentTimeMillis()
+    essentialCache?.let { (at, v) -> if (now - at < 600_000) return v }
+    val pm = c.packageManager
+    fun resolve(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
+    val v = buildSet {
+      add(c.packageName)
+      addAll(commPackages(c))
+      addAll(resolve(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)))
+      addAll(resolve(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CONTACTS)))
+      addAll(resolve(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)))
+      addAll(resolve(Intent(Intent.ACTION_DIAL)))
+      addAll(resolve(Intent(Settings.ACTION_SETTINGS)))
+      addAll(resolve(Intent(AlarmClock.ACTION_SHOW_ALARMS)))
+      addAll(resolve(Intent("com.android.phone.EmergencyDialer.DIAL")))
+      addAll(listOf("com.android.settings", "com.android.emergency", "com.google.android.apps.safetyhub", "com.android.phone", "com.android.server.telecom"))
+    }
+    essentialCache = now to v
+    return v
   }
 }

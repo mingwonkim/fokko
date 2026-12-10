@@ -1,34 +1,29 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppState, PermissionsAndroid, Platform, ScrollView, View } from 'react-native';
+import { AppState, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bell, CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
-import { accessibilityState, getSettings, openAccessibilitySettings, updateSettings } from '@/data/settings';
+import { accessibilityState, ESSENTIAL, getSettings, openAccessibilitySettings, updateSettings } from '@/data/settings';
 import { openUsageAccessSettings } from '@/data/usage';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import { allApps, lockedApps } from '@/data/fake';
 import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
-const STEPS = 9;
-const NOTIF = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
-const needsNotifAsk = Platform.OS === 'android' && Number(Platform.Version) >= 33;
+const STEPS = 8;
 
 /** 권한 상태(설정 화면에서 돌아올 때마다 다시 확인). 네이티브가 없으면(웹·iOS 시안) 항상 허용으로 본다. */
 function usePermissions() {
   const read = () => ({ usage: FokkoUsage ? FokkoUsage.hasUsageAccess() : true, a11y: accessibilityState() !== 'off' });
   const [p, setP] = useState(read);
-  const [notif, setNotif] = useState<boolean | null>(needsNotifAsk ? null : true);
   useEffect(() => {
-    if (needsNotifAsk) PermissionsAndroid.check(NOTIF).then(setNotif);
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setP(read()); });
     return () => sub.remove();
   }, []);
-  const askNotif = async () => setNotif((await PermissionsAndroid.request(NOTIF)) === PermissionsAndroid.RESULTS.GRANTED);
-  return { ...p, notif, askNotif };
+  return p;
 }
 
 const fakeLocked = lockedApps.map((a) => ({ id: a.id, name: a.name, glyph: a.glyph, color: a.color }));
@@ -60,7 +55,7 @@ export default function Onboarding() {
   const s0 = getSettings();
   const [locked, setLocked] = useState<string[]>(s0.locked);
   const [study, setStudy] = useState<string[]>(s0.study);
-  const lockItems = useInstalledApps([], fakeLocked);
+  const lockItems = useInstalledApps([...ESSENTIAL], fakeLocked); // 필수 앱은 잠글 앱 후보에서 뺀다
   const studyItems = useInstalledApps(locked, fakeStudy);
   // 기본 잠글 앱 중 이 폰에 깔린 것만 센다
   const lockedSel = FokkoUsage && lockItems ? locked.filter((p) => lockItems.some((a) => a.id === p)) : locked;
@@ -72,12 +67,12 @@ export default function Onboarding() {
   const leave: Record<number, () => void> = {
     3: () => updateSettings({ limitMin: recommendLimit(answer) }),
     // 깔린 앱만 남겨 저장(기본값 중 안 깔린 앱은 뺀다)
-    7: () => updateSettings({ locked: lockedSel, lockedNames: { ...getSettings().lockedNames, ...namesOf(lockItems, lockedSel) } }),
-    8: () => updateSettings({ study, studyNames: { ...getSettings().studyNames, ...namesOf(studyItems, study) } }),
+    6: () => updateSettings({ locked: lockedSel, lockedNames: { ...getSettings().lockedNames, ...namesOf(lockItems, lockedSel) } }),
+    7: () => updateSettings({ study, studyNames: { ...getSettings().studyNames, ...namesOf(studyItems, study) } }),
   };
   const next = () => { leave[step]?.(); if (step < STEPS) setStep(step + 1); else finish(false); };
   // 권한 단계: 아직이면 설정으로 보내고, 돌아오면 확인. 거부해도 '나중에'로 계속 간다.
-  const permStep = { 4: { done: perm.usage, go: openUsageAccessSettings }, 5: { done: perm.a11y, go: openAccessibilitySettings }, 6: { done: perm.notif !== false, go: perm.askNotif } }[step];
+  const permStep = { 4: { done: perm.usage, go: openUsageAccessSettings }, 5: { done: perm.a11y, go: openAccessibilitySettings } }[step];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: step === 1 ? stateTint.clear : color.bg, paddingHorizontal: space.gutter }}>
@@ -85,7 +80,7 @@ export default function Onboarding() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 52 }}>
           <IconButton label="뒤로" onPress={() => setStep(step - 1)}><ChevronLeft size={22} color={color.ink} /></IconButton>
           <View style={{ flex: 1 }}><Bar ratio={(step - 1) / (STEPS - 1)} h={6} fill={color.ink} /></View>
-          {step >= 7 && step < STEPS ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
+          {step >= 6 && step < STEPS ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
         </View>
       ) : null}
 
@@ -129,22 +124,21 @@ export default function Onboarding() {
         )}
         {step === 4 && <PermStep Icon={Smartphone} title={'화면 시간을 재려면\n사용 정보 접근이 필요해요'} body="열리는 설정 화면에서 Fokko를 찾아 허용하고 돌아오면 돼요. 어떤 앱을 몇 분 썼는지만 세요." done={perm.usage} note="허용 안 해도 쓸 수 있지만, 사용 시간이 0으로 보이고 하루 한계로는 잠기지 않아요. 기록은 이 폰 안에만 있어요." />}
         {step === 5 && <PermStep Icon={ShieldCheck} title={'앱을 잠그려면\n‘Fokko 앱 잠금’을 켜 주세요'} body="설정 › 접근성 › 설치된 앱 › Fokko 앱 잠금. 잠긴 앱이 열리면 Fokko가 앞에 나와요." done={perm.a11y} note={Platform.OS === 'ios' ? "iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요." : '앞에 뜬 앱 이름을 봐요. 허용 안 하면 시간은 재지만 잠그지는 못해요.'} />}
-        {step === 6 && <PermStep Icon={Bell} title={'집중이 끝나면\n알려 드릴까요?'} body="집중 타이머가 끝났을 때와 하루 한계가 가까울 때 알림을 보내요." done={perm.notif === true} note="나중에 휴대폰 설정에서 언제든 바꿀 수 있어요." />}
-        {step === 7 && (
+        {step === 6 && (
           <>
             <Text v="title">자꾸 손이 가는 앱을{'\n'}골라요</Text>
             <Text v="body" c={color.inkSub}>한계를 넘거나 잠금 시간·집중 중이면 이 앱들이 잠겨요.</Text>
             <AppPicker items={lockItems} sel={lockedSel} onChange={setLocked} />
           </>
         )}
-        {step === 8 && (
+        {step === 7 && (
           <>
             <Text v="title">공부할 때 쓰는 앱은{'\n'}빼 둘게요</Text>
             <Text v="body" c={color.inkSub}>사전·인강 앱은 시간도 안 세고 잠그지도 않아요. 없으면 그냥 넘어가요.</Text>
             <AppPicker items={studyItems} sel={study} onChange={setStudy} />
           </>
         )}
-        {step === 9 && (
+        {step === 8 && (
           <>
             <Mascot mood="ask" size={96} />
             <Text v="title">쇼츠·릴스·웹툰 연속 시청{'\n'}막기, 켤까요?</Text>
@@ -175,11 +169,11 @@ export default function Onboarding() {
           </>
         ) : permStep && !permStep.done ? (
           <>
-            <Button kind="dark" title={step === 6 ? '알림 허용' : '허용하러 가기'} onPress={permStep.go} />
+            <Button kind="dark" title="허용하러 가기" onPress={permStep.go} />
             <Button kind="ghost" title="나중에 할게요" onPress={next} />
           </>
         ) : (
-          <Button kind="dark" title={step === 1 ? '시작하기' : step === 7 ? `${lockedSel.length}개 잠그기` : '다음'} onPress={next} />
+          <Button kind="dark" title={step === 1 ? '시작하기' : step === 6 ? `${lockedSel.length}개 잠그기` : '다음'} onPress={next} />
         )}
       </View>
     </SafeAreaView>

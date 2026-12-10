@@ -19,10 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.looinlabs.fokko",
-      "permissions": [
-        "android.permission.POST_NOTIFICATIONS"
-      ]
+      "package": "com.looinlabs.fokko"
     },
     "web": {
       "output": "static",
