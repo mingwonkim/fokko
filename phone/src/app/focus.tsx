@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -7,18 +7,34 @@ import { Button, Chip, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
+import { endFocus, getSettings, LOCKED_PACKAGES, startFocus, useSettings } from '@/data/settings';
 
 // 설계서 2절: 링 232·선 12, 캐릭터 88, 시간은 링 아래, 장면은 한 단어 칩.
 const W = 12, R = (232 - W) / 2, C = 2 * Math.PI * R;
 const SCENES = ['숲', '밤', '바다', '일상'] as const;
 
 export default function Focus() {
-  const p = 0.36;
+  const { focus, locked } = useSettings();
+  const [now, setNow] = useState(() => Date.now());
+  // 들어오면 진행 중 집중이 없을 때만 새로 시작(25분)
+  useEffect(() => {
+    if (!getSettings().focus) startFocus(25, nowTask);
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const total = (focus?.plannedMin ?? 25) * 60_000;
+  const left = focus ? Math.max(0, focus.startedAt + total - now) : total;
+  const p = 1 - left / total;
+  // 다 채우면 저절로 끝
+  useEffect(() => {
+    if (focus && left === 0) { endFocus(); router.back(); }
+  }, [focus, left]);
+  const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const [scene, setScene] = useState<(typeof SCENES)[number]>('숲');
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row' }}>
-        <Chip tone="dark" text="잠글 앱 4개 잠김" />
+        <Chip tone="dark" text={`잠글 앱 ${Object.values(LOCKED_PACKAGES).filter((g) => g.some((x) => locked.includes(x))).length}개 잠김`} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <View style={{ width: 2 * (R + W), height: 2 * (R + W), alignItems: 'center', justifyContent: 'center' }}>
@@ -30,8 +46,8 @@ export default function Focus() {
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
           <Text v="label" c={color.inkSub}>남은 시간</Text>
-          <Text v="hero" num>16:02</Text>
-          <Text v="label" c={color.inkSub}>{nowTask}</Text>
+          <Text v="hero" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text>
+          <Text v="label" c={color.inkSub}>{focus?.task ?? nowTask}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {SCENES.map((x) => (
@@ -41,7 +57,7 @@ export default function Focus() {
           ))}
         </View>
       </View>
-      <Button kind="ghost" title="그만하기" onPress={() => router.back()} />
+      <Button kind="ghost" title="그만하기" onPress={() => { endFocus(); router.back(); }} />
     </SafeAreaView>
   );
 }

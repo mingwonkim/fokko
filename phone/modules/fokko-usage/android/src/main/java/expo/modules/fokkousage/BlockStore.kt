@@ -30,13 +30,14 @@ object BlockStore {
     return (0 until arr.length()).map { arr.getString(it) }.toSet()
   }
 
-  /** 막아야 하면 이유("limit" | "schedule"), 아니면 null */
+  /** 막아야 하면 이유("focus" | "limit" | "schedule"), 아니면 null */
   fun blockReason(c: Context, pkg: String): String? {
     if (pkg == c.packageName) return null
     val cfg = config(c) ?: return null
     if (pkg !in strings(cfg, "locked")) return null
     if (pkg in strings(cfg, "study")) return null
     if (pkg in commPackages(c)) return null // 문자·전화는 항상 허용
+    if (cfg.optLong("focusUntil", 0L) > System.currentTimeMillis()) return "focus" // 집중 중엔 잠글 앱 모두 잠김
     val limit = cfg.optDouble("limitMin", 0.0)
     if (limit > 0 && countedMinutesToday(c, strings(cfg, "study")) >= limit) return "limit"
     if (cfg.optLong("peekUntil", 0L) > System.currentTimeMillis()) return null

@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { FokkoUsage, type AppMinutes } from '../../modules/fokko-usage';
 import { bestRun, keptDay, type Usage } from '@/domain/rules';
 import * as fake from '@/data/fake';
+import { focusMinutesBetween, focusRangesToday, getSettings, LOCKED_PACKAGES } from '@/data/settings';
 
 export const nativeUsage = FokkoUsage != null;
 
@@ -23,8 +24,13 @@ async function readToday(): Promise<Today> {
   // 권한이 없으면 가짜 숫자를 보여 주지 않는다(실기기에서 남의 숫자로 보이면 안 됨)
   if (!FokkoUsage.hasUsageAccess()) return { usage: { screenOnMin: 0, callMin: 0, fokkoFocusMin: 0, studyMin: 0 }, apps: [], live: false, needsAccess: true };
   const t = await FokkoUsage.getToday();
+  const s = getSettings();
+  // 집중 중 Fokko 가 앞에 있던 시간은 사용 시간에서 뺀다(PRD 5-3)
+  const fokkoFocusMin = FokkoUsage.getSelfMinutesIn(focusRangesToday(s));
+  const study = new Set(s.study);
+  const studyMin = t.apps.filter((a) => study.has(a.packageName)).reduce((n, a) => n + a.minutes, 0);
   return {
-    usage: { screenOnMin: t.screenOnMin, callMin: t.callMin, fokkoFocusMin: 0, studyMin: 0 },
+    usage: { screenOnMin: t.screenOnMin, callMin: t.callMin, fokkoFocusMin, studyMin },
     apps: t.apps,
     live: true,
     needsAccess: false,
@@ -51,7 +57,7 @@ export function openUsageAccessSettings() {
 const DAY = ['일', '월', '화', '수', '목', '금', '토'];
 export type DayRow = { day: string; usedMin: number; focusMin: number };
 
-/** 최근 7일(오래된 날부터, 마지막이 오늘) + 그 앞 7일 평균·최근 14일 최고 연속. 집중 시간은 구간 3 전까지 0. */
+/** 최근 7일(오래된 날부터, 마지막이 오늘) + 그 앞 7일 평균·최근 14일 최고 연속. 집중은 Fokko 기록에서. */
 export function readWeek(limitMin: number, now = new Date()): { week: DayRow[]; lastWeekAvgMin: number; bestStreak: number; live: boolean } {
   if (!FokkoUsage || !FokkoUsage.hasUsageAccess()) return { week: fake.week, lastWeekAvgMin: fake.lastWeekAvgMin, bestStreak: fake.bestStreak, live: false };
   const mins = FokkoUsage.getDailyScreen(14).map(Math.round);
@@ -61,21 +67,15 @@ export function readWeek(limitMin: number, now = new Date()): { week: DayRow[]; 
     week: cur.map((m, i) => {
       const ago = cur.length - 1 - i;
       const d = new Date(now); d.setDate(now.getDate() - ago);
-      return { day: ago === 0 ? '오늘' : DAY[d.getDay()], usedMin: m, focusMin: 0 };
+      d.setHours(0, 0, 0, 0);
+      const focusMin = Math.round(focusMinutesBetween(getSettings(), d.getTime(), d.getTime() + 86_400_000));
+      return { day: ago === 0 ? '오늘' : DAY[d.getDay()], usedMin: m, focusMin };
     }),
     lastWeekAvgMin: Math.round(prev.reduce((a, b) => a + b, 0) / prev.length),
     bestStreak: bestRun(mins.slice(0, -1).map((m) => keptDay(m, limitMin))),
     live: true,
   };
 }
-
-/** 잠금 앱 칸의 앱별 오늘 분. 패키지는 fake.lockedApps id 와 짝지음. */
-export const LOCKED_PACKAGES: Record<string, string[]> = {
-  yt: ['com.google.android.youtube'],
-  ig: ['com.instagram.android'],
-  wt: ['com.nhn.android.webtoon'],
-  tt: ['com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'],
-};
 
 export function lockedAppMinutes(apps: AppMinutes[]): Record<string, number> {
   const by = new Map(apps.map((a) => [a.packageName, a.minutes]));

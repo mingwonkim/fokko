@@ -15,6 +15,7 @@ type FokkoUsageNative = {
   getMinutesToday(packages: string[]): Record<string, number>;
   getDailyScreen(days: number): number[];
   getLaunchableApps(): Promise<LaunchableApp[]>;
+  getSelfMinutesIn(ranges: [number, number][]): number;
 };
 
 /** Android 전용. 웹·iOS·Expo Go 에서는 null → 화면은 가짜 데이터로 떨어진다. */

@@ -8,7 +8,7 @@ import { color, radius, size, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, nowTask } from '@/data/fake';
-import { fmtTime, useSettings } from '@/data/settings';
+import { fmtTime, focusMinutesTodayOf, useSettings } from '@/data/settings';
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 
 const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중이야.' } as const;
@@ -37,9 +37,10 @@ function MissionBars({ focus, used, limitMin }: { focus: number; used: number; l
 export default function Today() {
   const { focus: f } = useLocalSearchParams<{ focus?: string }>();
   const { usage: today, live, needsAccess } = useToday();
-  const { limitMin, schedules } = useSettings();
+  const settings = useSettings();
+  const { limitMin, schedules } = settings;
   const next = schedules.find((s) => s.on);
-  const focus = f ? Number(f) : live || needsAccess ? 0 : focusMinutesToday;
+  const focus = f ? Number(f) : live || needsAccess ? focusMinutesTodayOf(settings) : focusMinutesToday;
   const used = countedMinutes(today);
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);

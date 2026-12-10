@@ -80,6 +80,11 @@ class FokkoUsageModule : Module() {
       }
     }
 
+    /** 주어진 구간들([시작ms, 끝ms]) 안에서 Fokko 자신이 앞에 있던 분 — 집중 중 Fokko 시간 빼기용 */
+    Function("getSelfMinutesIn") { ranges: List<List<Double>> ->
+      ranges.sumOf { r -> UsageStore.appForegroundMinutes(context, r[0].toLong(), r[1].toLong())[context.packageName] ?: 0.0 }
+    }
+
     /** 실행 가능한 앱 목록(아이콘 base64 PNG) — 공부 앱 고르기용 */
     AsyncFunction("getLaunchableApps") {
       val pm = context.packageManager

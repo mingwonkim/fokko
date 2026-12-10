@@ -3,7 +3,14 @@
 import { useSyncExternalStore } from 'react';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import * as fake from '@/data/fake';
-import { LOCKED_PACKAGES } from '@/data/usage';
+
+/** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
+export const LOCKED_PACKAGES: Record<string, string[]> = {
+  yt: ['com.google.android.youtube'],
+  ig: ['com.instagram.android'],
+  wt: ['com.nhn.android.webtoon'],
+  tt: ['com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'],
+};
 
 export type LockSchedule = { id: string; name: string; startMin: number; endMin: number; days: number[]; on: boolean }; // days: 0=월 … 6=일
 
@@ -13,6 +20,8 @@ export type Settings = {
   study: string[];
   schedules: LockSchedule[];
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
+  focus: { startedAt: number; plannedMin: number; task: string } | null; // 진행 중 집중
+  focusLog: { start: number; end: number }[]; // 끝난 집중(최근 14일)
 };
 
 const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
@@ -23,6 +32,8 @@ const DEFAULTS: Settings = {
   study: [],
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),
   peekUntil: 0,
+  focus: null,
+  focusLog: [],
 };
 
 function load(): Settings {
@@ -43,6 +54,7 @@ function toNative(s: Settings) {
     locked: s.locked,
     study: s.study,
     peekUntil: s.peekUntil,
+    focusUntil: s.focus ? s.focus.startedAt + s.focus.plannedMin * 60_000 : 0,
     schedules: s.schedules.map((x) => ({ startMin: x.startMin, endMin: x.endMin, enabled: x.on, days: x.days.map((d) => (d + 1) % 7) })),
     app: s,
   };
@@ -71,4 +83,44 @@ export function accessibilityState(): 'on' | 'off' | 'none' {
 
 export function openAccessibilitySettings() {
   FokkoUsage?.openAccessibilitySettings();
+}
+
+// ── 집중 타이머 ──
+const DAY_MS = 86_400_000;
+
+export function startFocus(plannedMin: number, task: string, now = Date.now()) {
+  updateSettings({ focus: { startedAt: now, plannedMin, task } });
+}
+
+/** 끝내기(다 채웠든 중간에 그만뒀든). 실제로 한 만큼만 기록. */
+export function endFocus(now = Date.now()) {
+  const f = state.focus;
+  if (!f) return;
+  const end = Math.min(now, f.startedAt + f.plannedMin * 60_000);
+  const log = [...state.focusLog, { start: f.startedAt, end }].filter((x) => x.end > now - 14 * DAY_MS);
+  updateSettings({ focus: null, focusLog: end - f.startedAt >= 60_000 ? log : state.focusLog });
+}
+
+/** 집중 구간들(진행 중 포함)을 하루 [from,to) 로 잘라 분으로 더한다. */
+export function focusMinutesBetween(s: Settings, from: number, to: number, now = Date.now()): number {
+  const all = [...s.focusLog, ...(s.focus ? [{ start: s.focus.startedAt, end: Math.min(now, s.focus.startedAt + s.focus.plannedMin * 60_000) }] : [])];
+  return all.reduce((sum, x) => sum + Math.max(0, Math.min(to, x.end) - Math.max(from, x.start)), 0) / 60_000;
+}
+
+/** 오늘 집중 구간(ms) — 네이티브가 그 안에서 Fokko 가 앞에 있던 시간을 잰다. */
+/** 오늘 집중한 분(반올림) */
+export function focusMinutesTodayOf(s: Settings, now = Date.now()): number {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  return Math.round(focusMinutesBetween(s, d.getTime(), now, now));
+}
+
+export function focusRangesToday(s: Settings, now = Date.now()): [number, number][] {
+  const from = new Date(now); from.setHours(0, 0, 0, 0);
+  const all = [...s.focusLog, ...(s.focus ? [{ start: s.focus.startedAt, end: Math.min(now, s.focus.startedAt + s.focus.plannedMin * 60_000) }] : [])];
+  return all.filter((x) => x.end > from.getTime()).map((x) => [Math.max(from.getTime(), x.start), x.end]);
+}
+
+export function getSettings(): Settings {
+  return state;
 }
