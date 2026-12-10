@@ -17,7 +17,8 @@ export type LockSchedule = { id: string; name: string; startMin: number; endMin:
 export type Settings = {
   limitMin: number;
   locked: string[]; // 패키지 이름
-  study: string[];
+  study: string[]; // 패키지 이름(네이티브 없으면 fake id)
+  studyNames: Record<string, string>; // 공부 앱 표시 이름
   schedules: LockSchedule[];
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
   focus: { startedAt: number; plannedMin: number; task: string } | null; // 진행 중 집중
@@ -29,7 +30,8 @@ const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); re
 const DEFAULTS: Settings = {
   limitMin: fake.limitMin,
   locked: Object.values(LOCKED_PACKAGES).flat(),
-  study: [],
+  study: FokkoUsage ? [] : fake.studyAppIds,
+  studyNames: FokkoUsage ? {} : Object.fromEntries(fake.allApps.map((a) => [a.id, a.name])),
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),
   peekUntil: 0,
   focus: null,

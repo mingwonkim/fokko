@@ -4,7 +4,7 @@ import { BookOpen, ChevronRight, Hourglass, Plus, Timer } from 'lucide-react-nat
 import { AppIcon, Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
-import { allApps, lockedApps, studyAppIds } from '@/data/fake';
+import { lockedApps } from '@/data/fake';
 import { accessibilityState, fmtTime, openAccessibilitySettings, useSettings } from '@/data/settings';
 import { useEffect, useState } from 'react';
 
@@ -22,8 +22,7 @@ function DayStrip({ start, end }: { start: number; end: number }) {
 }
 
 export default function LockTab() {
-  const study = allApps.filter((a) => studyAppIds.includes(a.id));
-  const { limitMin, schedules } = useSettings();
+  const { limitMin, schedules, study, studyNames } = useSettings();
   const [a11y, setA11y] = useState(accessibilityState);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setA11y(accessibilityState()); });
@@ -95,7 +94,7 @@ export default function LockTab() {
               <ChevronRight size={18} color={color.inkFaint} />
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {study.map((a) => <Chip key={a.id} text={a.name} tone="good" />)}
+              {study.length ? study.map((id) => <Chip key={id} text={studyNames[id] ?? id} tone="good" />) : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>}
             </View>
           </Card>
         </Press>
