@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { Flame } from 'lucide-react-native';
+import { Card, Chip, Press, Screen, Text } from '@/ui/kit';
+import { color, radius, space } from '@/ui/tokens';
+import { formatMinutes, keptDay, streak } from '@/domain/rules';
+import { bestStreak, lastWeekAvgMin, limitMin, week } from '@/data/fake';
+
+function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
+      {(['화면 시간', '집중'] as const).map((t, i) => (
+        <View key={t} style={{ flex: 1 }}>
+          <Press onPress={() => onChange(i as 0 | 1)} label={t} style={{ height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i ? color.surface : 'transparent' }}>
+            <Text v="label" c={value === i ? color.ink : color.inkSub}>{t}</Text>
+          </Press>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export default function Stats() {
+  const [tab, setTab] = useState<0 | 1>(0);
+  const done = week.slice(0, -1);
+  const kept = done.map((d) => keptDay(d.usedMin, limitMin));
+  const avg = Math.round(done.reduce((s, d) => s + d.usedMin, 0) / done.length);
+  const max = tab === 0 ? 240 : 150;
+  const vals = week.map((d) => (tab === 0 ? d.usedMin : d.focusMin));
+  return (
+    <Screen>
+      <Text v="title">기록</Text>
+      <Segmented value={tab} onChange={setTab} />
+
+      <Card style={{ gap: space.l }}>
+        <View style={{ gap: 4 }}>
+          <Text v="label" c={color.inkSub}>{tab === 0 ? '하루 평균' : '이번 주 집중'}</Text>
+          <Text v="title" num>{tab === 0 ? formatMinutes(avg) : formatMinutes(vals.reduce((a, b) => a + b, 0))}</Text>
+          {tab === 0 ? <Chip tone="good" text={`지난주보다 ${formatMinutes(lastWeekAvgMin - avg)} 덜 봤어요`} /> : null}
+        </View>
+        <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+          {tab === 0 ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (limitMin / max) * 128, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: color.inkFaint }} /> : null}
+          {week.map((d, i) => {
+            const isToday = i === week.length - 1;
+            const over = tab === 0 && !isToday && !kept[i];
+            const fill = isToday ? color.accentSoft : over ? color.line : tab === 0 ? color.accent : color.good;
+            return (
+              <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+                <View style={{ width: '100%', height: Math.max(6, (vals[i] / max) * 128), borderRadius: 8, backgroundColor: fill }} />
+                <Text v="caption" c={isToday ? color.ink : color.inkFaint} style={isToday ? { fontWeight: '700' } : undefined}>{d.day}</Text>
+              </View>
+            );
+          })}
+        </View>
+        {tab === 0 ? <Text v="caption" c={color.inkFaint}>점선이 하루 한계예요. 흐린 막대는 넘긴 날</Text> : null}
+      </Card>
+
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: color.warnSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Flame size={26} color={color.warn} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text v="heading" num>{streak(kept)}일 연속 지켰어요</Text>
+          <Text v="label" c={color.inkSub}>최고 기록 {bestStreak}일</Text>
+        </View>
+      </Card>
+
+      <Card style={{ gap: space.m }}>
+        <Text v="label" c={color.inkSub}>이번 주</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {week.map((d, i) => {
+            const isToday = i === week.length - 1;
+            const ok = !isToday && kept[i];
+            return (
+              <View key={d.day} style={{ alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? color.good : isToday ? 'transparent' : color.surfaceMuted, borderWidth: isToday ? 1.5 : 0, borderStyle: 'dashed', borderColor: color.inkFaint }}>
+                  {ok ? <Text v="caption" c="#fff">✓</Text> : null}
+                </View>
+                <Text v="caption" c={color.inkFaint}>{d.day}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </Card>
+    </Screen>
+  );
+}
