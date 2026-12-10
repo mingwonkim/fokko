@@ -255,9 +255,9 @@
 - [ ] 잠수 대결 콘셉트 검토 — 너구리나 펭귄이 잠수하며 집중 시간이 갈수록 지쳐 가고, 주변 캐릭터들은 하나둘 포기하고 물 위로 올라감. 집중 시간을 끝까지 지키면 잠수 대결에서 우승. 아직 아이디어 단계로 만들지 않음. 기존 '경쟁' 탭·친구 캐릭터(새싹사슴·달토끼·물결고래·라떼멍)와 어떻게 이을지 정해야 함. (같은 날 BrainFresh는 App Store 4.3 스팸 거절로 '썩는 뇌'를 '운석 막기' 게임형 콘셉트로 바꾸는 중 — 두 앱 콘셉트가 겹치지 않게)
 
 ## 2026-12-10 — 리뉴얼 기획·디자인 1차안 (할 일 119, 브랜치 fokko-new)
-- [ ] PRD `docs/v4/PRD.md` (docs/v2·v3는 이전 Flutter 디자인 기록이라 덮지 않고 v4로) — 완료 조건: 보고서 7-5 목차 + 12/10 결정 + 화면 목록·탭·온보딩·개입 흐름·Expo 위치
-- [ ] astra 설계서 `docs/v4/app-design-spec.md` — 완료 조건: codex gpt-6-astra 실행 결과 저장
-- [ ] Mobbin 레퍼런스 `docs/v4/refs/` — 완료 조건: 화면별 ≥5회 검색, 주1+보조2
+- [x] PRD `docs/v4/PRD.md` (docs/v2·v3는 이전 Flutter 디자인 기록이라 덮지 않고 v4로) — 4탭·온보딩·개입 5종·iOS 우회 3종·Safari 확장 1차·Android 주력·탱탱/녹음 캐릭터·오늘의 미션 반영, Expo 위치 `phone/` 제안
+- [ ] astra 설계서 `docs/v4/app-design-spec.md` — 완료 조건: codex gpt-6-astra 실행 결과 저장 (14:36 OpenAI 한도 → 16:54 재실행 예약)
+- [x] Mobbin 레퍼런스 `docs/v4/refs/` — 홈·잠금·공부 앱·기록·개입·온보딩, 검색 24회(Jomo·Finch·Headspace·Forest 등), 링크 ID 원본 대조
 - [ ] 새 캐릭터·일러스트 ≤12장 `phone/assets/` — 완료 조건: higgsfield-log 기록, 실존 캐릭터 모방 없음
 - [ ] Expo 앱 골격 + 주요 화면(가짜 데이터) `phone/` — 완료 조건: 화면 PNG 390×844, GIF 몇 개
 - [ ] Fable 피드백 받아 반영 — 완료 조건: 피드백 기록 + 반영 커밋
