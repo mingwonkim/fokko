@@ -81,3 +81,10 @@ test('집중 25분마다 한 단계 회복, 미션 완료면 탱탱', () => {
   assert.equal(mascotWithFocus(60, 180, 60), 'clear');
   assert.equal(mascotWithFocus(60, 180, 0, true), 'focus');
 });
+
+import { bestRun } from './rules.ts';
+test('bestRun: 가장 긴 연속', () => {
+  assert.equal(bestRun([]), 0);
+  assert.equal(bestRun([true, true, false, true, true, true, false]), 3);
+  assert.equal(bestRun([false, false]), 0);
+});

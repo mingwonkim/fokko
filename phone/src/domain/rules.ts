@@ -61,6 +61,13 @@ export function streak(confirmedKept: boolean[]): number {
   return n;
 }
 
+/** 가장 길게 이어서 지킨 날 수. */
+export function bestRun(kept: boolean[]): number {
+  let best = 0, n = 0;
+  for (const k of kept) { n = k ? n + 1 : 0; best = Math.max(best, n); }
+  return best;
+}
+
 export const PEEK_MINUTES = 15;
 export const PEEKS_PER_DAY = 3;
 

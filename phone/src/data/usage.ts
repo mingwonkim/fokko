@@ -1,0 +1,83 @@
+// 실제 사용 시간(Android 사용 정보). 네이티브 모듈이 없으면(웹·iOS·Expo Go) 가짜 데이터로 떨어진다.
+import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import { FokkoUsage, type AppMinutes } from '../../modules/fokko-usage';
+import { bestRun, keptDay, type Usage } from '@/domain/rules';
+import * as fake from '@/data/fake';
+
+export const nativeUsage = FokkoUsage != null;
+
+export type Today = {
+  usage: Usage;
+  apps: AppMinutes[];
+  /** true = 기기에서 잰 값, false = 가짜 데이터 */
+  live: boolean;
+  /** 네이티브는 있는데 '사용 정보 접근' 권한이 없음 */
+  needsAccess: boolean;
+};
+
+const FAKE_TODAY: Today = { usage: fake.today, apps: [], live: false, needsAccess: false };
+
+async function readToday(): Promise<Today> {
+  if (!FokkoUsage) return FAKE_TODAY;
+  // 권한이 없으면 가짜 숫자를 보여 주지 않는다(실기기에서 남의 숫자로 보이면 안 됨)
+  if (!FokkoUsage.hasUsageAccess()) return { usage: { screenOnMin: 0, callMin: 0, fokkoFocusMin: 0, studyMin: 0 }, apps: [], live: false, needsAccess: true };
+  const t = await FokkoUsage.getToday();
+  return {
+    usage: { screenOnMin: t.screenOnMin, callMin: t.callMin, fokkoFocusMin: 0, studyMin: 0 },
+    apps: t.apps,
+    live: true,
+    needsAccess: false,
+  };
+}
+
+/** 앱이 앞으로 올 때와 1분마다 다시 읽는다(설정에서 권한 켜고 돌아온 경우 포함). */
+export function useToday(): Today & { refresh: () => void } {
+  const [today, setToday] = useState<Today>(FAKE_TODAY);
+  const refresh = useCallback(() => { readToday().then(setToday).catch(() => setToday(FAKE_TODAY)); }, []);
+  useEffect(() => {
+    refresh();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refresh(); });
+    const timer = setInterval(refresh, 60_000);
+    return () => { sub.remove(); clearInterval(timer); };
+  }, [refresh]);
+  return { ...today, refresh };
+}
+
+export function openUsageAccessSettings() {
+  FokkoUsage?.openUsageAccessSettings();
+}
+
+const DAY = ['일', '월', '화', '수', '목', '금', '토'];
+export type DayRow = { day: string; usedMin: number; focusMin: number };
+
+/** 최근 7일(오래된 날부터, 마지막이 오늘) + 그 앞 7일 평균·최근 14일 최고 연속. 집중 시간은 구간 3 전까지 0. */
+export function readWeek(limitMin: number, now = new Date()): { week: DayRow[]; lastWeekAvgMin: number; bestStreak: number; live: boolean } {
+  if (!FokkoUsage || !FokkoUsage.hasUsageAccess()) return { week: fake.week, lastWeekAvgMin: fake.lastWeekAvgMin, bestStreak: fake.bestStreak, live: false };
+  const mins = FokkoUsage.getDailyScreen(14).map(Math.round);
+  const prev = mins.slice(0, 7);
+  const cur = mins.slice(7);
+  return {
+    week: cur.map((m, i) => {
+      const ago = cur.length - 1 - i;
+      const d = new Date(now); d.setDate(now.getDate() - ago);
+      return { day: ago === 0 ? '오늘' : DAY[d.getDay()], usedMin: m, focusMin: 0 };
+    }),
+    lastWeekAvgMin: Math.round(prev.reduce((a, b) => a + b, 0) / prev.length),
+    bestStreak: bestRun(mins.slice(0, -1).map((m) => keptDay(m, limitMin))),
+    live: true,
+  };
+}
+
+/** 잠금 앱 칸의 앱별 오늘 분. 패키지는 fake.lockedApps id 와 짝지음. */
+export const LOCKED_PACKAGES: Record<string, string[]> = {
+  yt: ['com.google.android.youtube'],
+  ig: ['com.instagram.android'],
+  wt: ['com.nhn.android.webtoon'],
+  tt: ['com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'],
+};
+
+export function lockedAppMinutes(apps: AppMinutes[]): Record<string, number> {
+  const by = new Map(apps.map((a) => [a.packageName, a.minutes]));
+  return Object.fromEntries(Object.entries(LOCKED_PACKAGES).map(([id, pkgs]) => [id, pkgs.reduce((s, p) => s + (by.get(p) ?? 0), 0)]));
+}

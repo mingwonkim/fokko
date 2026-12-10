@@ -5,7 +5,8 @@ import { CalendarDays, Flame } from 'lucide-react-native';
 import { Button, Card, Chip, Press, Screen, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes, keptDay, streak } from '@/domain/rules';
-import { bestStreak, lastWeekAvgMin, limitMin, week } from '@/data/fake';
+import { limitMin } from '@/data/fake';
+import { readWeek, useToday } from '@/data/usage';
 
 function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
   return (
@@ -40,10 +41,12 @@ function EmptyStats() {
 export default function Stats() {
   const { empty } = useLocalSearchParams<{ empty?: string }>();
   const [tab, setTab] = useState<0 | 1>(0);
+  const [{ week, lastWeekAvgMin, bestStreak }] = useState(() => readWeek(limitMin));
+  const { apps, live } = useToday();
   const done = week.slice(0, -1);
   const kept = done.map((d) => keptDay(d.usedMin, limitMin));
   const avg = Math.round(done.reduce((s, d) => s + d.usedMin, 0) / done.length);
-  const max = tab === 0 ? 240 : 150;
+  const max = Math.max(tab === 0 ? 240 : 150, ...week.map((d) => (tab === 0 ? d.usedMin : d.focusMin)));
   const vals = week.map((d) => (tab === 0 ? d.usedMin : d.focusMin));
   if (empty) return <EmptyStats />;
   return (
@@ -55,7 +58,7 @@ export default function Stats() {
         <View style={{ gap: 4 }}>
           <Text v="label" c={color.inkSub}>{tab === 0 ? '하루 평균' : '이번 주 집중'}</Text>
           <Text v="title" num>{tab === 0 ? formatMinutes(avg) : formatMinutes(vals.reduce((a, b) => a + b, 0))}</Text>
-          {tab === 0 ? <Chip tone="good" text={`지난주보다 ${formatMinutes(lastWeekAvgMin - avg)} 덜 봤어요`} /> : null}
+          {tab === 0 && lastWeekAvgMin > avg ? <Chip tone="good" text={`지난주보다 ${formatMinutes(lastWeekAvgMin - avg)} 덜 봤어요`} /> : null}
         </View>
         <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
           {tab === 0 ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (limitMin / max) * 128, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: color.inkFaint }} /> : null}
@@ -101,6 +104,18 @@ export default function Stats() {
           })}
         </View>
       </Card>
+
+      {live && apps.length ? (
+        <Card style={{ gap: space.m }}>
+          <Text v="label" c={color.inkSub}>오늘 많이 쓴 앱</Text>
+          {apps.slice(0, 5).map((a) => (
+            <View key={a.packageName} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text v="body" lines={1} style={{ flex: 1 }}>{a.label}</Text>
+              <Text v="label" num c={color.inkSub}>{formatMinutes(Math.round(a.minutes))}</Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
     </Screen>
   );
 }
