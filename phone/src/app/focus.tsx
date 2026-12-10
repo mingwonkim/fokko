@@ -18,7 +18,7 @@ export default function Focus() {
   const [now, setNow] = useState(() => Date.now());
   // 들어오면 진행 중 집중이 없을 때만 새로 시작(25분)
   useEffect(() => {
-    if (!getSettings().focus) startFocus(25, nowTask);
+    if (!getSettings().focus) startFocus(25, getSettings().task);
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);

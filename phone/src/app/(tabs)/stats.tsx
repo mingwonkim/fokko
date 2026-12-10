@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { CalendarDays, Flame } from 'lucide-react-native';
 import { Button, Card, Chip, Press, Screen, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
-import { formatMinutes, keptDay, streak } from '@/domain/rules';
-import { limitMin } from '@/data/fake';
+import { formatMinutes, keptDay, missionDone, streak } from '@/domain/rules';
+import { useSettings } from '@/data/settings';
 import { readWeek, useToday } from '@/data/usage';
 
 function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
@@ -41,7 +41,9 @@ function EmptyStats() {
 export default function Stats() {
   const { empty } = useLocalSearchParams<{ empty?: string }>();
   const [tab, setTab] = useState<0 | 1>(0);
+  const { limitMin } = useSettings();
   const [{ week, lastWeekAvgMin, bestStreak }] = useState(() => readWeek(limitMin));
+  const missions = week.filter((d) => d.focusMin > 0 && missionDone(d.focusMin, d.usedMin)).length;
   const { apps, live } = useToday();
   const done = week.slice(0, -1);
   const kept = done.map((d) => keptDay(d.usedMin, limitMin));
@@ -83,7 +85,7 @@ export default function Stats() {
         </View>
         <View style={{ flex: 1 }}>
           <Text v="heading" num>{streak(kept)}일 연속 지켰어요</Text>
-          <Text v="label" c={color.inkSub}>최고 기록 {bestStreak}일</Text>
+          <Text v="label" c={color.inkSub}>최고 기록 {bestStreak}일 · 이번 주 미션 {missions}번 완료</Text>
         </View>
       </Card>
 

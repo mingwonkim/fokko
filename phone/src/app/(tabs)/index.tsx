@@ -8,7 +8,7 @@ import { color, radius, size, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, nowTask } from '@/data/fake';
-import { fmtTime, focusMinutesTodayOf, useSettings } from '@/data/settings';
+import { fmtTime, focusMinutesTodayOf, updateSettings, useSettings } from '@/data/settings';
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 
 const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중이야.' } as const;
@@ -44,7 +44,7 @@ export default function Today() {
   const used = countedMinutes(today);
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
-  const [task, setTask] = useState(nowTask);
+  const [task, setTask] = useState(settings.task);
   const recovered = state !== mascotWithFocus(used, limitMin, 0);
   const line = recovered ? `집중 덕분에 조금 펴졌어. ${formatMinutes(left)} 남았어` : LINES[state];
   const low = left / limitMin < 0.25;
@@ -87,7 +87,7 @@ export default function Today() {
 
       <MissionBars focus={focus} used={used} limitMin={limitMin} />
 
-      <Press onPress={() => router.push('/focus')} label="집중 시작">
+      <Press onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push('/focus'); }} label="집중 시작">
         <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' }}>
             <Play size={22} color="#fff" fill="#fff" />
@@ -102,7 +102,7 @@ export default function Today() {
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
         <Pencil size={18} color={color.inkSub} />
-        <TextInput value={task} onChangeText={setTask} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkFaint} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
+        <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkFaint} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
       </View>
 
       {next ? (

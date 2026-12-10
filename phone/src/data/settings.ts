@@ -21,6 +21,7 @@ export type Settings = {
   studyNames: Record<string, string>; // 공부 앱 표시 이름
   schedules: LockSchedule[];
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
+  task: string; // 지금 할 일(홈에서 적음)
   focus: { startedAt: number; plannedMin: number; task: string } | null; // 진행 중 집중
   focusLog: { start: number; end: number }[]; // 끝난 집중(최근 14일)
 };
@@ -34,6 +35,7 @@ const DEFAULTS: Settings = {
   studyNames: FokkoUsage ? {} : Object.fromEntries(fake.allApps.map((a) => [a.id, a.name])),
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),
   peekUntil: 0,
+  task: fake.nowTask,
   focus: null,
   focusLog: [],
 };
