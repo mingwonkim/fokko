@@ -7,14 +7,14 @@ import { Button, Chip, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
-import { endFocus, getSettings, LOCKED_PACKAGES, startFocus, useSettings } from '@/data/settings';
+import { endFocus, getSettings, startFocus, useSettings } from '@/data/settings';
 
 // 설계서 2절: 링 232·선 12, 캐릭터 88, 시간은 링 아래, 장면은 한 단어 칩.
 const W = 12, R = (232 - W) / 2, C = 2 * Math.PI * R;
 const SCENES = ['숲', '밤', '바다', '일상'] as const;
 
 export default function Focus() {
-  const { focus, locked } = useSettings();
+  const { focus, locked, lockedNames } = useSettings();
   const [now, setNow] = useState(() => Date.now());
   // 들어오면 진행 중 집중이 없을 때만 새로 시작(25분)
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function Focus() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row' }}>
-        <Chip tone="dark" text={`잠글 앱 ${Object.values(LOCKED_PACKAGES).filter((g) => g.some((x) => locked.includes(x))).length}개 잠김`} />
+        <Chip tone="dark" text={`잠글 앱 ${new Set(locked.map((p) => lockedNames[p] ?? p)).size}개 잠김`} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <View style={{ width: 2 * (R + W), height: 2 * (R + W), alignItems: 'center', justifyContent: 'center' }}>

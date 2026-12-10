@@ -1,27 +1,83 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { AppState, PermissionsAndroid, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { Bell, CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
-import { getSettings, updateSettings } from '@/data/settings';
+import { accessibilityState, getSettings, openAccessibilitySettings, updateSettings } from '@/data/settings';
+import { openUsageAccessSettings } from '@/data/usage';
+import { FokkoUsage } from '../../modules/fokko-usage';
+import { allApps, lockedApps } from '@/data/fake';
+import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
-const STEPS = 8;
+const STEPS = 9;
+const NOTIF = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
+const needsNotifAsk = Platform.OS === 'android' && Number(Platform.Version) >= 33;
+
+/** 권한 상태(설정 화면에서 돌아올 때마다 다시 확인). 네이티브가 없으면(웹·iOS 시안) 항상 허용으로 본다. */
+function usePermissions() {
+  const read = () => ({ usage: FokkoUsage ? FokkoUsage.hasUsageAccess() : true, a11y: accessibilityState() !== 'off' });
+  const [p, setP] = useState(read);
+  const [notif, setNotif] = useState<boolean | null>(needsNotifAsk ? null : true);
+  useEffect(() => {
+    if (needsNotifAsk) PermissionsAndroid.check(NOTIF).then(setNotif);
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setP(read()); });
+    return () => sub.remove();
+  }, []);
+  const askNotif = async () => setNotif((await PermissionsAndroid.request(NOTIF)) === PermissionsAndroid.RESULTS.GRANTED);
+  return { ...p, notif, askNotif };
+}
+
+const fakeLocked = lockedApps.map((a) => ({ id: a.id, name: a.name, glyph: a.glyph, color: a.color }));
+const fakeStudy = allApps.map((a) => ({ id: a.id, name: a.name, group: a.group, glyph: a.glyph, color: a.color }));
+
+function PermStep({ Icon, title, body, done, note }: { Icon: typeof Smartphone; title: string; body: string; done: boolean; note: string }) {
+  return (
+    <>
+      <Icon size={40} color={color.accent} />
+      <Text v="title">{title}</Text>
+      <Text v="body" c={color.inkSub}>{body}</Text>
+      {done ? (
+        <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
+          <CheckCircle2 size={20} color={color.good} />
+          <Text v="bodyStrong" c={color.good}>허용됐어요</Text>
+        </View>
+      ) : null}
+      <Text v="caption" c={color.inkFaint}>{note}</Text>
+    </>
+  );
+}
 const ANSWERS = [120, 180, 240, 300, 360, 480];
 
 export default function Onboarding() {
   const params = useLocalSearchParams<{ step?: string }>();
   const [step, setStep] = useState(Number(params.step ?? 1));
   const [answer, setAnswer] = useState(240);
-  const next = () => (step < STEPS ? setStep(step + 1) : router.replace('/'));
-  // 마지막 단계: 실험 개입(기본 꺼짐)을 한 번에 켠다. 빠른 앱 전환은 화면을 안 읽으니 따로 묻지 않는다.
-  const turnOnWatching = () => {
-    updateSettings({ nudges: { ...getSettings().nudges, shortsReels: true, videoSkipping: true, webtoon: true } });
+  const perm = usePermissions();
+  const s0 = getSettings();
+  const [locked, setLocked] = useState<string[]>(s0.locked);
+  const [study, setStudy] = useState<string[]>(s0.study);
+  const lockItems = useInstalledApps([], fakeLocked);
+  const studyItems = useInstalledApps(locked, fakeStudy);
+  // 기본 잠글 앱 중 이 폰에 깔린 것만 센다
+  const lockedSel = FokkoUsage && lockItems ? locked.filter((p) => lockItems.some((a) => a.id === p)) : locked;
+  const finish = (watch: boolean) => {
+    const s = getSettings();
+    updateSettings({ onboarded: true, ...(watch ? { nudges: { ...s.nudges, shortsReels: true, videoSkipping: true, webtoon: true } } : {}) });
     router.replace('/');
   };
+  const leave: Record<number, () => void> = {
+    3: () => updateSettings({ limitMin: recommendLimit(answer) }),
+    // 깔린 앱만 남겨 저장(기본값 중 안 깔린 앱은 뺀다)
+    7: () => updateSettings({ locked: lockedSel, lockedNames: { ...getSettings().lockedNames, ...namesOf(lockItems, lockedSel) } }),
+    8: () => updateSettings({ study, studyNames: { ...getSettings().studyNames, ...namesOf(studyItems, study) } }),
+  };
+  const next = () => { leave[step]?.(); if (step < STEPS) setStep(step + 1); else finish(false); };
+  // 권한 단계: 아직이면 설정으로 보내고, 돌아오면 확인. 거부해도 '나중에'로 계속 간다.
+  const permStep = { 4: { done: perm.usage, go: openUsageAccessSettings }, 5: { done: perm.a11y, go: openAccessibilitySettings }, 6: { done: perm.notif !== false, go: perm.askNotif } }[step];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: step === 1 ? stateTint.clear : color.bg, paddingHorizontal: space.gutter }}>
@@ -29,11 +85,11 @@ export default function Onboarding() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 52 }}>
           <IconButton label="뒤로" onPress={() => setStep(step - 1)}><ChevronLeft size={22} color={color.ink} /></IconButton>
           <View style={{ flex: 1 }}><Bar ratio={(step - 1) / (STEPS - 1)} h={6} fill={color.ink} /></View>
-          {step >= 6 && step < STEPS ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
+          {step >= 7 && step < STEPS ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
         </View>
       ) : null}
 
-      <View style={{ flex: 1, paddingTop: space.xxl, gap: space.xl }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: space.xxl, paddingBottom: space.xl, gap: space.xl }} keyboardShouldPersistTaps="handled">
         {step === 1 && (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.l }}>
             <Mascot mood="clear" size={200} />
@@ -71,59 +127,24 @@ export default function Onboarding() {
             </Card>
           </>
         )}
-        {step === 4 && (
-          <>
-            <Text v="title">화면 시간을 보려면{'\n'}권한이 필요해요</Text>
-            <Card style={{ gap: space.l }}>
-              {[
-                [Smartphone, '사용 정보 접근', '앱별로 얼마나 썼는지 세요'],
-                [ShieldCheck, '접근성', '잠긴 앱이 열리면 Fokko가 앞에 나와요'],
-                [EyeOff, '화면 내용은 안 읽어요', '쇼츠·웹툰 감지를 켜기 전까지는 앱 이름만 봐요'],
-              ].map(([Icon, t, s]) => {
-                const I = Icon as typeof Smartphone;
-                return (
-                  <View key={t as string} style={{ flexDirection: 'row', gap: space.m }}>
-                    <I size={22} color={color.accent} />
-                    <View style={{ flex: 1, gap: 2 }}><Text v="bodyStrong">{t as string}</Text><Text v="label" c={color.inkSub}>{s as string}</Text></View>
-                  </View>
-                );
-              })}
-            </Card>
-            <Text v="caption" c={color.inkFaint}>기록은 이 폰 안에만 있어요. 서버로 보내지 않아요.</Text>
-          </>
-        )}
-        {step === 5 && (
-          <>
-            <Text v="title">설정 화면에서{'\n'}Fokko를 켜 주세요</Text>
-            <Card style={{ gap: space.m }}>
-              <Text v="label" c={color.inkSub}>설정 › 접근성 › 설치된 앱</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.surfaceMuted, borderRadius: radius.m, padding: space.l }}>
-                <Text v="bodyStrong">Fokko</Text>
-                <View style={{ width: 48, height: 28, borderRadius: 14, backgroundColor: color.accent, padding: 3, alignItems: 'flex-end' }}><View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' }} /></View>
-              </View>
-            </Card>
-            <Text v="caption" c={color.inkFaint}>{"iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요."}</Text>
-          </>
-        )}
-        {step === 6 && (
-          <>
-            <Text v="title">자꾸 손이 가는 앱을{'\n'}골라요</Text>
-            <Text v="body" c={color.inkSub}>한계를 넘거나 잠금 시간이 되면 이 앱들이 잠겨요.</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {['유튜브', '인스타그램', '틱톡', '네이버웹툰', 'X', '게임'].map((a, i) => <Chip key={a} text={a} tone={i < 4 ? 'dark' : 'muted'} />)}
-            </View>
-          </>
-        )}
+        {step === 4 && <PermStep Icon={Smartphone} title={'화면 시간을 재려면\n사용 정보 접근이 필요해요'} body="열리는 설정 화면에서 Fokko를 찾아 허용하고 돌아오면 돼요. 어떤 앱을 몇 분 썼는지만 세요." done={perm.usage} note="허용 안 해도 쓸 수 있지만, 사용 시간이 0으로 보이고 하루 한계로는 잠기지 않아요. 기록은 이 폰 안에만 있어요." />}
+        {step === 5 && <PermStep Icon={ShieldCheck} title={'앱을 잠그려면\n‘Fokko 앱 잠금’을 켜 주세요'} body="설정 › 접근성 › 설치된 앱 › Fokko 앱 잠금. 잠긴 앱이 열리면 Fokko가 앞에 나와요." done={perm.a11y} note={Platform.OS === 'ios' ? "iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요." : '앞에 뜬 앱 이름을 봐요. 허용 안 하면 시간은 재지만 잠그지는 못해요.'} />}
+        {step === 6 && <PermStep Icon={Bell} title={'집중이 끝나면\n알려 드릴까요?'} body="집중 타이머가 끝났을 때와 하루 한계가 가까울 때 알림을 보내요." done={perm.notif === true} note="나중에 휴대폰 설정에서 언제든 바꿀 수 있어요." />}
         {step === 7 && (
           <>
-            <Text v="title">공부할 때 쓰는 앱은{'\n'}빼 둘게요</Text>
-            <Text v="body" c={color.inkSub}>사전·인강 앱은 시간도 안 세고 잠그지도 않아요.</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {['네이버 사전', 'EBSi', '메가스터디', '파파고', '굿노트'].map((a, i) => <Chip key={a} text={a} tone={i < 3 ? 'good' : 'muted'} />)}
-            </View>
+            <Text v="title">자꾸 손이 가는 앱을{'\n'}골라요</Text>
+            <Text v="body" c={color.inkSub}>한계를 넘거나 잠금 시간·집중 중이면 이 앱들이 잠겨요.</Text>
+            <AppPicker items={lockItems} sel={lockedSel} onChange={setLocked} />
           </>
         )}
         {step === 8 && (
+          <>
+            <Text v="title">공부할 때 쓰는 앱은{'\n'}빼 둘게요</Text>
+            <Text v="body" c={color.inkSub}>사전·인강 앱은 시간도 안 세고 잠그지도 않아요. 없으면 그냥 넘어가요.</Text>
+            <AppPicker items={studyItems} sel={study} onChange={setStudy} />
+          </>
+        )}
+        {step === 9 && (
           <>
             <Mascot mood="ask" size={96} />
             <Text v="title">쇼츠·릴스·웹툰 연속 시청{'\n'}막기, 켤까요?</Text>
@@ -145,15 +166,20 @@ export default function Onboarding() {
             <Text v="caption" c={color.inkFaint}>실험 기능이라 앱이 업데이트되면 가끔 못 알아챌 수 있어요. 설정 › 캐릭터가 말려 주기에서 언제든 끄고 켤 수 있어요. iPhone은 사파리 확장으로 사파리 안에서만 돼요.</Text>
           </>
         )}
-      </View>
+      </ScrollView>
       <View style={{ paddingBottom: space.xl, gap: space.s }}>
         {step === STEPS ? (
           <>
-            <Button kind="dark" title="켜기" onPress={turnOnWatching} />
-            <Button kind="ghost" title="나중에" onPress={next} />
+            <Button kind="dark" title="켜기" onPress={() => finish(true)} />
+            <Button kind="ghost" title="나중에" onPress={() => finish(false)} />
+          </>
+        ) : permStep && !permStep.done ? (
+          <>
+            <Button kind="dark" title={step === 6 ? '알림 허용' : '허용하러 가기'} onPress={permStep.go} />
+            <Button kind="ghost" title="나중에 할게요" onPress={next} />
           </>
         ) : (
-          <Button kind="dark" title={step === 1 ? '시작하기' : step === 4 ? '권한 허용하러 가기' : '다음'} onPress={next} />
+          <Button kind="dark" title={step === 1 ? '시작하기' : step === 7 ? `${lockedSel.length}개 잠그기` : '다음'} onPress={next} />
         )}
       </View>
     </SafeAreaView>

@@ -25,6 +25,8 @@ export type Settings = {
   locked: string[]; // 패키지 이름
   study: string[]; // 패키지 이름(네이티브 없으면 fake id)
   studyNames: Record<string, string>; // 공부 앱 표시 이름
+  lockedNames: Record<string, string>; // 잠글 앱 표시 이름
+  onboarded: boolean;
   schedules: LockSchedule[];
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
   nudges: Nudges;
@@ -37,7 +39,9 @@ const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); re
 
 const DEFAULTS: Settings = {
   limitMin: fake.limitMin,
-  locked: Object.values(LOCKED_PACKAGES).flat(),
+  locked: FokkoUsage ? Object.values(LOCKED_PACKAGES).flat() : fake.lockedApps.map((a) => a.id),
+  lockedNames: Object.fromEntries(fake.lockedApps.flatMap((a) => [[a.id, a.name], ...(LOCKED_PACKAGES[a.id] ?? []).map((p) => [p, a.name])])),
+  onboarded: false,
   study: FokkoUsage ? [] : fake.studyAppIds,
   studyNames: FokkoUsage ? {} : Object.fromEntries(fake.allApps.map((a) => [a.id, a.name])),
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),

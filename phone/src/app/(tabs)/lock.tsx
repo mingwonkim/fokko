@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { Switch, View } from 'react-native';
 import { BookOpen, ChevronRight, Hourglass, Plus, Timer } from 'lucide-react-native';
-import { AppIcon, Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
+import { Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
-import { lockedApps } from '@/data/fake';
 import { fmtTime, updateSettings, useSettings } from '@/data/settings';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
@@ -22,7 +21,8 @@ function DayStrip({ start, end }: { start: number; end: number }) {
 }
 
 export default function LockTab() {
-  const { limitMin, schedules, study, studyNames } = useSettings();
+  const { limitMin, schedules, study, studyNames, locked, lockedNames } = useSettings();
+  const lockedLabels = [...new Set(locked.map((p) => lockedNames[p] ?? p))];
   return (
     <Screen>
       <Text v="title">잠금</Text>
@@ -74,7 +74,7 @@ export default function LockTab() {
 
       <Section title="잠글 앱">
         <Card style={{ paddingVertical: space.s }}>
-          <Row title={`${lockedApps.length}개`} sub="한계·잠금 시간에 막혀요" left={<View style={{ flexDirection: 'row' }}>{lockedApps.map((a, i) => <View key={a.id} style={{ marginLeft: i ? -10 : 0 }}><AppIcon glyph={a.glyph} bg={a.color} s={32} /></View>)}</View>} right={<ChevronRight size={18} color={color.inkFaint} />} last />
+          <Row title={lockedLabels.length ? `${lockedLabels.length}개` : '아직 없어요'} sub={lockedLabels.length ? lockedLabels.slice(0, 3).join(' · ') + (lockedLabels.length > 3 ? ' 외' : '') : '눌러서 골라요'} onPress={() => router.push('/locked-apps')} right={<ChevronRight size={18} color={color.inkFaint} />} last />
         </Card>
       </Section>
 
