@@ -8,10 +8,10 @@ import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, limitMin, nowTask, schedules, today } from '@/data/fake';
 
-const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중' } as const;
+const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중이야.' } as const;
 
 function MissionBars({ focus, used }: { focus: number; used: number }) {
-  const max = Math.max(focus, used, 1);
+  const max = Math.max(limitMin, focus, used, 1);
   const done = missionDone(focus, used);
   return (
     <Card style={{ gap: space.m }}>
@@ -19,11 +19,11 @@ function MissionBars({ focus, used }: { focus: number; used: number }) {
         <Text v="bodyStrong">오늘의 미션</Text>
         {done ? <Animated.View entering={ZoomIn.springify().damping(12)}><Chip tone="good" text="완료!" /></Animated.View> : <Text v="label" c={color.inkSub}>{formatMinutes(used - focus)} 더 집중하면 완료</Text>}
       </View>
-      <Text v="label" c={color.inkSub}>집중한 시간이 폰 쓴 시간을 따라잡으면 성공</Text>
+      <Text v="label" c={color.inkSub}>{done ? '“집중 시간이 따라잡았어!”' : '“조금씩 따라잡고 있어.”'}</Text>
       {[['집중', focus, color.good], ['폰', used, color.inkFaint]].map(([t, v, c]) => (
         <View key={t as string} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <Text v="label" style={{ width: 28 }}>{t as string}</Text>
-          <View style={{ flex: 1 }}><Bar ratio={(v as number) / max} fill={c as string} h={12} /></View>
+          <View style={{ flex: 1 }}><Bar ratio={(v as number) / max} fill={c as string} h={8} /></View>
           <Text v="label" num lines={1} style={{ width: 84, textAlign: 'right' }}>{formatMinutes(v as number)}</Text>
         </View>
       ))}

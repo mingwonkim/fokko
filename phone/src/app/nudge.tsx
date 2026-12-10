@@ -47,7 +47,7 @@ export default function Nudge() {
             <Text v="heading">{n.line}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: space.s }}>
-            <View style={{ flex: 1 }}><Button kind="soft" title="괜찮아, 계속" onPress={() => router.back()} /></View>
+            <View style={{ flex: 1 }}><Button kind="soft" title="계속 볼래" onPress={() => router.back()} /></View>
             <View style={{ flex: 1 }}><Button kind="dark" title="그만할래" onPress={() => router.back()} /></View>
           </View>
         </View>

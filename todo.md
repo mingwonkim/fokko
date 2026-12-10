@@ -256,7 +256,9 @@
 
 ## 2026-12-10 — 리뉴얼 기획·디자인 1차안 (할 일 119, 브랜치 fokko-new)
 - [x] PRD `docs/v4/PRD.md` (docs/v2·v3는 이전 Flutter 디자인 기록이라 덮지 않고 v4로) — 4탭·온보딩·개입 5종·iOS 우회 3종·Safari 확장 1차·Android 주력·탱탱/녹음 캐릭터·오늘의 미션 반영, Expo 위치 `phone/` 제안
-- [ ] astra 설계서 `docs/v4/app-design-spec.md` — 완료 조건: codex gpt-6-astra 실행 결과 저장 (14:36 OpenAI 한도 → 16:54 재실행 예약)
+- [x] astra 설계서 `docs/v4/app-design-spec.md` — 16:54 실행, 색·글자·반경·문구·미션 막대 반영, 다르게 둔 것 `docs/v4/app-deviations.md`
+- [ ] 캐릭터 방향 결정(지금 코랄 젤리 vs 설계서 "모루") — 주인님 결정 대기
+- [ ] 설계서 남은 화면 항목(집중 링 아래 시간·장면 칩, 할 일 입력, 마지막 열기 숫자 입력, 빈 화면, Safari 도식)
 - [x] Mobbin 레퍼런스 `docs/v4/refs/` — 홈·잠금·공부 앱·기록·개입·온보딩, 검색 24회(Jomo·Finch·Headspace·Forest 등), 링크 ID 원본 대조
 - [x] 새 캐릭터 5단계 `phone/assets/mascot/` — Dreamina 1장(30크레딧)을 5장으로 잘라 앱 전체에 적용, 기록 `docs/v4/assets-log.md`
 - [ ] 캐릭터 추가 표정(집중·묻기·칭찬·걱정) — 완료 조건: 같은 캐릭터로 생성해 해당 화면에 적용

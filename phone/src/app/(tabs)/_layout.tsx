@@ -30,7 +30,7 @@ function CapsuleBar({ state, navigateToTab }: { state: { index: number; routes: 
           const on = state.index === i;
           return (
             <View key={r.key} style={{ flex: 1 }}>
-              <Press onPress={() => navigateToTab(r.key)} label={item.label} style={{ height: size.tabBar - 12, borderRadius: radius.pill, backgroundColor: on ? color.surfaceMuted : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+              <Press onPress={() => navigateToTab(r.key)} label={item.label} style={{ height: size.tabBar - 12, borderRadius: radius.pill, backgroundColor: on ? color.accentSoft : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                 <item.Icon size={20} color={on ? color.ink : color.inkFaint} strokeWidth={on ? 2.4 : 2} />
                 <Text v="caption" c={on ? color.ink : color.inkFaint}>{item.label}</Text>
               </Press>

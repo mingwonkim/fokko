@@ -36,7 +36,7 @@ export default function Intervene() {
         </View>
         {phase === 'breathe' ? (
           <Animated.View key={String(inhale)} entering={FadeIn.duration(400)} style={{ alignItems: 'center', gap: 6 }}>
-            <Text v="title">{inhale ? '천천히 들이쉬고' : '내쉬고'}</Text>
+            <Text v="title">{inhale ? '들이쉬고,' : '천천히 내쉬자.'}</Text>
             <Text v="label" c={color.inkSub}>인스타그램 열기 전에 숨 한 번</Text>
           </Animated.View>
         ) : (

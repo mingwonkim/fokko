@@ -49,8 +49,8 @@ export const lastWeekAvgMin = 205;
 export const bestStreak = 6;
 
 export const nudges = {
-  shortsReels: { app: '유튜브 쇼츠', line: '쇼츠 3분째야. 한 숨 쉬고 갈까?' },
-  webtoon: { app: '네이버웹툰', line: '벌써 3화째야. 다음 화는 공부 하나 끝내고 볼까?' },
+  shortsReels: { app: '유튜브 쇼츠', line: '쇼츠 3분째야. 한숨 돌릴까?' },
+  webtoon: { app: '네이버웹툰', line: '벌써 3화째야. 여기서 쉬어 갈까?' },
   appHopping: { app: '앱 전환', line: '1분에 앱을 5번 옮겼어. 뭐 찾는 중이야?' },
   videoSkipping: { app: '유튜브', line: '영상을 6개째 넘기고 있어. 하나만 골라 볼래?' },
   afterLimit: { app: '인스타그램', line: '오늘 몫은 다 썼어. 내일 또 보자.' },
