@@ -10,7 +10,7 @@ const ITEMS = [
   { id: 'appHopping', title: '앱을 너무 빠르게 옮길 때', sub: '1분에 5번 넘게 바꾸면', on: false },
   { id: 'videoSkipping', title: '유튜브 영상을 계속 넘길 때', sub: '10분에 6개 넘게', on: false, lab: true },
   { id: 'shortsReels', title: '쇼츠·릴스를 볼 때', sub: '3분 넘게 이어 보면', on: true, lab: true },
-  { id: 'webtoon', title: '웹툰을 이어 볼 때', sub: '3화 연속(10분 안에 다음 화)', on: true, lab: true },
+  { id: 'webtoon', title: '웹툰을 이어 볼 때', sub: '3화 연속(10분 안에 다음 화) · 네이버·카카오웹툰·카카오페이지', on: true, lab: true },
 ];
 
 export default function NudgeSettings() {

@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { View } from 'react-native';
-import { Moon, Play, Settings } from 'lucide-react-native';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
+import { Moon, Pencil, Play, Settings } from 'lucide-react-native';
 import { Bar, Card, Chip, IconButton, Press, Screen, Text } from '@/ui/kit';
-import { color, space, stateTint } from '@/ui/tokens';
+import { color, radius, size, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, limitMin, nowTask, schedules, today } from '@/data/fake';
@@ -37,6 +38,7 @@ export default function Today() {
   const used = countedMinutes(today);
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
+  const [task, setTask] = useState(nowTask);
   const recovered = state !== mascotWithFocus(used, limitMin, 0);
   const line = recovered ? `집중 덕분에 조금 펴졌어. ${formatMinutes(left)} 남았어` : LINES[state];
   const low = left / limitMin < 0.25;
@@ -45,13 +47,6 @@ export default function Today() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text v="label" c={color.inkSub}>12월 10일 목요일</Text>
         <IconButton label="설정" onPress={() => router.push('/nudge-settings')}><Settings size={20} color={color.ink} /></IconButton>
-      </View>
-
-      <View style={{ alignItems: 'center', gap: space.s, paddingVertical: space.s }}>
-        <View style={{ backgroundColor: color.surface, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 }}>
-          <Text v="label">{line}</Text>
-        </View>
-        <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={132} />
       </View>
 
       <Card>
@@ -68,6 +63,15 @@ export default function Today() {
         </View>
       </Card>
 
+      <View style={{ alignItems: 'center', gap: space.s, paddingVertical: space.s }}>
+        <View style={{ backgroundColor: color.surface, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 }}>
+          <Text v="label">{line}</Text>
+        </View>
+        <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={132} />
+      </View>
+
+      <MissionBars focus={focus} used={used} />
+
       <Press onPress={() => router.push('/focus')} label="집중 시작">
         <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' }}>
@@ -75,13 +79,16 @@ export default function Today() {
           </View>
           <View style={{ flex: 1 }}>
             <Text v="caption" c={color.inkFaint}>지금 할 일</Text>
-            <Text v="bodyStrong" c={color.onDark} lines={1}>{nowTask}</Text>
+            <Text v="bodyStrong" c={color.onDark} lines={1}>{task || nowTask}</Text>
           </View>
           <Text v="label" c={color.onDark}>25분</Text>
         </Card>
       </Press>
 
-      <MissionBars focus={focus} used={used} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
+        <Pencil size={18} color={color.inkSub} />
+        <TextInput value={task} onChangeText={setTask} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkFaint} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
+      </View>
 
       <Card tone="muted" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <Moon size={20} color={color.inkSub} />

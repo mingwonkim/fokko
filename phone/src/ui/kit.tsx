@@ -48,7 +48,7 @@ export function Press({ onPress, children, style, disabled, label }: { onPress?:
   );
 }
 
-export function Button({ title, onPress, kind = 'primary', icon, style }: { title: string; onPress?: () => void; kind?: 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle }) {
+export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
   const k = {
     primary: { bg: color.accent, fg: color.onAccent },
     dark: { bg: color.dark, fg: color.onDark },
@@ -57,7 +57,7 @@ export function Button({ title, onPress, kind = 'primary', icon, style }: { titl
     ghost: { bg: 'transparent', fg: color.inkSub },
   }[kind];
   return (
-    <Press onPress={onPress} label={title} style={[st.button, { backgroundColor: k.bg }, style ?? {}]}>
+    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, { backgroundColor: k.bg, opacity: disabled ? 0.4 : 1 }, style ?? {}]}>
       {icon}
       <Text v="bodyStrong" c={k.fg}>{title}</Text>
     </Press>

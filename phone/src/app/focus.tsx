@@ -1,16 +1,20 @@
+import { useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Chip, Text } from '@/ui/kit';
-import { color, space, stateTint } from '@/ui/tokens';
+import { Button, Chip, Press, Text } from '@/ui/kit';
+import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 
-const R = 130, W = 18, C = 2 * Math.PI * R;
+// 설계서 2절: 링 232·선 12, 캐릭터 88, 시간은 링 아래, 장면은 한 단어 칩.
+const W = 12, R = (232 - W) / 2, C = 2 * Math.PI * R;
+const SCENES = ['숲', '밤', '바다', '일상'] as const;
 
 export default function Focus() {
   const p = 0.36;
+  const [scene, setScene] = useState<(typeof SCENES)[number]>('숲');
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row' }}>
@@ -22,12 +26,19 @@ export default function Focus() {
             <Circle cx={R + W} cy={R + W} r={R} stroke={color.surface} strokeWidth={W} fill="none" />
             <Circle cx={R + W} cy={R + W} r={R} stroke={color.good} strokeWidth={W} fill="none" strokeLinecap="round" strokeDasharray={`${C * p} ${C}`} />
           </Svg>
-          <Mascot mood="focus" size={170} />
+          <Mascot mood="focus" size={88} />
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
           <Text v="label" c={color.inkSub}>남은 시간</Text>
           <Text v="hero" num>16:02</Text>
           <Text v="label" c={color.inkSub}>{nowTask}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.s }}>
+          {SCENES.map((x) => (
+            <Press key={x} label={`장면 ${x}`} onPress={() => setScene(x)} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.accent : color.surface }}>
+              <Text v="label" c={scene === x ? color.onAccent : color.ink}>{x}</Text>
+            </Press>
+          ))}
         </View>
       </View>
       <Button kind="ghost" title="그만하기" onPress={() => router.back()} />

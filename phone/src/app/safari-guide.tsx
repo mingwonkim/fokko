@@ -7,7 +7,7 @@ import { color, radius, space } from '@/ui/tokens';
 const STEPS = [
   ['설정 앱 › 앱 › Safari', '맨 아래 쪽에 있어요'],
   ['확장 프로그램 › Fokko', '켜기를 눌러요'],
-  ['웹사이트 허용', 'youtube.com, instagram.com, comic.naver.com 세 곳만'],
+  ['웹사이트 허용', '유튜브·인스타·웹툰(네이버·카카오) 사이트만'],
 ];
 
 export default function SafariGuide() {
@@ -18,7 +18,7 @@ export default function SafariGuide() {
         <Compass size={28} color={color.accentInk} />
       </View>
       <Text v="title">사파리에서도{'\n'}Fokko가 말려 줄게요</Text>
-      <Text v="body" c={color.inkSub}>사파리로 쇼츠·릴스를 보거나 네이버웹툰을 이어 볼 때 캐릭터가 나와요. 유튜브·인스타 앱 안은 iPhone이 막아 둬서 볼 수 없어요.</Text>
+      <Text v="body" c={color.inkSub}>사파리로 쇼츠·릴스를 보거나 웹툰(네이버·카카오웹툰·카카오페이지)을 이어 볼 때 캐릭터가 나와요. 유튜브·인스타 앱 안은 iPhone이 막아 둬서 볼 수 없어요.</Text>
       <Card style={{ gap: space.l }}>
         {STEPS.map(([t, s], i) => (
           <View key={t} style={{ flexDirection: 'row', gap: space.m }}>

@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
-import { Flame } from 'lucide-react-native';
-import { Card, Chip, Press, Screen, Text } from '@/ui/kit';
+import { CalendarDays, Flame } from 'lucide-react-native';
+import { Button, Card, Chip, Press, Screen, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes, keptDay, streak } from '@/domain/rules';
 import { bestStreak, lastWeekAvgMin, limitMin, week } from '@/data/fake';
@@ -20,13 +21,31 @@ function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => 
   );
 }
 
+function EmptyStats() {
+  return (
+    <Screen>
+      <Text v="title">기록</Text>
+      <View style={{ alignItems: 'center', gap: space.m, paddingTop: 96 }}>
+        <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <CalendarDays size={48} color={color.accent} strokeWidth={1.75} />
+        </View>
+        <Text v="heading" center>아직 쌓인 기록이 없어요.</Text>
+        <Text v="body" c={color.inkSub} center>첫 집중을 마치면 여기에 하루가 쌓여요.</Text>
+      </View>
+      <Button kind="dark" title="첫 집중 시작" onPress={() => router.push('/focus')} />
+    </Screen>
+  );
+}
+
 export default function Stats() {
+  const { empty } = useLocalSearchParams<{ empty?: string }>();
   const [tab, setTab] = useState<0 | 1>(0);
   const done = week.slice(0, -1);
   const kept = done.map((d) => keptDay(d.usedMin, limitMin));
   const avg = Math.round(done.reduce((s, d) => s + d.usedMin, 0) / done.length);
   const max = tab === 0 ? 240 : 150;
   const vals = week.map((d) => (tab === 0 ? d.usedMin : d.focusMin));
+  if (empty) return <EmptyStats />;
   return (
     <Screen>
       <Text v="title">기록</Text>
