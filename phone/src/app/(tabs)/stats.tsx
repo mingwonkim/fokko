@@ -43,7 +43,7 @@ export default function Stats() {
           {week.map((d, i) => {
             const isToday = i === week.length - 1;
             const over = tab === 0 && !isToday && !kept[i];
-            const fill = isToday ? color.accentSoft : over ? color.line : tab === 0 ? color.accent : color.good;
+            const fill = isToday ? color.accentSoft : over ? color.warn : tab === 0 ? color.accent : color.good;
             return (
               <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <View style={{ width: '100%', height: Math.max(6, (vals[i] / max) * 128), borderRadius: 8, backgroundColor: fill }} />
@@ -52,7 +52,7 @@ export default function Stats() {
             );
           })}
         </View>
-        {tab === 0 ? <Text v="caption" c={color.inkFaint}>점선이 하루 한계예요. 흐린 막대는 넘긴 날</Text> : null}
+        {tab === 0 ? <Text v="caption" c={color.inkSub}>점선이 하루 한계예요. 주황 막대는 넘긴 날</Text> : null}
       </Card>
 
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>

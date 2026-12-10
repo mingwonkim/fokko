@@ -42,8 +42,8 @@ export default function StudyApps() {
         ))}
         <Text v="caption" c={color.inkFaint}>유튜브처럼 공부와 놀이가 섞인 앱은 넣지 않는 걸 권해요. 넣어도 막지는 않아요.</Text>
       </Screen>
-      <View style={{ position: 'absolute', left: space.gutter, right: space.gutter, bottom: 32 }}>
-        <Button kind="dark" title={`${sel.length}개 고름`} onPress={() => router.back()} />
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: 32, backgroundColor: color.bg }}>
+        <Button kind="dark" title={`${sel.length}개 선택 완료`} onPress={() => router.back()} />
       </View>
     </View>
   );

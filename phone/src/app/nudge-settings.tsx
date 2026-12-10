@@ -36,7 +36,7 @@ export default function NudgeSettings() {
               </View>
               <Text v="label" c={color.inkSub}>{i.sub}</Text>
             </View>
-            <Switch value={on[i.id]} onValueChange={(v) => setOn({ ...on, [i.id]: v })} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" />
+            <Switch value={on[i.id]} onValueChange={(v) => setOn({ ...on, [i.id]: v })} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />
           </View>
         ))}
       </Card>

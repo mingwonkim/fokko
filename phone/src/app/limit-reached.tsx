@@ -18,7 +18,7 @@ export default function LimitReached() {
           <Text v="label" style={{ flex: 1 }}>공부 앱 3개는 그대로 열려 있어요</Text>
         </Card>
       </View>
-      <Button kind="dark" title="확인" onPress={() => router.back()} />
+      <Button kind="dark" title="알겠어, 내일 봐" onPress={() => router.back()} />
     </SafeAreaView>
   );
 }

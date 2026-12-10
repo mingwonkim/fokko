@@ -8,7 +8,7 @@ import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, limitMin, nowTask, schedules, today } from '@/data/fake';
 
-const LINES = { clear: '탱탱! 오늘 좋다', calm: '반 정도 썼어. 아직 말랑해', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중' } as const;
+const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중' } as const;
 
 function MissionBars({ focus, used }: { focus: number; used: number }) {
   const max = Math.max(focus, used, 1);
@@ -37,6 +37,9 @@ export default function Today() {
   const used = countedMinutes(today);
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
+  const recovered = state !== mascotWithFocus(used, limitMin, 0);
+  const line = recovered ? `집중 덕분에 조금 펴졌어. ${formatMinutes(left)} 남았어` : LINES[state];
+  const low = left / limitMin < 0.25;
   return (
     <Screen bg={stateTint[state]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -46,16 +49,16 @@ export default function Today() {
 
       <View style={{ alignItems: 'center', gap: space.s, paddingVertical: space.s }}>
         <View style={{ backgroundColor: color.surface, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 }}>
-          <Text v="label">{LINES[state]}</Text>
+          <Text v="label">{line}</Text>
         </View>
-        <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={168} />
+        <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={132} />
       </View>
 
       <Card>
         <Text v="label" c={color.inkSub}>오늘 남은 시간</Text>
         <Text v="hero" num>{formatMinutes(left)}</Text>
         <View style={{ height: space.m }} />
-        <Bar ratio={used / limitMin} />
+        <Bar ratio={left / limitMin} fill={low ? color.warn : color.accent} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.s }}>
           <Text v="caption" c={color.inkSub}>{formatMinutes(used)} 씀</Text>
           <Text v="caption" c={color.inkSub}>한계 {formatMinutes(limitMin)}</Text>
@@ -64,8 +67,6 @@ export default function Today() {
           <Chip tone="good" text={`집중·공부 앱 ${formatMinutes(excludedMinutes(today) - today.callMin)}은 계산에서 빠졌어요`} />
         </View>
       </Card>
-
-      <MissionBars focus={focus} used={used} />
 
       <Press onPress={() => router.push('/focus')} label="집중 시작">
         <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
@@ -79,6 +80,8 @@ export default function Today() {
           <Text v="label" c={color.onDark}>25분</Text>
         </Card>
       </Press>
+
+      <MissionBars focus={focus} used={used} />
 
       <Card tone="muted" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <Moon size={20} color={color.inkSub} />
