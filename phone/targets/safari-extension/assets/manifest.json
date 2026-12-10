@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Fokko",
+  "version": "1.0",
+  "description": "쇼츠·릴스·웹툰을 오래 볼 때 Fokko 캐릭터가 한 번 물어봐요. 본 주소는 기기 안에서만 세고 저장·전송하지 않아요.",
+  "icons": { "128": "images/icon-128.png" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*", "*://*.instagram.com/*", "*://comic.naver.com/*", "*://*.comic.naver.com/*", "*://webtoon.kakao.com/*", "*://page.kakao.com/*"],
+      "js": ["nudge-rules.js", "content.js"],
+      "css": ["card.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["images/mascot.png"], "matches": ["<all_urls>"] }]
+}
