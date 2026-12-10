@@ -14,6 +14,11 @@ export const LOCKED_PACKAGES: Record<string, string[]> = {
 
 export type LockSchedule = { id: string; name: string; startMin: number; endMin: number; days: number[]; on: boolean }; // days: 0=월 … 6=일
 
+export type Nudges = { appHopping: boolean; videoSkipping: boolean; shortsReels: boolean; webtoon: boolean; level: 0 | 1 | 2; webtoonEps: number; webtoonGapMin: number };
+
+/** 단계(느슨하게·보통·엄격하게)별 문턱 — 네이티브 NudgeDetector 와 같은 숫자 */
+export const NUDGE_LEVELS = { hops: [7, 5, 4], videos: [8, 6, 4], shortsMin: [5, 3, 2] } as const;
+
 export type Settings = {
   limitMin: number;
   locked: string[]; // 패키지 이름
@@ -21,6 +26,7 @@ export type Settings = {
   studyNames: Record<string, string>; // 공부 앱 표시 이름
   schedules: LockSchedule[];
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
+  nudges: Nudges;
   task: string; // 지금 할 일(홈에서 적음)
   focus: { startedAt: number; plannedMin: number; task: string } | null; // 진행 중 집중
   focusLog: { start: number; end: number }[]; // 끝난 집중(최근 14일)
@@ -35,6 +41,7 @@ const DEFAULTS: Settings = {
   studyNames: FokkoUsage ? {} : Object.fromEntries(fake.allApps.map((a) => [a.id, a.name])),
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),
   peekUntil: 0,
+  nudges: { appHopping: false, videoSkipping: false, shortsReels: true, webtoon: true, level: 1, webtoonEps: 3, webtoonGapMin: 10 },
   task: fake.nowTask,
   focus: null,
   focusLog: [],
@@ -58,6 +65,7 @@ function toNative(s: Settings) {
     locked: s.locked,
     study: s.study,
     peekUntil: s.peekUntil,
+    nudges: s.nudges,
     focusUntil: s.focus ? s.focus.startedAt + s.focus.plannedMin * 60_000 : 0,
     schedules: s.schedules.map((x) => ({ startMin: x.startMin, endMin: x.endMin, enabled: x.on, days: x.days.map((d) => (d + 1) % 7) })),
     app: s,

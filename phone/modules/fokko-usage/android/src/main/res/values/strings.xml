@@ -1,5 +1,5 @@
 <resources>
     <string name="home_screen_label">Home screen</string>
     <string name="block_service_label">Fokko app lock</string>
-    <string name="block_service_description">Shows the Fokko screen when a locked app opens. Only the app name is checked; screen content is never read.</string>
+    <string name="block_service_description">Shows the Fokko screen when a locked app opens. If experimental nudges are on, it only checks whether YouTube or Instagram is showing Shorts or Reels, or whether the video changed. Nothing you view is stored or sent.</string>
 </resources>

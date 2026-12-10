@@ -23,7 +23,7 @@ object BlockStore {
 
   fun getConfig(c: Context): String? = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
 
-  private fun config(c: Context): JSONObject? = getConfig(c)?.let { runCatching { JSONObject(it) }.getOrNull() }
+  fun config(c: Context): JSONObject? = getConfig(c)?.let { runCatching { JSONObject(it) }.getOrNull() }
 
   private fun strings(o: JSONObject, key: String): Set<String> {
     val arr = o.optJSONArray(key) ?: return emptySet()
@@ -76,7 +76,9 @@ object BlockStore {
     return false
   }
 
-  private fun commPackages(c: Context): Set<String> {
+  fun studyPackages(cfg: JSONObject): Set<String> = strings(cfg, "study")
+
+  fun commPackages(c: Context): Set<String> {
     val sms = Telephony.Sms.getDefaultSmsPackage(c)
     val dialer = (c.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage
     return setOfNotNull(sms, dialer)

@@ -1,0 +1,109 @@
+package expo.modules.fokkousage
+
+import android.content.Context
+import android.content.Intent
+import android.view.accessibility.AccessibilityNodeInfo
+import org.json.JSONObject
+import java.util.Calendar
+
+/**
+ * 캐릭터 개입 판정(PRD 5-6 B·C·D·E). 접근성 이벤트의 앱 이름·시각, 그리고 유튜브·인스타·웹툰 앱에서만
+ * 화면 요소 ID(쇼츠·릴스 화면인지, 영상 제목이 바뀌었는지)를 본다. 본 내용은 저장·전송하지 않는다.
+ * 화면 요소 ID는 앱 업데이트에 바뀔 수 있다 → 설정에서 '실험' 표시.
+ */
+object NudgeDetector {
+  private const val YT = "com.google.android.youtube"
+  private const val IG = "com.instagram.android"
+  val WEBTOON = setOf("com.nhn.android.webtoon", "com.kakao.page", "com.kakaoent.kakaowebtoon")
+  val CONTENT_APPS = setOf(YT, IG)
+  private val SHORTS_IDS = mapOf(
+    YT to listOf("reel_recycler", "reel_player_page_container", "reel_watch_player"),
+    IG to listOf("clips_viewer_view_pager", "clips_video_container", "clips_viewer_container"),
+  )
+  private val COOLDOWN_MIN = mapOf("appHopping" to 10, "videoSkipping" to 15, "shortsReels" to 15, "webtoon" to 20)
+  private const val DAILY_MAX = 12
+
+  private val switches = ArrayDeque<Pair<Long, String>>() // (시각, 앞에 온 앱)
+  private var lastFront: String? = null
+  private var shortsSince = 0L
+  private var videoTitle: String? = null
+  private val videoStarts = ArrayDeque<Long>()
+  private var episodes = 0
+  private var lastEpisodeAt = 0L
+  private var lastContentCheck = 0L
+
+  /** 앞에 뜬 앱이 바뀔 때(창 상태 변경) */
+  fun onWindow(c: Context, pkg: String, cls: String?, cfg: JSONObject, ignore: Set<String>): String? {
+    val now = System.currentTimeMillis()
+    val n = cfg.optJSONObject("nudges") ?: return null
+    if (pkg != lastFront) {
+      lastFront = pkg
+      if (pkg !in ignore) {
+        switches.addLast(now to pkg)
+        while (switches.isNotEmpty() && now - switches.first().first > 60_000) switches.removeFirst()
+      }
+      if (pkg != YT && pkg != IG) shortsSince = 0L
+    }
+    val level = n.optInt("level", 1)
+    if (n.optBoolean("appHopping") && switches.map { it.second }.zipWithNext().count { (a, b) -> a != b } >= intArrayOf(7, 5, 4)[level]) {
+      switches.clear()
+      return fire(c, "appHopping")
+    }
+    if (n.optBoolean("webtoon") && pkg in WEBTOON && cls != null && cls.contains("viewer", ignoreCase = true)) {
+      // 회차 뷰어 화면이 새로 열릴 때마다 한 화로 센다(간격이 길면 처음부터)
+      val gap = n.optInt("webtoonGapMin", 10) * 60_000L
+      episodes = if (now - lastEpisodeAt <= gap) episodes + 1 else 1
+      lastEpisodeAt = now
+      if (episodes >= n.optInt("webtoonEps", 3)) { episodes = 0; return fire(c, "webtoon") }
+    }
+    return null
+  }
+
+  /** 유튜브·인스타 화면 내용이 바뀔 때 — 2초에 한 번만 확인 */
+  fun onContent(c: Context, pkg: String, root: AccessibilityNodeInfo?, cfg: JSONObject): String? {
+    if (pkg != YT && pkg != IG) return null
+    val n = cfg.optJSONObject("nudges") ?: return null
+    val now = System.currentTimeMillis()
+    if (now - lastContentCheck < 2000) return null
+    lastContentCheck = now
+    root ?: return null
+    val level = n.optInt("level", 1)
+    if (n.optBoolean("shortsReels")) {
+      val inShorts = SHORTS_IDS[pkg]!!.any { root.findAccessibilityNodeInfosByViewId("$pkg:id/$it").isNotEmpty() }
+      if (!inShorts) shortsSince = 0L
+      else if (shortsSince == 0L) shortsSince = now
+      else if (now - shortsSince >= intArrayOf(5, 3, 2)[level] * 60_000L) { shortsSince = 0L; return fire(c, "shortsReels") }
+    }
+    if (n.optBoolean("videoSkipping") && pkg == YT) {
+      val title = root.findAccessibilityNodeInfosByViewId("$YT:id/title").firstOrNull()?.text?.toString()
+        ?: root.findAccessibilityNodeInfosByViewId("$YT:id/video_title").firstOrNull()?.text?.toString()
+      if (title != null && title != videoTitle) {
+        // 바로 전 영상을 90초 안에 넘겼으면 '넘김'으로 남긴다
+        val prev = videoStarts.lastOrNull()
+        if (prev != null && now - prev >= 90_000) videoStarts.clear()
+        videoTitle = title
+        videoStarts.addLast(now)
+        while (videoStarts.isNotEmpty() && now - videoStarts.first() > 10 * 60_000) videoStarts.removeFirst()
+        if (videoStarts.size >= intArrayOf(8, 6, 4)[level]) { videoStarts.clear(); return fire(c, "videoSkipping") }
+      }
+    }
+    return null
+  }
+
+  /** 쉬는 시간·하루 최대 횟수를 지키면 kind, 아니면 null */
+  private fun fire(c: Context, kind: String): String? {
+    val p = c.getSharedPreferences("fokko_nudge", Context.MODE_PRIVATE)
+    val now = System.currentTimeMillis()
+    val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+    val count = if (p.getInt("day", -1) == day) p.getInt("count", 0) else 0
+    if (count >= DAILY_MAX) return null
+    if (now - p.getLong("at_$kind", 0L) < COOLDOWN_MIN[kind]!! * 60_000L) return null
+    p.edit().putInt("day", day).putInt("count", count + 1).putLong("at_$kind", now).apply()
+    return kind
+  }
+
+  /** 런처(홈 화면) 앱들 — 빠른 전환 셈에서 뺀다 */
+  fun launchers(c: Context): Set<String> =
+    c.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+      .map { it.activityInfo.packageName }.toSet()
+}

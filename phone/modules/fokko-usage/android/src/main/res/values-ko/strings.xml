@@ -1,5 +1,5 @@
 <resources>
     <string name="home_screen_label">홈 화면</string>
     <string name="block_service_label">Fokko 앱 잠금</string>
-    <string name="block_service_description">잠근 앱이 열리면 Fokko 화면으로 돌려보냅니다. 앱 이름만 확인하고 화면 내용은 읽지 않아요.</string>
+    <string name="block_service_description">잠근 앱이 열리면 Fokko 화면으로 돌려보냅니다. 말려 주기(실험)를 켜면 유튜브·인스타에서 쇼츠·릴스 화면인지, 영상이 바뀌었는지만 확인해요. 본 내용은 저장하거나 보내지 않아요.</string>
 </resources>
