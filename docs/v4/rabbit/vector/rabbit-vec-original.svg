@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<g id="root">
+<g id="tail"><ellipse id="tail_shape" cx="690" cy="790" rx="42" ry="40" fill="#F6D6DA" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g id="body"><ellipse id="body_shape" cx="500" cy="700" rx="185" ry="190" fill="#FBF8F3" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g id="arm_L"><ellipse id="arm_L_shape" cx="418" cy="660" rx="42" ry="80" fill="#FBF8F3" transform="rotate(8 418 660)" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g id="arm_R"><ellipse id="arm_R_shape" cx="582" cy="660" rx="42" ry="80" fill="#FBF8F3" transform="rotate(-8 582 660)" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g id="foot_L"><ellipse id="foot_L_shape" cx="362" cy="840" rx="96" ry="84" fill="#FBF8F3" transform="rotate(-10 362 840)" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><ellipse id="foot_L_pad" cx="356" cy="846" rx="54" ry="50" fill="#F6D6DA" transform="rotate(-10 356 846)"/></g>
+<g id="foot_R"><ellipse id="foot_R_shape" cx="638" cy="840" rx="96" ry="84" fill="#FBF8F3" transform="rotate(10 638 840)" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><ellipse id="foot_R_pad" cx="644" cy="846" rx="54" ry="50" fill="#F6D6DA" transform="rotate(10 644 846)"/></g>
+<g id="ear_L"><ellipse id="ear_L_outer" cx="405" cy="190" rx="68" ry="135" fill="#FBF8F3" transform="rotate(-8 405 190)" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><ellipse id="ear_L_inner" cx="405" cy="200.8" rx="34" ry="91.80000000000001" fill="#F6D6DA" transform="rotate(-8 405 200.8)"/></g><g id="ear_R"><ellipse id="ear_R_outer" cx="690" cy="300" rx="70" ry="125" fill="#FBF8F3" transform="rotate(62 690 300)" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><ellipse id="ear_R_inner" cx="690" cy="310" rx="35" ry="85" fill="#F6D6DA" transform="rotate(62 690 310)"/></g>
+<g id="head"><ellipse id="head_shape" cx="500" cy="420" rx="225" ry="185" fill="#FBF8F3" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="blush_L"><ellipse id="blush_L_shape" cx="372" cy="480" rx="36" ry="23" fill="#F5B8BE"/></g>
+<g id="blush_R"><ellipse id="blush_R_shape" cx="628" cy="480" rx="36" ry="23" fill="#F5B8BE"/></g>
+<g id="eye_L"><ellipse id="eye_L_shape" cx="415" cy="420" rx="27" ry="32" fill="#49382F"/><circle cx="406" cy="408" r="9" fill="#FFFFFF"/></g>
+<g id="eye_R"><ellipse id="eye_R_shape" cx="585" cy="420" rx="27" ry="32" fill="#49382F"/><circle cx="576" cy="408" r="9" fill="#FFFFFF"/></g>
+<g id="nose"><ellipse id="nose_shape" cx="500" cy="452" rx="13" ry="9" fill="#49382F"/></g>
+<g id="mouth"><ellipse id="mouth_shape" cx="500" cy="492" rx="15" ry="19" fill="#E8959E" stroke="#49382F" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g>
+</g>
+</g>
+</svg>
