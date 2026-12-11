@@ -34,6 +34,9 @@ jobs:
       - name: 시험용 release 를 debuggable 로(run-as 로 설정 파일 쓰기용, CI 에서만)
         working-directory: phone/android
         run: printf '\nandroid { buildTypes { release { debuggable true } } }\n' >> app/build.gradle
+      - name: GWP-ASan 끔(Hermes 크래시 임시 대처 — facebook/hermes#2225, 앱 설정 반영 전 CI 에서만)
+        working-directory: phone/android
+        run: sed -i 's/<application /<application android:gwpAsanMode="never" /' app/src/main/AndroidManifest.xml && grep -c 'gwpAsanMode="never"' app/src/main/AndroidManifest.xml
       - name: assembleRelease (x86_64, 디버그 키 서명)
         working-directory: phone/android
         run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
