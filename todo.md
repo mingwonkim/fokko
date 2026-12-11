@@ -334,3 +334,4 @@
 - [x] 의료기기 아님 고지 — 온보딩 첫 화면 한 줄, 설정 › 앱 정보 화면(고지+아이디어 얻은 연구 4개) 378dcd6
 - [ ] 검증: tsc·lint·규칙 시험, 에뮬레이터 확인, Fable 화면 피드백, 화면 캡처 5장
 - [x] app.config.ts에 gwpAsanMode=never 플러그인 등록(8a25, bbdbf42 재사용) → phone/plugins/withNoGwpAsan.js 를 모든 빌드에 등록, prebuild 매니페스트에 gwpAsanMode="never" 확인. CI 의 sed 단계는 속성이 두 번 붙지 않게 '확인'으로 바꿈
+- [ ] 주기적 동기부여 한마디(8a25 12/12 추가) — 완료 조건: Fable이 쓴 문구 60개+ 상황별 6묶음(아침·집중 전·집중 끝·미션 달성·한계/개입·밤)을 phone/src/content/motivation.ts 한 파일에, docs/v4/motivation-lines.md로 뽑기, 홈 상단 카드(하루 교체)·집중 시작/끝·개입 카드에 표시, 7일 안 반복 없음, 알림 기본 하루 1회(아침·시간 조정·0~3회·끄기), 켤 때만 알림 권한 요청, 에뮬레이터 확인
