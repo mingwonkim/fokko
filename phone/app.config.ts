@@ -8,7 +8,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...(config as ExpoConfig),
     name: dev ? 'Fokko Dev' : config.name!,
     android: { ...config.android, package: dev ? 'com.olvis.fokko.dev' : config.android?.package },
-    ios: { ...config.ios, bundleIdentifier: dev ? 'com.olvis.fokko.dev' : config.ios?.bundleIdentifier },
+    ios: { ...config.ios, bundleIdentifier: dev ? 'com.olvis.fokko.dev' : config.ios?.bundleIdentifier, ...(dev ? { appleTeamId: 'QZ366AK4NB' } : {}) },
     // 시험 빌드만 dev 업로드 키로 서명(Play 내부 테스트용). 출시 패키지 서명은 따로 정한다.
     plugins: [...(config.plugins ?? []), ...(dev ? ['./plugins/withDevReleaseSigning'] : [])],
   };

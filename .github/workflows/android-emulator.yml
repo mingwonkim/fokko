@@ -1,0 +1,77 @@
+name: Android emulator scenarios
+
+# 수동 실행 + fokko-new 에서 이 워크플로·시나리오 파일이 바뀔 때만. 리눅스 러너만(공개 저장소라 표준 러너 무료). 한 번 30분 안.
+# (workflow_dispatch 는 main 에 파일이 있어야 버튼이 생겨, main 병합 전까지는 push 조건으로 돌린다)
+on:
+  workflow_dispatch:
+  push:
+    branches: [fokko-new]
+    paths:
+      - .github/workflows/android-emulator.yml
+      - .github/scripts/android-scenarios.sh
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: phone/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: 의존성
+        working-directory: phone
+        run: npm ci
+      - name: prebuild (com.olvis.fokko.dev)
+        working-directory: phone
+        run: APP_VARIANT=dev npx expo prebuild -p android --clean --no-install
+      - name: 시험용 release 를 debuggable 로(run-as 로 설정 파일 쓰기용, CI 에서만)
+        working-directory: phone/android
+        run: printf '\nandroid { buildTypes { release { debuggable true } } }\n' >> app/build.gradle
+      - name: assembleRelease (x86_64, 디버그 키 서명)
+        working-directory: phone/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: phone/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+
+  scenarios:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: 에뮬레이터에서 시나리오
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/android-scenarios.sh app-release.apk out-${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenarios-api${{ matrix.api }}
+          path: out-${{ matrix.api }}
+          retention-days: 7

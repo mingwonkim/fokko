@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# 에뮬레이터 자동 시나리오: 잠금 시간·공부 앱 예외·집중 중 잠금·덮어 설치 뒤 유지·강제 종료 뒤 경고·배터리 제한
+# 사용: android-scenarios.sh <apk> <결과폴더>
+set -u
+APK=$1; OUT=$2; PKG=com.olvis.fokko.dev
+SVC="$PKG/expo.modules.fokkousage.FokkoBlockService"
+mkdir -p "$OUT"; RES="$OUT/results.txt"; : > "$RES"
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+pass() { echo "PASS $1" | tee -a "$RES"; }
+fail() { echo "FAIL $1 — $2" | tee -a "$RES"; }
+top() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" ; }
+launch() { local a; a=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$1" | tail -1 | tr -d '\r'); adb shell am start -n "$a" >/dev/null; }
+home() { adb shell input keyevent KEYCODE_HOME; sleep 1; }
+
+# 잠글 앱·공부 앱 후보: 이미지에 깔린 것 중 런처에 뜨는 앱 2개
+CANDS="com.android.chrome com.google.android.youtube com.google.android.apps.maps com.google.android.calendar com.google.android.apps.photos com.android.camera2 com.google.android.apps.messaging.notused org.chromium.webview_shell com.android.gallery3d com.google.android.documentsui"
+APPS=()
+for p in $CANDS; do
+  adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$p" | tail -1 | grep -q / && APPS+=("$p")
+  [ ${#APPS[@]} -ge 2 ] && break
+done
+LOCK=${APPS[0]:-}; STUDY=${APPS[1]:-}
+echo "잠글 앱=$LOCK 공부 앱=$STUDY" | tee -a "$RES"
+[ -z "$LOCK" ] || [ -z "$STUDY" ] && { fail setup "런처 앱 후보 부족"; exit 1; }
+
+# 설정 쓰기(앱 멈춘 상태에서 prefs 파일 교체 → 접근성 다시 켬). $1=schedules 켬(true/false) $2=focusUntil(ms)
+config() {
+  local sched=$1 focus=$2
+  local now; now=$(adb shell date +%s | tr -d '\r')000
+  cat > /tmp/fb.json <<J
+{"limitMin":0,"locked":["$LOCK","$STUDY"],"study":["$STUDY"],"peekUntil":0,"focusUntil":$focus,
+ "nudges":{"appHopping":false,"videoSkipping":false,"shortsReels":false,"webtoon":false,"level":1,"webtoonEps":3,"webtoonGapMin":10},
+ "schedules":[{"startMin":0,"endMin":1440,"enabled":$sched,"days":[0,1,2,3,4,5,6]}],
+ "app":{"onboarded":true,"limitMin":0,"locked":["$LOCK","$STUDY"],"study":["$STUDY"],"schedules":[{"id":"ci","startMin":0,"endMin":1440,"on":$sched,"days":[0,1,2,3,4,5,6]}]}}
+J
+  python3 - <<'P'
+import json, html
+s=json.dumps(json.load(open('/tmp/fb.json')),ensure_ascii=False)
+open('/tmp/fokko_block.xml','w').write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n<string name=\"config\">%s</string>\n</map>\n" % html.escape(s, quote=True))
+P
+  adb shell am force-stop $PKG
+  adb push /tmp/fokko_block.xml /data/local/tmp/fokko_block.xml >/dev/null
+  adb shell chmod 644 /data/local/tmp/fokko_block.xml
+  adb shell run-as $PKG mkdir -p shared_prefs
+  adb shell run-as $PKG cp /data/local/tmp/fokko_block.xml shared_prefs/fokko_block.xml
+  enable_a11y
+}
+enable_a11y() {
+  adb shell settings put secure enabled_accessibility_services "$SVC"
+  adb shell settings put secure accessibility_enabled 1
+  sleep 6
+}
+expect_blocked() { # $1=이름 $2=앱
+  home; launch "$2"; sleep 5; local t; t=$(top); shot "$1"
+  echo "$t" | grep -q "$PKG" && pass "$1" || fail "$1" "맨 앞: $t"
+}
+expect_open() {
+  home; launch "$2"; sleep 5; local t; t=$(top); shot "$1"
+  echo "$t" | grep -q "$2" && pass "$1" || fail "$1" "맨 앞: $t"
+}
+
+adb install -r -g "$APK" >/dev/null || { fail install "설치 실패"; exit 1; }
+adb shell appops set $PKG GET_USAGE_STATS allow
+adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
+
+# 0. 대조군: 잠금 시간 끔·집중 없음 → 열려야 함
+config false 0
+expect_open 00-control-unlocked "$LOCK"
+# 1. 잠금 시간 중 잠글 앱 → 잠금 화면
+config true 0
+expect_blocked 01-schedule-blocks "$LOCK"
+# 2. 공부 앱은 잠글 앱 목록에 있어도 열림
+expect_open 02-study-exempt "$STUDY"
+# 3. 집중 중(잠금 시간 끔)에도 잠김
+NOW=$(adb shell date +%s | tr -d '\r')
+config false $(( (NOW + 600) * 1000 ))
+expect_blocked 03-focus-blocks "$LOCK"
+# 4. 덮어 설치 뒤 잠금 유지(잠금 시간 켬)
+config true 0
+adb install -r -g "$APK" >/dev/null
+sleep 20  # 다시 붙고 15초 재확인 한 번 돌 시간
+echo "a11y after reinstall: $(adb shell settings get secure enabled_accessibility_services)" | tee -a "$RES"
+expect_blocked 04-reinstall-keeps-lock "$LOCK"
+# 5. 배터리 제한(백그라운드 실행 막음)에서도 잠김
+adb shell cmd appops set $PKG RUN_ANY_IN_BACKGROUND ignore
+adb shell am force-stop $PKG; enable_a11y
+expect_blocked 05-battery-restricted "$LOCK"
+adb shell cmd appops set $PKG RUN_ANY_IN_BACKGROUND allow
+# 6. 강제 종료 → 홈에 경고 카드
+adb shell am force-stop $PKG; sleep 2
+echo "a11y after force-stop: $(adb shell settings get secure enabled_accessibility_services)" | tee -a "$RES"
+home; launch $PKG; sleep 8; shot 06-force-stop-home
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml "$OUT/06-ui.xml" >/dev/null 2>&1
+if grep -qE "꺼져 있어|멈춰 있어" "$OUT/06-ui.xml"; then pass 06-force-stop-warning
+elif adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService; then
+  echo "강제 종료 뒤에도 접근성 켜짐 유지 → 경고 대신 잠금이 계속 되는지 확인" | tee -a "$RES"; config true 0; expect_blocked 06-force-stop-still-locks "$LOCK"
+else fail 06-force-stop-warning "접근성 꺼졌는데 경고 문구 없음"; fi
+
+adb logcat -d -t 2000 > "$OUT/logcat.txt" 2>/dev/null
+echo "---"; cat "$RES"
+! grep -q '^FAIL' "$RES"

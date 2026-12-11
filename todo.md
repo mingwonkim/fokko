@@ -314,3 +314,5 @@
 - [x] Play Console 새 앱 "Fokko Dev"(com.olvis.fokko.dev) 만들기·내부 테스트 업로드·테스터(주인님만)·참여 URL 8a25에 보고 → 앱 만듦, 1(1.0.0) 내부 테스터에게 제공됨, 테스터 목록 binteum-testers(주인님 1명), 참여 https://play.google.com/apps/internaltest/4700471366898988990
 - [ ] 주인님이 위 링크로 참여 → Play에서 Fokko Dev 설치 → docs/v4/galaxy-quick-check.md 확인
 - [x] 폰 '초대받은 계정 아님'·'항목 없음' Console 점검 → 테스터 목록 저장됨(2001kmin 1명)·출시 제공됨·앱 서명 사용 중·국가 제한 없음, 고칠 곳 없음. 원인 후보: 첫 출시 반영 지연 또는 폰 계정 불일치 → 8a25 보고
+- [ ] 아이폰 16 Pro 무선 설치: com.olvis.fokko.dev iOS Release(Safari 확장 포함) 빌드 → devicectl 설치 → iOS 예/아니오 확인 목록 — 8a25
+- [ ] GitHub Actions 에뮬레이터(API 34·35) 자동 시나리오 워크플로 → 실행·결과 보고(예산 5천 원, 30분, 재실행 최대 2회) — 8a25
