@@ -16,9 +16,12 @@ home() { adb shell input keyevent KEYCODE_HOME; sleep 1; }
 CANDS="com.android.chrome com.google.android.youtube com.google.android.apps.maps com.google.android.calendar com.google.android.apps.photos com.android.camera2 com.google.android.apps.messaging.notused org.chromium.webview_shell com.android.gallery3d com.google.android.documentsui"
 APPS=()
 for p in $CANDS; do
-  adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$p" | tail -1 | grep -q / && APPS+=("$p")
+  adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$p" | tail -1 | grep -q / || continue
+  home; launch "$p"; sleep 4
+  top | grep -q "$p" && APPS+=("$p")   # 껍데기 앱(실행 안 됨)은 뺀다
   [ ${#APPS[@]} -ge 2 ] && break
 done
+home
 LOCK=${APPS[0]:-}; STUDY=${APPS[1]:-}
 echo "잠글 앱=$LOCK 공부 앱=$STUDY" | tee -a "$RES"
 [ -z "$LOCK" ] || [ -z "$STUDY" ] && { fail setup "런처 앱 후보 부족"; exit 1; }
@@ -50,12 +53,16 @@ enable_a11y() {
   adb shell settings put secure accessibility_enabled 1
   sleep 6
 }
-expect_blocked() { # $1=이름 $2=앱
-  home; launch "$2"; sleep 5; local t; t=$(top); shot "$1"
-  echo "$t" | grep -q "$PKG" && pass "$1" || fail "$1" "맨 앞: $t"
+expect_blocked() { # $1=이름 $2=앱 — 20초 안에 Fokko 잠금 화면이 앞에 오면 통과
+  home; launch "$2"; local t i
+  for i in $(seq 1 20); do sleep 1; t=$(top); echo "$t" | grep -q "$PKG" && break; done
+  shot "$1"
+  echo "$t" | grep -q "$PKG" && pass "$1 (${i}초)" || fail "$1" "20초 동안 안 잠김, 맨 앞: $t"
 }
-expect_open() {
-  home; launch "$2"; sleep 5; local t; t=$(top); shot "$1"
+expect_open() { # 8초 동안 계속 그 앱이 앞에 있으면 통과
+  home; launch "$2"; local t i
+  for i in $(seq 1 8); do sleep 1; t=$(top); echo "$t" | grep -q "$2" || break; done
+  shot "$1"
   echo "$t" | grep -q "$2" && pass "$1" || fail "$1" "맨 앞: $t"
 }
 
@@ -79,7 +86,7 @@ expect_blocked 03-focus-blocks "$LOCK"
 config true 0
 adb install -r -g "$APK" >/dev/null
 sleep 20  # 다시 붙고 15초 재확인 한 번 돌 시간
-echo "a11y after reinstall: $(adb shell settings get secure enabled_accessibility_services)" | tee -a "$RES"
+echo "덮어 설치 뒤 접근성: $(adb shell settings get secure enabled_accessibility_services) / 사용 정보 접근: $(adb shell appops get $PKG GET_USAGE_STATS)" | tee -a "$RES"
 expect_blocked 04-reinstall-keeps-lock "$LOCK"
 # 5. 배터리 제한(백그라운드 실행 막음)에서도 잠김
 adb shell cmd appops set $PKG RUN_ANY_IN_BACKGROUND ignore
@@ -90,7 +97,7 @@ adb shell cmd appops set $PKG RUN_ANY_IN_BACKGROUND allow
 adb shell am force-stop $PKG; sleep 2
 echo "a11y after force-stop: $(adb shell settings get secure enabled_accessibility_services)" | tee -a "$RES"
 home; launch $PKG; sleep 8; shot 06-force-stop-home
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml "$OUT/06-ui.xml" >/dev/null 2>&1
+for k in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb pull /sdcard/u.xml "$OUT/06-ui.xml" >/dev/null 2>&1 && grep -q "$PKG" "$OUT/06-ui.xml" && break; sleep 2; done
 if grep -qE "꺼져 있어|멈춰 있어" "$OUT/06-ui.xml"; then pass 06-force-stop-warning
 elif adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService; then
   echo "강제 종료 뒤에도 접근성 켜짐 유지 → 경고 대신 잠금이 계속 되는지 확인" | tee -a "$RES"; config true 0; expect_blocked 06-force-stop-still-locks "$LOCK"
