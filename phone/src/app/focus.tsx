@@ -9,6 +9,7 @@ import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { canHoldNotifications, endFocus, extendFocus, getSettings, startFocus, useSettings } from '@/data/settings';
 import { wedgePath } from '@/domain/habits';
+import { lineOf } from '@/domain/motivation';
 import { Volume2, VolumeX } from 'lucide-react-native';
 import { LABEL, SCENES, fadeOutAmbient, playAmbient, resolveSound, setSoundPrefs, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
@@ -32,7 +33,7 @@ export default function Focus() {
   // 다 채우면 저절로 끝. '딱 5분만'이면 끝내지 않고 더 할지 묻는다.
   const askMore = !!focus?.trial && left === 0;
   useEffect(() => {
-    if (focus && left === 0 && !focus.trial) { endFocus(); fadeOutAmbient(); router.back(); }
+    if (focus && left === 0 && !focus.trial) finish(800);
   }, [focus, left]);
   useEffect(() => { if (askMore) fadeOutAmbient(800); }, [askMore]);
   // 집중 중에만 고른 소리를 반복 재생(장면·소리·볼륨을 바꾸면 바로 반영)
@@ -41,8 +42,28 @@ export default function Focus() {
   const running = !!focus && left > 0;
   useEffect(() => { if (running) playAmbient(sound, prefs.volume); }, [running, sound, prefs.volume]);
   const [sheet, setSheet] = useState(false);
+  // 끝 화면: 한 만큼(분)과 그날의 '집중 끝' 한마디
+  const [doneMin, setDoneMin] = useState<number | null>(null);
+  function finish(fade: number) {
+    const f = getSettings().focus;
+    setDoneMin(f ? Math.max(0, Math.round((Math.min(Date.now(), f.startedAt + f.plannedMin * 60_000) - f.startedAt) / 60_000)) : 0);
+    endFocus();
+    fadeOutAmbient(fade);
+  }
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const scene = prefs.scene;
+  if (doneMin != null) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.clear, padding: space.gutter }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
+          <Mascot mood="praise" size={140} />
+          <Text v="label" c={color.inkSub}>{doneMin}분 집중했어요</Text>
+          <Text v="title" center>{lineOf('afterFocus')}</Text>
+        </View>
+        <Button kind="dark" title="확인" onPress={() => router.back()} />
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row', gap: space.s }}>
@@ -85,10 +106,10 @@ export default function Focus() {
         <Card style={{ gap: space.m, marginBottom: space.s }}>
           <Text v="heading">{focus?.plannedMin}분 했어요. 더 할까요?</Text>
           <Button kind="dark" title={`${focusLen}분까지 계속`} onPress={() => extendFocus(focusLen)} />
-          <Button kind="ghost" title="여기서 끝" onPress={() => { endFocus(); router.back(); }} />
+          <Button kind="ghost" title="여기서 끝" onPress={() => finish(0)} />
         </Card>
       ) : (
-        <Button kind="ghost" title="그만하기" onPress={() => { endFocus(); fadeOutAmbient(800); router.back(); }} />
+        <Button kind="ghost" title="그만하기" onPress={() => finish(800)} />
       )}
       <SoundSheet open={sheet} onClose={() => setSheet(false)} />
     </SafeAreaView>

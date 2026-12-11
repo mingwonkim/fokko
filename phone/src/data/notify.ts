@@ -1,0 +1,47 @@
+// 하루 한마디 알림. 켤 때만 알림 권한을 묻고, 앞으로 7일치를 날짜 알림으로 미리 걸어 둔다(문구가 날마다 달라서).
+// 앱이 켜질 때·설정이 바뀔 때 다시 건다. 웹에서는 아무것도 안 한다.
+import { Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
+import { planNotifications } from '@/domain/motivation';
+import { sleepLockWindow } from '@/domain/habits';
+import { getSettings, updateSettings } from '@/data/settings';
+import type { MotivNotif } from '@/domain/motivation';
+
+const CHANNEL = 'motivation';
+const native = Platform.OS !== 'web';
+
+if (native) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  });
+}
+
+/** 켜기: 권한을 묻고, 거절하면 켜지 않는다(false). */
+export async function setMotivNotif(patch: Partial<MotivNotif>): Promise<boolean> {
+  const next = { ...getSettings().motivNotif, ...patch };
+  if (patch.on && native) {
+    const cur = await Notifications.getPermissionsAsync();
+    const ok = cur.granted || (await Notifications.requestPermissionsAsync()).granted;
+    if (!ok) return false;
+  }
+  updateSettings({ motivNotif: next });
+  await rescheduleMotivation();
+  return true;
+}
+
+export async function rescheduleMotivation(now = Date.now()) {
+  if (!native) return;
+  const s = getSettings();
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  if (!s.motivNotif.on) return;
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
+  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync(CHANNEL, { name: '하루 한마디', importance: AndroidImportance.DEFAULT });
+  const nightMin = s.sleep.on ? sleepLockWindow(s.sleep.bedMin, s.sleep.wakeMin).startMin : 22 * 60;
+  for (const p of planNotifications(s.motivNotif, nightMin, now)) {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: 'Fokko', body: p.line },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: CHANNEL },
+    });
+  }
+}

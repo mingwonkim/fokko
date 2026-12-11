@@ -8,6 +8,8 @@ import { Mascot } from '@/mascot/Mascot';
 import { sleepLockWindow, WIND_DOWN_MIN } from '@/domain/habits';
 import { fmtTime, updateSleep, useSettings } from '@/data/settings';
 import { SleepWeek } from '@/ui/SleepWeek';
+import { lineOf } from '@/domain/motivation';
+import { rescheduleMotivation } from '@/data/notify';
 
 const STEP = 15;
 
@@ -35,7 +37,7 @@ export default function SleepScreen() {
         <Mascot mood="sleepy" size={76} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text v="heading">자기 전 한 시간은{'\n'}폰을 내려놓아요</Text>
-          <Text v="label" c={color.inkSub}>매일 비슷한 시간에 자고 일어나는 것부터.</Text>
+          <Text v="label" c={color.inkSub}>{lineOf('night')}</Text>
         </View>
       </View>
 
@@ -44,11 +46,11 @@ export default function SleepScreen() {
           <Text v="bodyStrong">잠 준비 잠금</Text>
           <Text v="label" c={color.inkSub}>취침 {WIND_DOWN_MIN}분 전부터 아침까지 잠글 앱이 잠겨요</Text>
         </View>
-        <Switch accessibilityLabel="잠 지키기 켜기" value={sleep.on} onValueChange={(on) => updateSleep({ on })} trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} />
+        <Switch accessibilityLabel="잠 지키기 켜기" value={sleep.on} onValueChange={(on) => { updateSleep({ on }); rescheduleMotivation(); }} trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} />
       </Card>
 
       <View style={{ flexDirection: 'row', gap: space.m }}>
-        <TimeCell label="잠들 시각" value={sleep.bedMin} onChange={(bedMin) => updateSleep({ bedMin })} />
+        <TimeCell label="잠들 시각" value={sleep.bedMin} onChange={(bedMin) => { updateSleep({ bedMin }); rescheduleMotivation(); }} />
         <TimeCell label="일어날 시각" value={sleep.wakeMin} onChange={(wakeMin) => updateSleep({ wakeMin })} />
       </View>
       <Text v="label" c={sleep.on ? color.ink : color.inkFaint} center num>

@@ -9,6 +9,7 @@ import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nudges } from '@/data/fake';
 import { NUDGE_LEVELS, useSettings } from '@/data/settings';
+import { lineOf } from '@/domain/motivation';
 
 type Kind = keyof typeof nudges;
 const APP_NAMES: Record<string, string> = { 'com.google.android.youtube': '유튜브', 'com.instagram.android': '인스타그램', 'com.nhn.android.webtoon': '네이버웹툰', 'com.kakao.page': '카카오페이지', 'com.kakaoent.kakaowebtoon': '카카오웹툰' };
@@ -59,6 +60,7 @@ export default function Nudge() {
           <View style={{ gap: 4 }}>
             <Text v="caption" c={color.inkSub}>Fokko · {n.app}</Text>
             <Text v="heading">{n.line}</Text>
+            <Text v="label" c={color.inkSub}>{lineOf('limit')}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: space.s }}>
             <View style={{ flex: 1 }}><Button kind="soft" title="계속 볼래" onPress={keepGoing} /></View>

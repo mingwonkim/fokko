@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import * as fake from '@/data/fake';
 import { settleGoal, sleepLockWindow, type WeeklyGoal } from '@/domain/habits';
+import type { MotivNotif } from '@/domain/motivation';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
 export const LOCKED_PACKAGES: Record<string, string[]> = {
@@ -41,6 +42,7 @@ export type Settings = {
   sleep: Sleep; // 잠 지키기
   wakeLog: number[]; // '일어났어요' 누른 시각(최근 14일)
   goal: WeeklyGoal; // 주 N회 집중
+  motivNotif: MotivNotif; // 하루 한마디 알림(기본 하루 1회 아침 8시, 켤 때 권한 요청)
 };
 
 export type Sleep = { on: boolean; bedMin: number; wakeMin: number };
@@ -70,6 +72,7 @@ const DEFAULTS: Settings = {
   sleep: { on: false, bedMin: 23 * 60 + 30, wakeMin: 7 * 60 },
   wakeLog: [],
   goal: { target: 3, week: 0, lowered: false },
+  motivNotif: { on: false, count: 1, atMin: 8 * 60 },
 };
 
 function load(): Settings {

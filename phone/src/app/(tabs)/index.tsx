@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useState } from 'react';
 import { canLogWake } from '@/domain/habits';
+import { lineOf } from '@/domain/motivation';
+import { Quote } from 'lucide-react-native';
 import { readNights } from '@/data/sleep';
 import { TextInput, View } from 'react-native';
 import { Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
@@ -25,7 +27,7 @@ function MissionBars({ focus, used, limitMin }: { focus: number; used: number; l
         <Text v="bodyStrong">오늘의 미션</Text>
         {done ? <Animated.View entering={ZoomIn.springify().damping(12)}><Chip tone="good" text="완료!" /></Animated.View> : <Text v="label" c={color.inkSub}>{formatMinutes(used - focus)} 더 집중하면 완료</Text>}
       </View>
-      <Text v="label" c={color.inkSub}>{done ? '“집중 시간이 따라잡았어!”' : '“조금씩 따라잡고 있어.”'}</Text>
+      <Text v="label" c={color.inkSub}>{done ? lineOf('mission') : '“조금씩 따라잡고 있어.”'}</Text>
       {[['집중', focus, color.good], ['폰', used, color.inkFaint]].map(([t, v, c]) => (
         <View key={t as string} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <Text v="label" style={{ width: 28 }}>{t as string}</Text>
@@ -75,6 +77,11 @@ export default function Today() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text v="label" c={color.inkSub}>{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</Text>
         <IconButton label="설정" onPress={() => router.push('/nudge-settings')}><Settings size={20} color={color.ink} /></IconButton>
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.xs }}>
+        <Quote size={18} color={color.accent} />
+        <Text v="bodyStrong" style={{ flex: 1 }}>{lineOf('morning')}</Text>
       </View>
 
       <WakeCard />

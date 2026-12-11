@@ -3,7 +3,9 @@ import { Switch, View } from 'react-native';
 import { Card, Chip, Press, Screen, Text, TopBar } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
-import { NUDGE_LEVELS, updateSettings, useSettings, type Nudges } from '@/data/settings';
+import { fmtTime, NUDGE_LEVELS, updateSettings, useSettings, type Nudges } from '@/data/settings';
+import { setMotivNotif } from '@/data/notify';
+import { Minus, Plus } from 'lucide-react-native';
 
 type Key = 'appHopping' | 'videoSkipping' | 'shortsReels' | 'webtoon';
 const items = (n: Nudges): { id: Key; title: string; sub: string; lab?: boolean }[] => [
@@ -28,7 +30,7 @@ function Pills<T extends number>({ values, value, fmt, onChange }: { values: rea
 }
 
 export default function NudgeSettings() {
-  const { nudges: n } = useSettings();
+  const { nudges: n, motivNotif: mn } = useSettings();
   const set = (patch: Partial<Nudges>) => updateSettings({ nudges: { ...n, ...patch } });
   const ITEMS = items(n);
   return (
@@ -70,6 +72,30 @@ export default function NudgeSettings() {
       <Card tone="muted" style={{ gap: 4 }}>
         <Text v="label" c={color.inkSub}>{"'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요."}</Text>
       </Card>
+      <View style={{ gap: space.s }}>
+        <Text v="heading">하루 한마디 알림</Text>
+        <Card style={{ gap: space.l }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text v="bodyStrong">알림으로 받기</Text>
+              <Text v="label" c={color.inkSub}>켤 때 알림 권한을 한 번 물어봐요</Text>
+            </View>
+            <Switch accessibilityLabel="하루 한마디 알림" value={mn.on} onValueChange={(on) => { setMotivNotif({ on }); }} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" />
+          </View>
+          {mn.on ? (
+            <>
+              <Pills values={[1, 2, 3]} value={mn.count} fmt={(v) => `하루 ${v}번`} onChange={(count) => setMotivNotif({ count })} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+                <Text v="label" c={color.inkSub} style={{ flex: 1 }}>아침 알림</Text>
+                <Press label="30분 앞으로" onPress={() => setMotivNotif({ atMin: (mn.atMin + 1410) % 1440 })}><Minus size={20} color={color.ink} /></Press>
+                <Text v="bodyStrong" num>{fmtTime(mn.atMin)}</Text>
+                <Press label="30분 뒤로" onPress={() => setMotivNotif({ atMin: (mn.atMin + 30) % 1440 })}><Plus size={20} color={color.ink} /></Press>
+              </View>
+              {mn.count > 1 ? <Text v="caption" c={color.inkFaint}>{mn.count === 2 ? '오후 4시에 한 번 더' : '오후 4시, 밤(잠 지키기면 잠 준비 시작 때)에 한 번씩 더'}</Text> : null}
+            </>
+          ) : null}
+        </Card>
+      </View>
       <Press onPress={() => router.push('/safari-guide')} label="iPhone 사파리 확장 안내">
         <Text v="label" c={color.accentInk}>iPhone을 쓰나요? 사파리 확장 켜는 법 →</Text>
       </Press>

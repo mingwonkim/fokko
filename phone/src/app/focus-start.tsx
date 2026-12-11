@@ -9,6 +9,7 @@ import { color, radius, size, space, type } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
 import { canHoldNotifications, openHoldSettings, startFocus, updateSettings, useSettings } from '@/data/settings';
 import { nativeUsage } from '@/data/usage';
+import { lineOf } from '@/domain/motivation';
 
 const ACTION_EX = ['책 펴고 첫 문제 읽기', '노트 새 쪽에 제목 쓰기', '인강 재생 누르기'];
 const IFTHEN_EX = ['물 한 모금 마시기', '문제 하나 더 풀기', '숨 세 번 쉬기'];
@@ -76,6 +77,7 @@ export default function FocusStart() {
   return (
     <Screen bottomInset={48}>
       <TopBar title="집중 준비" onBack={() => router.back()} />
+      <Text v="heading">{lineOf('beforeFocus')}</Text>
 
       <Card style={{ gap: space.xl }}>
         <Field label="무엇을" value={task} onChange={setTask} placeholder="과목·과제 하나" examples={[]} />
