@@ -1,7 +1,7 @@
 import { Redirect, Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BarChart3, Lock, Sun, Users } from 'lucide-react-native';
+import { BarChart3, Lock, Sun, BookMarked } from 'lucide-react-native';
 import { Press, Text } from '@/ui/kit';
 import { color, radius, size, space } from '@/ui/tokens';
 import { useSettings } from '@/data/settings';
@@ -11,7 +11,7 @@ const ITEMS = [
   { name: 'index', label: '오늘', Icon: Sun },
   { name: 'lock', label: '잠금', Icon: Lock },
   { name: 'stats', label: '기록', Icon: BarChart3 },
-  { name: 'friends', label: '친구', Icon: Users },
+  { name: 'friends', label: '도감', Icon: BookMarked },
 ] as const;
 
 export default function TabsLayout() {
