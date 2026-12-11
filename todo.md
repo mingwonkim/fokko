@@ -311,4 +311,5 @@
 - [x] 유튜브 영상 넘기기 제목 읽기 수정(watch_list 첫 글, 영상 정보가 보일 때만) → 빌드됨, 에뮬레이터 동작 확인은 못 함(갤럭시 빠른 확인으로)
 - [x] 갤럭시 2분 확인 목록 docs/v4/galaxy-quick-check.md
 - [x] Play 내부 테스트용 dev 업로드 키(~/.config/fokko-dev, release.md 기록) + dev 빌드만 그 키로 서명 → bundleRelease AAB 서명 SHA256 일치 확인
-- [ ] Play Console 새 앱 "Fokko Dev"(com.olvis.fokko.dev) 만들기·내부 테스트 업로드·테스터(주인님만)·참여 URL 8a25에 보고 — 8a25
+- [x] Play Console 새 앱 "Fokko Dev"(com.olvis.fokko.dev) 만들기·내부 테스트 업로드·테스터(주인님만)·참여 URL 8a25에 보고 → 앱 만듦, 1(1.0.0) 내부 테스터에게 제공됨, 테스터 목록 binteum-testers(주인님 1명), 참여 https://play.google.com/apps/internaltest/4700471366898988990
+- [ ] 주인님이 위 링크로 참여 → Play에서 Fokko Dev 설치 → docs/v4/galaxy-quick-check.md 확인
