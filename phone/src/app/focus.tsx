@@ -8,10 +8,12 @@ import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { endFocus, getSettings, startFocus, useSettings } from '@/data/settings';
+import { Volume2, VolumeX } from 'lucide-react-native';
+import { LABEL, SCENES, fadeOutAmbient, playAmbient, resolveSound, setSoundPrefs, useSoundPrefs } from '@/audio/ambient';
+import { SoundSheet } from '@/ui/SoundSheet';
 
 // 설계서 2절: 링 232·선 12, 캐릭터 88, 시간은 링 아래, 장면은 한 단어 칩.
 const W = 12, R = (232 - W) / 2, C = 2 * Math.PI * R;
-const SCENES = ['숲', '밤', '바다', '일상'] as const;
 
 export default function Focus() {
   const { focus, locked, lockedNames } = useSettings();
@@ -27,10 +29,16 @@ export default function Focus() {
   const p = 1 - left / total;
   // 다 채우면 저절로 끝
   useEffect(() => {
-    if (focus && left === 0) { endFocus(); router.back(); }
+    if (focus && left === 0) { endFocus(); fadeOutAmbient(); router.back(); }
   }, [focus, left]);
+  // 집중 중에만 고른 소리를 반복 재생(장면·소리·볼륨을 바꾸면 바로 반영)
+  const prefs = useSoundPrefs();
+  const sound = resolveSound(prefs);
+  const running = !!focus && left > 0;
+  useEffect(() => { if (running) playAmbient(sound, prefs.volume); }, [running, sound, prefs.volume]);
+  const [sheet, setSheet] = useState(false);
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
-  const [scene, setScene] = useState<(typeof SCENES)[number]>('숲');
+  const scene = prefs.scene;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row' }}>
@@ -51,13 +59,18 @@ export default function Focus() {
         </View>
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {SCENES.map((x) => (
-            <Press key={x} label={`장면 ${x}`} onPress={() => setScene(x)} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.accent : color.surface }}>
+            <Press key={x} label={`장면 ${x}`} onPress={() => setSoundPrefs({ scene: x })} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.accent : color.surface }}>
               <Text v="label" c={scene === x ? color.onAccent : color.ink}>{x}</Text>
             </Press>
           ))}
         </View>
+        <Press label="집중 소리 고르기" onPress={() => setSheet(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface }}>
+          {sound ? <Volume2 size={18} color={color.ink} /> : <VolumeX size={18} color={color.inkSub} />}
+          <Text v="label" c={sound ? color.ink : color.inkSub}>{sound ? LABEL[sound] : '소리 끔'}</Text>
+        </Press>
       </View>
-      <Button kind="ghost" title="그만하기" onPress={() => { endFocus(); router.back(); }} />
+      <Button kind="ghost" title="그만하기" onPress={() => { endFocus(); fadeOutAmbient(800); router.back(); }} />
+      <SoundSheet open={sheet} onClose={() => setSheet(false)} />
     </SafeAreaView>
   );
 }
