@@ -28,6 +28,7 @@ class FokkoBlockService : AccessibilityService() {
   private val tick = object : Runnable {
     override fun run() {
       BlockStore.beat(this@FokkoBlockService)
+      FocusDnd.stopIfOver(this@FokkoBlockService)
       rootInActiveWindow?.packageName?.toString()?.let { checkBlock(it) }
       handler.postDelayed(this, 15_000)
     }

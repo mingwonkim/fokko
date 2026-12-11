@@ -91,6 +91,23 @@ class FokkoUsageModule : Module() {
       ranges.sumOf { r -> UsageStore.appForegroundMinutes(context, r[0].toLong(), r[1].toLong())[context.packageName] ?: 0.0 }
     }
 
+    /** 구간마다 [화면 켜진 분 − 통화 분] — 취침 뒤 폰 사용(잠 지키기)용 */
+    Function("getScreenMinutesIn") { ranges: List<List<Double>> ->
+      val now = System.currentTimeMillis()
+      ranges.map { r ->
+        val to = r[1].toLong()
+        val (s, k) = UsageStore.screenAndCallMinutes(context, r[0].toLong(), to, live = to >= now - 60_000)
+        maxOf(0.0, s - k)
+      }
+    }
+
+    /** 집중 중 알림 보류(방해 금지) */
+    Function("hasDndAccess") { FocusDnd.granted(context) }
+    Function("openDndAccessSettings") {
+      context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+    Function("setFocusDnd") { on: Boolean -> if (on) FocusDnd.start(context) else { FocusDnd.stop(context); false } }
+
     /** 실행 가능한 앱 목록(아이콘 base64 PNG) — 공부 앱 고르기용 */
     AsyncFunction("getLaunchableApps") {
       val pm = context.packageManager
