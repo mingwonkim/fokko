@@ -48,24 +48,36 @@ P
   adb shell run-as $PKG cp /data/local/tmp/fokko_block.xml shared_prefs/fokko_block.xml
   enable_a11y
 }
-enable_a11y() {
-  adb shell settings put secure enabled_accessibility_services "$SVC"
-  adb shell settings put secure accessibility_enabled 1
-  sleep 6
+bound() { adb shell dumpsys activity services $PKG | grep -q FokkoBlockService; }
+enable_a11y() { # 켠 뒤 서비스가 실제로 붙을 때까지(최대 15초) 기다림. 강제 종료 처리와 겹쳐 설정이 지워지면 한 번 더 켬
+  local i
+  for i in $(seq 1 15); do
+    adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService || {
+      adb shell settings put secure enabled_accessibility_services "$SVC"
+      adb shell settings put secure accessibility_enabled 1; }
+    sleep 1; bound && break
+  done
+  bound || echo "주의: 접근성 서비스가 15초 안에 안 붙음" | tee -a "$RES"
+  sleep 2
+}
+diag() { # 실패 때 원인 보기용: 접근성 상태·로그
+  { adb shell settings get secure enabled_accessibility_services; adb shell dumpsys activity services $PKG | head -30
+    adb logcat -d -t 400; } > "$OUT/$1-diag.txt" 2>&1
 }
 expect_blocked() { # $1=이름 $2=앱 — 20초 안에 Fokko 잠금 화면이 앞에 오면 통과
   home; launch "$2"; local t i
   for i in $(seq 1 20); do sleep 1; t=$(top); echo "$t" | grep -q "$PKG" && break; done
   shot "$1"
-  echo "$t" | grep -q "$PKG" && pass "$1 (${i}초)" || fail "$1" "20초 동안 안 잠김, 맨 앞: $t"
+  echo "$t" | grep -q "$PKG" && pass "$1 (${i}초)" || { fail "$1" "20초 동안 안 잠김, 맨 앞: $t"; diag "$1"; }
 }
 expect_open() { # 8초 동안 계속 그 앱이 앞에 있으면 통과
   home; launch "$2"; local t i
   for i in $(seq 1 8); do sleep 1; t=$(top); echo "$t" | grep -q "$2" || break; done
   shot "$1"
-  echo "$t" | grep -q "$2" && pass "$1" || fail "$1" "맨 앞: $t"
+  echo "$t" | grep -q "$2" && pass "$1" || { fail "$1" "맨 앞: $t"; diag "$1"; }
 }
 
+adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb install -r -g "$APK" >/dev/null || { fail install "설치 실패"; exit 1; }
 adb shell appops set $PKG GET_USAGE_STATS allow
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
@@ -96,12 +108,17 @@ adb shell cmd appops set $PKG RUN_ANY_IN_BACKGROUND allow
 # 6. 강제 종료 → 홈에 경고 카드
 adb shell am force-stop $PKG; sleep 2
 echo "a11y after force-stop: $(adb shell settings get secure enabled_accessibility_services)" | tee -a "$RES"
-home; launch $PKG; sleep 8; shot 06-force-stop-home
+adb logcat -c
+home; launch $PKG; sleep 8
+top | grep -q "$PKG" || { echo "Fokko 첫 실행 뒤 앞에 없음(튕김?) → 한 번 더 실행" | tee -a "$RES"; diag 06-launch; launch $PKG; sleep 8; }
+shot 06-force-stop-home
 for k in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb pull /sdcard/u.xml "$OUT/06-ui.xml" >/dev/null 2>&1 && grep -q "$PKG" "$OUT/06-ui.xml" && break; sleep 2; done
 if grep -qE "꺼져 있어|멈춰 있어" "$OUT/06-ui.xml"; then pass 06-force-stop-warning
 elif adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService; then
   echo "강제 종료 뒤에도 접근성 켜짐 유지 → 경고 대신 잠금이 계속 되는지 확인" | tee -a "$RES"; config true 0; expect_blocked 06-force-stop-still-locks "$LOCK"
+elif ! grep -q "$PKG" "$OUT/06-ui.xml"; then fail 06-force-stop-warning "Fokko 화면이 안 뜸(튕김 — 06-launch-diag.txt)"
 else fail 06-force-stop-warning "접근성 꺼졌는데 경고 문구 없음"; fi
+grep -E "Fatal signal|FATAL EXCEPTION" "$OUT/06-launch-diag.txt" 2>/dev/null | grep -q . && echo "앱 튕김 기록 있음(06-launch-diag.txt)" | tee -a "$RES"
 
 adb logcat -d -t 2000 > "$OUT/logcat.txt" 2>/dev/null
 echo "---"; cat "$RES"
