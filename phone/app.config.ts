@@ -13,8 +13,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.ios,
       bundleIdentifier: iosId,
       ...(dev ? { appleTeamId: 'QZ366AK4NB' } : {}),
-      // 사파리 확장과 함께 쓰는 App Group(확장 마지막 동작 시각 → 앱의 '연결됨' 표시)
-      entitlements: { ...config.ios?.entitlements, 'com.apple.security.application-groups': [`group.${iosId}`] },
+      // 사파리 확장과 함께 쓰는 키체인 그룹(확장 마지막 동작 시각 → 앱의 '연결됨' 표시).
+      // App Group 은 개발자 사이트 등록이 필요해 팀 기본 프로필로도 되는 키체인 공유를 쓴다.
+      entitlements: { ...config.ios?.entitlements, 'keychain-access-groups': [`$(AppIdentifierPrefix)${iosId}`] },
     },
     // 시험 빌드만 dev 업로드 키로 서명(Play 내부 테스트용). 출시 패키지 서명은 따로 정한다.
     plugins: [...(config.plugins ?? []), ...(dev ? ['./plugins/withDevReleaseSigning'] : [])],

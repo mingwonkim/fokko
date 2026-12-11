@@ -13,7 +13,9 @@
     const quick = !!got.fokkoQuick;
     const s = { ...R.fresh(), ...(got[KEY] || {}) };
     const fire = R.step(s, page, Date.now(), quick);
-    await store.set({ [KEY]: s });
+    // 팝업의 '지금 세는 것' 표시용(주소는 안 남기고 종류·횟수만)
+    const last = { kind: page ? page.kind : null, at: Date.now(), shortsSec: s.shortsSince != null ? Math.round((Date.now() - s.shortsSince) / 1000) : 0, episodes: s.episodes, fired: fire };
+    await store.set({ [KEY]: s, fokkoLast: last });
     if (fire) show(page ? page.app : 'Fokko', R.line(fire, quick));
   }
 

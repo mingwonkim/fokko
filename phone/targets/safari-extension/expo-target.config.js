@@ -6,6 +6,6 @@ module.exports = (config) => ({
   displayName: 'Fokko',
   bundleIdentifier: '.safari',
   deploymentTarget: '16.4',
-  // 앱과 같은 App Group: 확장이 마지막 동작 시각을 남기면 앱이 '연결됨'을 보여 준다
-  entitlements: { 'com.apple.security.application-groups': [`group.${config.ios.bundleIdentifier}`] },
+  // 앱과 같은 키체인 그룹: 확장이 마지막 동작 시각을 남기면 앱이 '연결됨'을 보여 준다
+  entitlements: { 'keychain-access-groups': [`$(AppIdentifierPrefix)${config.ios.bundleIdentifier}`] },
 });
