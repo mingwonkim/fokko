@@ -46,28 +46,31 @@ export default function Focus() {
   const [doneMin, setDoneMin] = useState<number | null>(null);
   function finish(fade: number) {
     const f = getSettings().focus;
-    setDoneMin(f ? Math.max(0, Math.round((Math.min(Date.now(), f.startedAt + f.plannedMin * 60_000) - f.startedAt) / 60_000)) : 0);
+    const m = f ? Math.round((Math.min(Date.now(), f.startedAt + f.plannedMin * 60_000) - f.startedAt) / 60_000) : 0;
+    if (m < 1) router.back(); // 바로 그만두면 칭찬 화면 없이 닫는다
+    else setDoneMin(m);
     endFocus();
     fadeOutAmbient(fade);
   }
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const scene = prefs.scene;
+  const nLocked = new Set(locked.map((p) => lockedNames[p] ?? p)).size;
   if (doneMin != null) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.clear, padding: space.gutter }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
           <Mascot mood="praise" size={140} />
-          <Text v="label" c={color.inkSub}>{doneMin}분 집중했어요</Text>
-          <Text v="heading" center>{lineOf('afterFocus')}</Text>
+          <Text v="heading">{doneMin}분 집중했어요</Text>
+          <Text v="label" c={color.inkSub} center>{lineOf('afterFocus')}</Text>
         </View>
-        <Button kind="dark" title="확인" onPress={() => router.back()} />
+        <Button kind="dark" title="홈으로" onPress={() => router.back()} />
       </SafeAreaView>
     );
   }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row', gap: space.s }}>
-        <Chip tone="dark" text={`잠글 앱 ${new Set(locked.map((p) => lockedNames[p] ?? p)).size}개 잠김`} />
+        {nLocked > 0 ? <Chip tone="dark" text={`앱 ${nLocked}개 잠금 중`} /> : null}
         {dnd && canHoldNotifications() && !askMore ? <Chip tone="good" text="알림 보류 중" /> : null}
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>

@@ -11,8 +11,8 @@ import { TRIAL_MIN, wedgePath } from '@/domain/habits';
 import { getSettings, startFocus } from '@/data/settings';
 
 const PLANS = {
-  move: { title: '움직이고 시작', mins: [3, 5, 10], body: '제자리 걷기, 계단 오르내리기, 팔 벌려 뛰기 중 편한 것으로. 숨이 조금 찰 정도면 돼요.', note: (m: number) => (m <= 3 ? '3분은 가볍게 몸만 깨우는 정도예요.' : '') },
-  walk: { title: '밖에 걷고 시작', mins: [10, 15, 20], body: '집 앞이나 공원을 걸어요. 돌아올 즈음 타이머가 끝나요.', note: () => '' },
+  move: { title: '몸 풀고 시작', mins: [3, 5, 10], body: '제자리 걷기, 계단 오르내리기, 팔 벌려 뛰기 중 편한 것으로. 숨이 조금 찰 정도면 돼요.' },
+  walk: { title: '산책하고 시작', mins: [10, 15, 20], body: '집 앞이나 공원을 걸어요. 돌아올 즈음 타이머가 끝나요.' },
 } as const;
 const D = 200;
 
@@ -44,14 +44,14 @@ export default function Warmup() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <Svg width={D} height={D}>
           <Circle cx={D / 2} cy={D / 2} r={D / 2} fill={color.surface} />
-          <Path d={wedgePath(D / 2, D / 2, D / 2 - 8, left / total)} fill={color.warn} />
+          <Path d={wedgePath(D / 2, D / 2, D / 2 - 8, left / total)} fill={color.accent} />
           <Circle cx={D / 2} cy={D / 2} r={6} fill={color.ink} />
         </Svg>
-        <Text v="hero" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text>
+        {startedAt ? <Text v="hero" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text> : null}
         {!startedAt ? (
           <View style={{ flexDirection: 'row', gap: space.s }}>
             {plan.mins.map((m) => (
-              <Press key={m} label={`${m}분`} onPress={() => setMin(m)} style={{ height: 40, paddingHorizontal: space.xl, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: min === m ? color.ink : color.surface }}>
+              <Press key={m} label={`${m}분`} onPress={() => setMin(m)} style={{ height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: min === m ? color.ink : color.surface }}>
                 <Text v="label" c={min === m ? color.onDark : color.ink}>{m}분</Text>
               </Press>
             ))}
@@ -59,7 +59,6 @@ export default function Warmup() {
         ) : null}
         <View style={{ gap: space.s, paddingHorizontal: space.l }}>
           <Text v="body" c={color.inkSub} center>{plan.body}</Text>
-          {plan.note(min) ? <Text v="caption" c={color.inkFaint} center>{plan.note(min)}</Text> : null}
           <Text v="caption" c={color.inkFaint} center>끝나면 바로 집중 {trial ? TRIAL_MIN : getSettings().focusLen}분이 시작돼요.</Text>
         </View>
       </View>

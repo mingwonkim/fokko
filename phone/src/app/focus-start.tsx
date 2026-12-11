@@ -23,13 +23,13 @@ function Field({ label, value, onChange, placeholder, examples, prefix }: { labe
         {prefix ? <Text v="bodyStrong" c={color.accentInk}>{prefix}</Text> : null}
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+      {examples.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
         {examples.map((e) => (
-          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 32, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.accentSoft : color.surfaceMuted }}>
+          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.accentSoft : color.surfaceMuted }}>
             <Text v="caption" c={value === e ? color.accentInk : color.inkSub}>{e}</Text>
           </Press>
         ))}
-      </View>
+      </View> : null}
     </View>
   );
 }
@@ -39,7 +39,7 @@ function Seg<T extends string | number>({ items, value, onChange }: { items: { v
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {items.map((i) => (
         <View key={String(i.v)} style={{ flex: 1 }}>
-          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 40, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.surface : 'transparent' }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 44, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.surface : 'transparent' }}>
             {i.icon}
             <Text v="label" c={value === i.v ? color.ink : color.inkSub}>{i.t}</Text>
           </Press>
@@ -77,7 +77,7 @@ export default function FocusStart() {
   return (
     <Screen bottomInset={48}>
       <TopBar title="집중 준비" onBack={() => router.back()} />
-      <Text v="heading">{lineOf('beforeFocus')}</Text>
+      <Text v="label" c={color.inkSub}>{lineOf('beforeFocus')}</Text>
 
       <Card style={{ gap: space.xl }}>
         <Field label="무엇을" value={task} onChange={setTask} placeholder="과목·과제 하나" examples={[]} />
@@ -95,8 +95,8 @@ export default function FocusStart() {
         <Seg<Warm>
           items={[
             { v: 'now', t: '바로' },
-            { v: 'move', t: '움직이고', icon: <Footprints size={16} color={warm === 'move' ? color.ink : color.inkSub} /> },
-            { v: 'walk', t: '밖에 걷고', icon: <Trees size={16} color={warm === 'walk' ? color.ink : color.inkSub} /> },
+            { v: 'move', t: '몸 풀기', icon: <Footprints size={16} color={warm === 'move' ? color.ink : color.inkSub} /> },
+            { v: 'walk', t: '산책', icon: <Trees size={16} color={warm === 'walk' ? color.ink : color.inkSub} /> },
           ]}
           value={warm}
           onChange={setWarm}
@@ -105,12 +105,12 @@ export default function FocusStart() {
       </View>
 
       <Card style={{ paddingVertical: space.xs }}>
-        <Press label="폰을 손 닿지 않는 곳에 두기" onPress={() => setAway(!away)}>
+        <Press label="폰을 다른 방이나 가방에 두기" onPress={() => setAway(!away)}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, borderBottomWidth: 1, borderBottomColor: color.line }}>
             <Hand size={20} color={color.inkSub} />
             <View style={{ flex: 1 }}>
-              <Text v="bodyStrong">폰은 손 닿지 않는 곳에</Text>
-              <Text v="caption" c={color.inkSub}>시작하고 나서 책상 밖에 둬요</Text>
+              <Text v="bodyStrong">폰은 다른 방이나 가방에</Text>
+              <Text v="caption" c={color.inkSub}>시작을 누른 뒤 손 닿지 않게 둬요</Text>
             </View>
             <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.accent : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
               {away ? <Check size={18} color={color.onAccent} /> : null}
@@ -144,7 +144,7 @@ export default function FocusStart() {
       </Card>
 
       <View style={{ gap: space.s }}>
-        <Button kind="dark" title={`시작 · ${s.focusLen}분`} icon={<Play size={18} color={color.onDark} fill={color.onDark} />} onPress={() => go(false)} />
+        <Button kind="dark" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · 이어서 ${s.focusLen}분`} icon={<Play size={18} color={color.onDark} fill={color.onDark} />} onPress={() => go(false)} />
         <Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} />
         <Text v="caption" c={color.inkFaint} center>{TRIAL_MIN}분 뒤에 더 할지 물어볼게요</Text>
       </View>
