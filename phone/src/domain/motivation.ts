@@ -14,6 +14,13 @@ export function lineOf(group: MotivationGroup, now = Date.now(), lines: readonly
   return lines[dayNumber(now) % lines.length];
 }
 
+/** 홈 상단 카드·아침 알림: 짝수 날은 아침 묶음, 홀수 날은 '보이지 않는 시간' 묶음 */
+export function homeLine(now = Date.now()): string {
+  const n = dayNumber(now);
+  const lines = MOTIVATION[n % 2 ? 'unseen' : 'morning'];
+  return lines[Math.floor(n / 2) % lines.length]; // 이틀에 한 번씩 나오므로 /2 로 돌려야 모든 문구가 나온다
+}
+
 export type MotivNotif = { on: boolean; count: number; atMin: number }; // count 0~3, atMin 아침 알림 시각
 export const NOTIF_MAX = 3;
 const AFTERNOON_MIN = 16 * 60;
@@ -33,7 +40,7 @@ export function planNotifications(n: MotivNotif, nightMin: number, now = Date.no
     const day = new Date(d0); day.setDate(d0.getDate() + i);
     for (const s of notifSlots(n.count, n.atMin, nightMin)) {
       const at = day.getTime() + s.min * 60_000;
-      if (at > now) out.push({ at, line: lineOf(s.group, at) });
+      if (at > now) out.push({ at, line: s.group === 'morning' ? homeLine(at) : lineOf(s.group, at) });
     }
   }
   return out;

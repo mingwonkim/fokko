@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useState } from 'react';
 import { canLogWake } from '@/domain/habits';
-import { lineOf } from '@/domain/motivation';
+import { homeLine, lineOf } from '@/domain/motivation';
 import { Quote } from 'lucide-react-native';
 import { readNights } from '@/data/sleep';
 import { TextInput, View } from 'react-native';
@@ -81,7 +81,7 @@ export default function Today() {
 
       <View style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.xs }}>
         <Quote size={18} color={color.accent} />
-        <Text v="bodyStrong" style={{ flex: 1 }}>{lineOf('morning')}</Text>
+        <Text v="bodyStrong" style={{ flex: 1 }}>{homeLine()}</Text>
       </View>
 
       <WakeCard />

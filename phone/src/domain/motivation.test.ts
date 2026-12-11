@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOTIVATION } from '../content/motivation.ts';
-import { lineOf, notifSlots, planNotifications } from './motivation.ts';
+import { homeLine, lineOf, notifSlots, planNotifications } from './motivation.ts';
 
 const t = (d: number, h = 9) => new Date(2026, 11, d, h).getTime();
 
-test('문구는 묶음 6개, 모두 합쳐 60개 이상, 묶음마다 7개 넘게', () => {
+test('문구는 묶음 7개, 모두 합쳐 60개 이상, 묶음마다 7개 넘게', () => {
   const groups = Object.values(MOTIVATION);
-  assert.equal(groups.length, 6);
+  assert.equal(groups.length, 7);
   assert.ok(groups.flat().length >= 60);
   for (const g of groups) assert.ok(g.length > 7);
 });
@@ -34,6 +34,12 @@ test('알림 계획: 꺼져 있으면 없음, 지난 시각은 빼고 7일치, �
   const p = planNotifications({ on: true, count: 1, atMin: 480 }, 1320, t(12, 10));
   assert.equal(p.length, 6); // 오늘 8시는 지남
   assert.equal(p[0].at, t(13, 8));
-  assert.equal(p[0].line, lineOf('morning', t(13, 8)));
+  assert.equal(p[0].line, homeLine(t(13, 8)));
   assert.equal(planNotifications({ on: true, count: 2, atMin: 480 }, 1320, t(12, 10)).length, 13);
+});
+
+test('홈 문구: 아침·보이지 않는 시간이 번갈아, 7일 안 반복 없음, 24일이면 두 묶음 문구가 모두 한 번씩', () => {
+  const days = Array.from({ length: 24 }, (_, i) => homeLine(t(1 + i)));
+  for (let s = 0; s + 7 <= days.length; s++) assert.equal(new Set(days.slice(s, s + 7)).size, 7);
+  assert.equal(new Set(days).size, 24);
 });
