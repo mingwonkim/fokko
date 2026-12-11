@@ -1,0 +1,151 @@
+// 집중 준비: 첫 걸음 카드(evidence 6절) + 길이 선택(9절) + 시동 걸기(3·4절) + 폰 멀리 두기·알림 보류(11절).
+// 모두 고르지 않아도 바로 시작할 수 있게 — 입력 부담이 시작을 막지 않도록 빈칸은 그냥 넘어간다.
+import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { AppState, Platform, Switch, TextInput, View } from 'react-native';
+import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
+import { Button, Card, Press, Screen, Text, TopBar } from '@/ui/kit';
+import { color, radius, size, space, type } from '@/ui/tokens';
+import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
+import { canHoldNotifications, openHoldSettings, startFocus, updateSettings, useSettings } from '@/data/settings';
+import { nativeUsage } from '@/data/usage';
+
+const ACTION_EX = ['책 펴고 첫 문제 읽기', '노트 새 쪽에 제목 쓰기', '인강 재생 누르기'];
+const IFTHEN_EX = ['물 한 모금 마시기', '문제 하나 더 풀기', '숨 세 번 쉬기'];
+type Warm = 'now' | 'move' | 'walk';
+
+function Field({ label, value, onChange, placeholder, examples, prefix }: { label: string; value: string; onChange: (v: string) => void; placeholder: string; examples: string[]; prefix?: string }) {
+  return (
+    <View style={{ gap: space.s }}>
+      <Text v="label" c={color.inkSub}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
+        {prefix ? <Text v="bodyStrong" c={color.accentInk}>{prefix}</Text> : null}
+        <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+        {examples.map((e) => (
+          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 32, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.accentSoft : color.surfaceMuted }}>
+            <Text v="caption" c={value === e ? color.accentInk : color.inkSub}>{e}</Text>
+          </Press>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Seg<T extends string | number>({ items, value, onChange }: { items: { v: T; t: string; icon?: React.ReactNode }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
+      {items.map((i) => (
+        <View key={String(i.v)} style={{ flex: 1 }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 40, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.surface : 'transparent' }}>
+            {i.icon}
+            <Text v="label" c={value === i.v ? color.ink : color.inkSub}>{i.t}</Text>
+          </Press>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function useHoldAccess() {
+  const [ok, setOk] = useState(canHoldNotifications);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setOk(canHoldNotifications()); });
+    return () => sub.remove();
+  }, []);
+  return ok;
+}
+
+export default function FocusStart() {
+  const s = useSettings();
+  const [task, setTask] = useState(s.task);
+  const [action, setAction] = useState(s.firstAction);
+  const [ifThen, setIfThen] = useState(s.ifThen);
+  const [warm, setWarm] = useState<Warm>('now');
+  const [away, setAway] = useState(false);
+  const hold = useHoldAccess();
+
+  const go = (trial: boolean) => {
+    updateSettings({ task: task.trim() || s.task, firstAction: action.trim(), ifThen: ifThen.trim() });
+    if (warm !== 'now') return router.replace({ pathname: '/warmup', params: { mode: warm, trial: trial ? '1' : '' } });
+    startFocus(trial ? TRIAL_MIN : s.focusLen, task.trim() || s.task, Date.now(), { trial });
+    router.replace('/focus');
+  };
+
+  return (
+    <Screen bottomInset={48}>
+      <TopBar title="집중 준비" onBack={() => router.back()} />
+
+      <Card style={{ gap: space.xl }}>
+        <Field label="무엇을" value={task} onChange={setTask} placeholder="과목·과제 하나" examples={[]} />
+        <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
+        <Field label="폰을 집고 싶으면" prefix="→" value={ifThen} onChange={setIfThen} placeholder="대신 할 일 한 가지" examples={IFTHEN_EX} />
+      </Card>
+
+      <View style={{ gap: space.s }}>
+        <Text v="label" c={color.inkSub}>얼마나</Text>
+        <Seg items={FOCUS_LENGTHS.map((m) => ({ v: m, t: `${m}분` }))} value={s.focusLen} onChange={(focusLen) => updateSettings({ focusLen })} />
+      </View>
+
+      <View style={{ gap: space.s }}>
+        <Text v="label" c={color.inkSub}>시동 걸기</Text>
+        <Seg<Warm>
+          items={[
+            { v: 'now', t: '바로' },
+            { v: 'move', t: '움직이고', icon: <Footprints size={16} color={warm === 'move' ? color.ink : color.inkSub} /> },
+            { v: 'walk', t: '밖에 걷고', icon: <Trees size={16} color={warm === 'walk' ? color.ink : color.inkSub} /> },
+          ]}
+          value={warm}
+          onChange={setWarm}
+        />
+        {warm !== 'now' ? <Text v="caption" c={color.inkSub}>{warm === 'move' ? '3~10분 몸을 움직이고, 끝나면 바로 집중이 시작돼요.' : '10~20분 밖을 걷고, 끝나면 바로 집중이 시작돼요.'}</Text> : null}
+      </View>
+
+      <Card style={{ paddingVertical: space.xs }}>
+        <Press label="폰을 손 닿지 않는 곳에 두기" onPress={() => setAway(!away)}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, borderBottomWidth: 1, borderBottomColor: color.line }}>
+            <Hand size={20} color={color.inkSub} />
+            <View style={{ flex: 1 }}>
+              <Text v="bodyStrong">폰은 손 닿지 않는 곳에</Text>
+              <Text v="caption" c={color.inkSub}>시작하고 나서 책상 밖에 둬요</Text>
+            </View>
+            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.accent : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
+              {away ? <Check size={18} color={color.onAccent} /> : null}
+            </View>
+          </View>
+        </Press>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row }}>
+          <BellOff size={20} color={color.inkSub} />
+          {nativeUsage ? (
+            hold ? (
+              <>
+                <View style={{ flex: 1 }}>
+                  <Text v="bodyStrong">집중하는 동안 알림 보류</Text>
+                  <Text v="caption" c={color.inkSub}>끝나면 원래대로 돌아가요</Text>
+                </View>
+                <Switch accessibilityLabel="집중하는 동안 알림 보류" value={s.dnd} onValueChange={(dnd) => updateSettings({ dnd })} trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} />
+              </>
+            ) : (
+              <Press label="알림 보류 허용하기" onPress={openHoldSettings} style={{ flex: 1 }}>
+                <Text v="bodyStrong">알림 보류하려면 허용이 필요해요</Text>
+                <Text v="caption" c={color.accentInk}>설정 › 방해 금지 권한 › Fokko 켜기 →</Text>
+              </Press>
+            )
+          ) : (
+            <View style={{ flex: 1 }}>
+              <Text v="bodyStrong">알림은 직접 꺼 주세요</Text>
+              <Text v="caption" c={color.inkSub}>{Platform.OS === 'ios' ? '제어 센터 › 집중 모드 › 방해 금지' : '폰 설정의 방해 금지'}</Text>
+            </View>
+          )}
+        </View>
+      </Card>
+
+      <View style={{ gap: space.s }}>
+        <Button kind="dark" title={`시작 · ${s.focusLen}분`} icon={<Play size={18} color={color.onDark} fill={color.onDark} />} onPress={() => go(false)} />
+        <Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} />
+        <Text v="caption" c={color.inkFaint} center>{TRIAL_MIN}분 뒤에 더 할지 물어볼게요</Text>
+      </View>
+    </Screen>
+  );
+}

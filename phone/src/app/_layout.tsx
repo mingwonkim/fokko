@@ -13,6 +13,8 @@ export default function Root() {
         <Stack.Screen name="intervene" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="nudge" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         <Stack.Screen name="focus" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="focus-start" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="warmup" options={{ presentation: 'fullScreenModal' }} />
       </Stack>
     </GestureHandlerRootView>
   );

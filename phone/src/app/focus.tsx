@@ -1,36 +1,40 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Chip, Press, Text } from '@/ui/kit';
+import { Button, Card, Chip, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
-import { endFocus, getSettings, startFocus, useSettings } from '@/data/settings';
+import { canHoldNotifications, endFocus, extendFocus, getSettings, startFocus, useSettings } from '@/data/settings';
+import { wedgePath } from '@/domain/habits';
 import { Volume2, VolumeX } from 'lucide-react-native';
 import { LABEL, SCENES, fadeOutAmbient, playAmbient, resolveSound, setSoundPrefs, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
 
-// 설계서 2절: 링 232·선 12, 캐릭터 88, 시간은 링 아래, 장면은 한 단어 칩.
-const W = 12, R = (232 - W) / 2, C = 2 * Math.PI * R;
+// 설계서 2절: 원 232, 캐릭터 88, 시간은 원 아래, 장면은 한 단어 칩.
+// 보이는 타이머(evidence 7절): 남은 시간이 부채꼴 면적으로 줄어든다.
+const D = 232, RC = D / 2, INNER = 60;
 
 export default function Focus() {
-  const { focus, locked, lockedNames } = useSettings();
+  const { focus, locked, lockedNames, focusLen, dnd } = useSettings();
   const [now, setNow] = useState(() => Date.now());
-  // 들어오면 진행 중 집중이 없을 때만 새로 시작(25분)
+  // 들어오면 진행 중 집중이 없을 때만 새로 시작(고른 길이)
   useEffect(() => {
-    if (!getSettings().focus) startFocus(25, getSettings().task);
+    if (!getSettings().focus) startFocus(getSettings().focusLen, getSettings().task);
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
-  const total = (focus?.plannedMin ?? 25) * 60_000;
+  const total = (focus?.plannedMin ?? focusLen) * 60_000;
   const left = focus ? Math.max(0, focus.startedAt + total - now) : total;
   const p = 1 - left / total;
-  // 다 채우면 저절로 끝
+  // 다 채우면 저절로 끝. '딱 5분만'이면 끝내지 않고 더 할지 묻는다.
+  const askMore = !!focus?.trial && left === 0;
   useEffect(() => {
-    if (focus && left === 0) { endFocus(); fadeOutAmbient(); router.back(); }
+    if (focus && left === 0 && !focus.trial) { endFocus(); fadeOutAmbient(); router.back(); }
   }, [focus, left]);
+  useEffect(() => { if (askMore) fadeOutAmbient(800); }, [askMore]);
   // 집중 중에만 고른 소리를 반복 재생(장면·소리·볼륨을 바꾸면 바로 반영)
   const prefs = useSoundPrefs();
   const sound = resolveSound(prefs);
@@ -41,14 +45,16 @@ export default function Focus() {
   const scene = prefs.scene;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: 'row', gap: space.s }}>
         <Chip tone="dark" text={`잠글 앱 ${new Set(locked.map((p) => lockedNames[p] ?? p)).size}개 잠김`} />
+        {dnd && canHoldNotifications() ? <Chip tone="good" text="알림 보류 중" /> : null}
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
-        <View style={{ width: 2 * (R + W), height: 2 * (R + W), alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={2 * (R + W)} height={2 * (R + W)} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-            <Circle cx={R + W} cy={R + W} r={R} stroke={color.surface} strokeWidth={W} fill="none" />
-            <Circle cx={R + W} cy={R + W} r={R} stroke={color.good} strokeWidth={W} fill="none" strokeLinecap="round" strokeDasharray={`${C * p} ${C}`} />
+        <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
+          <Svg width={D} height={D} style={{ position: 'absolute' }}>
+            <Circle cx={RC} cy={RC} r={RC} fill={color.surface} />
+            <Path d={wedgePath(RC, RC, RC - 6, 1 - p)} fill={color.good} />
+            <Circle cx={RC} cy={RC} r={INNER} fill={color.surface} />
           </Svg>
           <Mascot mood="focus" size={88} />
         </View>
@@ -57,6 +63,12 @@ export default function Focus() {
           <Text v="hero" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text>
           <Text v="label" c={color.inkSub}>{focus?.task ?? nowTask}</Text>
         </View>
+        {focus?.firstAction || focus?.ifThen ? (
+          <Card style={{ alignSelf: 'stretch', gap: space.s, paddingVertical: space.l }}>
+            {focus.firstAction ? <Text v="label"><Text v="label" c={color.inkSub}>첫 행동  </Text>{focus.firstAction}</Text> : null}
+            {focus.ifThen ? <Text v="label"><Text v="label" c={color.inkSub}>폰을 집고 싶으면 → </Text>{focus.ifThen}</Text> : null}
+          </Card>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {SCENES.map((x) => (
             <Press key={x} label={`장면 ${x}`} onPress={() => setSoundPrefs({ scene: x })} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.accent : color.surface }}>
@@ -69,7 +81,15 @@ export default function Focus() {
           <Text v="label" c={sound ? color.ink : color.inkSub}>{sound ? LABEL[sound] : '소리 끔'}</Text>
         </Press>
       </View>
-      <Button kind="ghost" title="그만하기" onPress={() => { endFocus(); fadeOutAmbient(800); router.back(); }} />
+      {askMore ? (
+        <Card style={{ gap: space.m, marginBottom: space.s }}>
+          <Text v="heading">{focus?.plannedMin}분 했어요. 더 할까요?</Text>
+          <Button kind="dark" title={`${focusLen}분까지 계속`} onPress={() => extendFocus(focusLen)} />
+          <Button kind="ghost" title="여기서 끝" onPress={() => { endFocus(); router.back(); }} />
+        </Card>
+      ) : (
+        <Button kind="ghost" title="그만하기" onPress={() => { endFocus(); fadeOutAmbient(800); router.back(); }} />
+      )}
       <SoundSheet open={sheet} onClose={() => setSheet(false)} />
     </SafeAreaView>
   );
