@@ -19,7 +19,7 @@ function Field({ label, value, onChange, placeholder, examples, prefix }: { labe
   return (
     <View style={{ gap: space.s }}>
       <Text v="label" c={color.inkSub}>{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.bg, borderWidth: 1, borderColor: color.line }}>
         {prefix ? <Text v="bodyStrong" c={color.accentInk}>{prefix}</Text> : null}
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
       </View>

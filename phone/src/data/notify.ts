@@ -30,7 +30,14 @@ export async function setMotivNotif(patch: Partial<MotivNotif>): Promise<boolean
   return true;
 }
 
-export async function rescheduleMotivation(now = Date.now()) {
+// 설정을 빠르게 여러 번 바꾸면 지우기·걸기가 겹쳐 옛 알림이 남는다 → 한 번에 하나씩 차례로.
+let queue: Promise<void> = Promise.resolve();
+export function rescheduleMotivation(now = Date.now()): Promise<void> {
+  queue = queue.then(() => reschedule(now)).catch(() => {});
+  return queue;
+}
+
+async function reschedule(now: number) {
   if (!native) return;
   const s = getSettings();
   await Notifications.cancelAllScheduledNotificationsAsync();

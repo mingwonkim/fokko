@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { canLogWake } from '@/domain/habits';
 import { homeLine, lineOf } from '@/domain/motivation';
 import { Quote } from 'lucide-react-native';
@@ -42,7 +42,7 @@ function MissionBars({ focus, used, limitMin }: { focus: number; used: number; l
 /** 잠 지키기: 아침에 '일어났어요' 한 번(주간 규칙성 기록) + 어젯밤 취침 뒤 폰 사용 */
 function WakeCard() {
   const { sleep, wakeLog } = useSettings();
-  const [lastNight] = useState(() => (sleep.on ? readNights(sleep, 1)?.[0] : undefined));
+  const lastNight = useMemo(() => (sleep.on ? readNights(sleep, 1)?.[0] : undefined), [sleep]); // 잠 지키기를 켠 직후에도 보이게
   if (!sleep.on || !canLogWake(wakeLog, sleep.wakeMin)) return null;
   return (
     <Card style={{ gap: space.m }}>

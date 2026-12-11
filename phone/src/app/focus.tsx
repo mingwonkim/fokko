@@ -58,7 +58,7 @@ export default function Focus() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
           <Mascot mood="praise" size={140} />
           <Text v="label" c={color.inkSub}>{doneMin}분 집중했어요</Text>
-          <Text v="title" center>{lineOf('afterFocus')}</Text>
+          <Text v="heading" center>{lineOf('afterFocus')}</Text>
         </View>
         <Button kind="dark" title="확인" onPress={() => router.back()} />
       </SafeAreaView>
@@ -68,7 +68,7 @@ export default function Focus() {
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <Chip tone="dark" text={`잠글 앱 ${new Set(locked.map((p) => lockedNames[p] ?? p)).size}개 잠김`} />
-        {dnd && canHoldNotifications() ? <Chip tone="good" text="알림 보류 중" /> : null}
+        {dnd && canHoldNotifications() && !askMore ? <Chip tone="good" text="알림 보류 중" /> : null}
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
@@ -90,6 +90,7 @@ export default function Focus() {
             {focus.ifThen ? <Text v="label"><Text v="label" c={color.inkSub}>폰을 집고 싶으면 → </Text>{focus.ifThen}</Text> : null}
           </Card>
         ) : null}
+        {askMore ? null : (<>
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {SCENES.map((x) => (
             <Press key={x} label={`장면 ${x}`} onPress={() => setSoundPrefs({ scene: x })} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.accent : color.surface }}>
@@ -102,6 +103,7 @@ export default function Focus() {
           <Text v="caption" c={sound ? color.ink : color.inkSub}>{sound ? LABEL[sound] : '소리 끔'}</Text>
           <ChevronDown size={14} color={color.inkSub} />
         </Press>
+        </>)}
       </View>
       {askMore ? (
         <Card style={{ gap: space.m, marginBottom: space.s }}>
