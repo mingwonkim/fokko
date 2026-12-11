@@ -1,5 +1,5 @@
 Pod::Spec.new do |s|
-  s.name           = 'FokkoSafari'
+  s.name           = 'FokkoSafariStatus'
   s.version        = '1.0.0'
   s.summary        = 'Fokko Safari extension status'
   s.author         = ''
