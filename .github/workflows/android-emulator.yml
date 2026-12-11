@@ -27,7 +27,7 @@ jobs:
           java-version: 17
       - name: 의존성
         working-directory: phone
-        run: npm ci
+        run: npm install --no-audit --no-fund  # 로컬 npm 과 lock 형식이 달라 npm ci 가 거부함
       - name: prebuild (com.olvis.fokko.dev)
         working-directory: phone
         run: APP_VARIANT=dev npx expo prebuild -p android --clean --no-install
