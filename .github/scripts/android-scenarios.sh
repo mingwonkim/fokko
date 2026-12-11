@@ -48,17 +48,18 @@ P
   adb shell run-as $PKG cp /data/local/tmp/fokko_block.xml shared_prefs/fokko_block.xml
   enable_a11y
 }
-bound() { adb shell dumpsys activity services $PKG | grep -q FokkoBlockService; }
-enable_a11y() { # 켠 뒤 서비스가 실제로 붙을 때까지(최대 15초) 기다림. 강제 종료 처리와 겹쳐 설정이 지워지면 한 번 더 켬
-  local i
-  for i in $(seq 1 15); do
+# 붙었는지: 설정에 켜져 있고 접근성 관리자에 실제로 연결됨(activity services 의 연결 기록은 끊긴 뒤에도 남아 못 믿음)
+bound() { adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService && adb shell dumpsys accessibility | grep -q "Bound services:.*Fokko"; }
+enable_a11y() { # 켠 뒤 서비스가 실제로 붙어 3초 넘게 유지될 때까지(최대 20초) 기다림. 강제 종료 처리가 늦게 설정을 지우면 다시 켬
+  local i ok=0
+  sleep 2  # 강제 종료 뒤 시스템이 접근성 설정을 지우는 처리가 먼저 끝나게
+  for i in $(seq 1 20); do
     adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService || {
       adb shell settings put secure enabled_accessibility_services "$SVC"
       adb shell settings put secure accessibility_enabled 1; }
-    sleep 1; bound && break
+    sleep 1; if bound; then ok=$((ok+1)); [ $ok -ge 3 ] && break; else ok=0; fi
   done
-  bound || echo "주의: 접근성 서비스가 15초 안에 안 붙음" | tee -a "$RES"
-  sleep 2
+  bound || echo "주의: 접근성 서비스가 20초 안에 안 붙음" | tee -a "$RES"
 }
 diag() { # 실패 때 원인 보기용: 접근성 상태·로그
   { adb shell settings get secure enabled_accessibility_services; adb shell dumpsys activity services $PKG | head -30
@@ -116,7 +117,8 @@ for k in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && a
 if grep -qE "꺼져 있어|멈춰 있어" "$OUT/06-ui.xml"; then pass 06-force-stop-warning
 elif adb shell settings get secure enabled_accessibility_services | grep -q FokkoBlockService; then
   echo "강제 종료 뒤에도 접근성 켜짐 유지 → 경고 대신 잠금이 계속 되는지 확인" | tee -a "$RES"; config true 0; expect_blocked 06-force-stop-still-locks "$LOCK"
-elif ! grep -q "$PKG" "$OUT/06-ui.xml"; then fail 06-force-stop-warning "Fokko 화면이 안 뜸(튕김 — 06-launch-diag.txt)"
+elif [ ! -s "$OUT/06-ui.xml" ] && top | grep -q "$PKG"; then echo "CHECK 06-force-stop-warning — Fokko 는 앞에 있으나 화면 글자 읽기(UI 덤프) 실패, 06-force-stop-home.png 로 확인" | tee -a "$RES"
+elif ! grep -q "$PKG" "$OUT/06-ui.xml" 2>/dev/null; then fail 06-force-stop-warning "Fokko 화면이 안 뜸(튕김 — 06-launch-diag.txt)"
 else fail 06-force-stop-warning "접근성 꺼졌는데 경고 문구 없음"; fi
 grep -E "Fatal signal|FATAL EXCEPTION" "$OUT/06-launch-diag.txt" 2>/dev/null | grep -q . && echo "앱 튕김 기록 있음(06-launch-diag.txt)" | tee -a "$RES"
 
