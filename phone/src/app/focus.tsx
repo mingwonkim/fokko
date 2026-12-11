@@ -10,7 +10,7 @@ import { nowTask } from '@/data/fake';
 import { canHoldNotifications, endFocus, extendFocus, getSettings, startFocus, useSettings } from '@/data/settings';
 import { wedgePath } from '@/domain/habits';
 import { lineOf } from '@/domain/motivation';
-import { Volume2, VolumeX } from 'lucide-react-native';
+import { ChevronDown, Volume2, VolumeX } from 'lucide-react-native';
 import { LABEL, SCENES, fadeOutAmbient, playAmbient, resolveSound, setSoundPrefs, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
 
@@ -97,9 +97,10 @@ export default function Focus() {
             </Press>
           ))}
         </View>
-        <Press label="집중 소리 고르기" onPress={() => setSheet(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, backgroundColor: color.surface }}>
-          {sound ? <Volume2 size={18} color={color.ink} /> : <VolumeX size={18} color={color.inkSub} />}
-          <Text v="label" c={sound ? color.ink : color.inkSub}>{sound ? LABEL[sound] : '소리 끔'}</Text>
+        <Press label="집중 소리 고르기" onPress={() => setSheet(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, height: 32, paddingHorizontal: space.m, borderRadius: radius.pill, backgroundColor: color.surface }}>
+          {sound ? <Volume2 size={16} color={color.ink} /> : <VolumeX size={16} color={color.inkSub} />}
+          <Text v="caption" c={sound ? color.ink : color.inkSub}>{sound ? LABEL[sound] : '소리 끔'}</Text>
+          <ChevronDown size={14} color={color.inkSub} />
         </Press>
       </View>
       {askMore ? (

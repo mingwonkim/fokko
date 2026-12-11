@@ -90,6 +90,7 @@ function stopFade() { if (fade) { clearInterval(fade); fade = null; } }
 export function playAmbient(id: SoundId | null, volume: number) {
   if (!id) return stopAmbient();
   stopFade();
+  let changed = false;
   if (!player) {
     // iOS: 다른 앱 음악과 섞어 듣기(기존 앱과 같음). Android: 화면이 꺼진 뒤 3분 넘게 이어가려면
     // 잠금 화면 재생 알림이 필요하고, 그 알림은 독점 모드에서만 붙는다(expo-audio 문서).
@@ -97,14 +98,17 @@ export function playAmbient(id: SoundId | null, volume: number) {
     player = createAudioPlayer(SRC[id]);
     player.loop = true;
     loaded = id;
+    changed = true;
   } else if (loaded !== id) {
     player.replace(SRC[id]);
     player.loop = true;
     loaded = id;
+    changed = true; // replace 뒤엔 playing 이 아직 옛 값이라 믿지 않고 다시 재생(Android 에서 멈춘 채 남음)
   }
   player.volume = volume;
+  if (!changed && player.playing) return;
   if (android) player.setActiveForLockScreen(true, { title: LABEL[id], artist: 'Fokko 집중 중' });
-  if (!player.playing) player.play();
+  player.play();
 }
 
 export function stopAmbient() {
