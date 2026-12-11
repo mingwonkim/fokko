@@ -75,8 +75,12 @@ object NudgeDetector {
       else if (now - shortsSince >= intArrayOf(5, 3, 2)[level] * 60_000L) { shortsSince = 0L; return fire(c, "shortsReels") }
     }
     if (n.optBoolean("videoSkipping") && pkg == YT) {
+      // 2026-12 유튜브는 제목에 ID가 없다: 재생 화면 목록(watch_list)의 첫 글자 칸이 제목. 옛 ID도 먼저 본다.
+      // 제목은 '바뀌었는지' 비교에만 쓰고 저장하지 않는다.
       val title = root.findAccessibilityNodeInfosByViewId("$YT:id/title").firstOrNull()?.text?.toString()
         ?: root.findAccessibilityNodeInfosByViewId("$YT:id/video_title").firstOrNull()?.text?.toString()
+        ?: root.takeIf { it.findAccessibilityNodeInfosByViewId("$YT:id/video_metadata_layout").isNotEmpty() } // 스크롤해 댓글이 맨 위면 안 읽음
+          ?.findAccessibilityNodeInfosByViewId("$YT:id/watch_list")?.firstOrNull()?.let { firstText(it, 6) }
       if (title != null && title != videoTitle) {
         // 바로 전 영상을 90초 안에 넘겼으면 '넘김'으로 남긴다
         val prev = videoStarts.lastOrNull()
@@ -87,6 +91,14 @@ object NudgeDetector {
         if (videoStarts.size >= intArrayOf(8, 6, 4)[level]) { videoStarts.clear(); return fire(c, "videoSkipping") }
       }
     }
+    return null
+  }
+
+  /** 깊이 우선으로 처음 나오는 5자 이상 글자(재생 화면 제목 찾기용) */
+  private fun firstText(n: AccessibilityNodeInfo, depth: Int): String? {
+    n.text?.toString()?.takeIf { it.length >= 5 }?.let { return it }
+    if (depth == 0) return null
+    for (i in 0 until n.childCount) n.getChild(i)?.let { c -> firstText(c, depth - 1)?.let { return it } }
     return null
   }
 
