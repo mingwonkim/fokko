@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import * as fake from '@/data/fake';
+import { settleGoal, sleepLockWindow, type WeeklyGoal } from '@/domain/habits';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
 export const LOCKED_PACKAGES: Record<string, string[]> = {
@@ -31,9 +32,18 @@ export type Settings = {
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
   nudges: Nudges;
   task: string; // 지금 할 일(홈에서 적음)
-  focus: { startedAt: number; plannedMin: number; task: string } | null; // 진행 중 집중
+  focus: { startedAt: number; plannedMin: number; task: string; firstAction?: string; ifThen?: string; trial?: boolean } | null; // 진행 중 집중
   focusLog: { start: number; end: number }[]; // 끝난 집중(최근 14일)
+  focusLen: number; // 집중 길이(10/25/50)
+  firstAction: string; // 첫 걸음 카드: 첫 행동 하나
+  ifThen: string; // "폰을 집고 싶으면 → ○○"
+  dnd: boolean; // 집중 중 알림 보류(권한 있을 때)
+  sleep: Sleep; // 잠 지키기
+  wakeLog: number[]; // '일어났어요' 누른 시각(최근 14일)
+  goal: WeeklyGoal; // 주 N회 집중
 };
+
+export type Sleep = { on: boolean; bedMin: number; wakeMin: number };
 
 /** 항상 열려야 해서 잠글 수 없는 앱(전화·문자·연락처·긴급·설정·홈·시계·Fokko). 네이티브가 기기 기본 앱으로 계산. */
 export const ESSENTIAL: Set<string> = new Set(FokkoUsage?.getEssentialPackages() ?? []);
@@ -53,6 +63,13 @@ const DEFAULTS: Settings = {
   task: fake.nowTask,
   focus: null,
   focusLog: [],
+  focusLen: 25,
+  firstAction: '',
+  ifThen: '',
+  dnd: true,
+  sleep: { on: false, bedMin: 23 * 60 + 30, wakeMin: 7 * 60 },
+  wakeLog: [],
+  goal: { target: 3, week: 0, lowered: false },
 };
 
 function load(): Settings {
@@ -82,6 +99,7 @@ function toNative(s: Settings) {
 }
 
 let state: Settings = load();
+state = { ...state, goal: settleGoal(state.goal, state.focusLog) };
 const listeners = new Set<() => void>();
 if (FokkoUsage && !FokkoUsage.getConfig()) FokkoUsage.setConfig(JSON.stringify(toNative(state))); // 첫 실행: 기본값 저장
 
@@ -122,8 +140,48 @@ export function openAccessibilitySettings() {
 // ── 집중 타이머 ──
 const DAY_MS = 86_400_000;
 
-export function startFocus(plannedMin: number, task: string, now = Date.now()) {
-  updateSettings({ focus: { startedAt: now, plannedMin, task } });
+export function startFocus(plannedMin: number, task: string, now = Date.now(), extra: { trial?: boolean } = {}) {
+  updateSettings({ focus: { startedAt: now, plannedMin, task, firstAction: state.firstAction, ifThen: state.ifThen, ...extra } });
+  holdNotifications(true);
+}
+
+/** '딱 5분만' 뒤 계속: 처음부터 세어 집중 길이까지 늘린다 */
+export function extendFocus(plannedMin: number) {
+  if (!state.focus) return;
+  updateSettings({ focus: { ...state.focus, plannedMin, trial: false } });
+  holdNotifications(true);
+}
+
+// ── 알림 보류(안드로이드 방해 금지 권한이 있을 때만) ──
+export const canHoldNotifications = () => !!FokkoUsage?.hasDndAccess();
+export const openHoldSettings = () => FokkoUsage?.openDndAccessSettings();
+function holdNotifications(on: boolean) {
+  if (!FokkoUsage) return;
+  if (on && !(state.dnd && FokkoUsage.hasDndAccess())) return;
+  FokkoUsage.setFocusDnd(on);
+}
+
+// ── 잠 지키기: 잠금 시간 'sleep' 하나를 취침 60분 전~기상으로 맞춰 둔다(잠금 기능 재사용) ──
+export const SLEEP_ID = 'sleep';
+export function updateSleep(patch: Partial<Sleep>) {
+  const sleep = { ...state.sleep, ...patch };
+  const old = state.schedules.find((x) => x.id === SLEEP_ID);
+  const sched: LockSchedule = { id: SLEEP_ID, name: '잠 준비', ...sleepLockWindow(sleep.bedMin, sleep.wakeMin), days: old?.days ?? [0, 1, 2, 3, 4, 5, 6], on: sleep.on };
+  updateSettings({ sleep, schedules: [sched, ...state.schedules.filter((x) => x.id !== SLEEP_ID)] });
+}
+
+export function logWake(now = Date.now()) {
+  updateSettings({ wakeLog: [...state.wakeLog.filter((t) => t > now - 14 * DAY_MS), now] });
+}
+
+export function setGoalTarget(target: number) {
+  updateSettings({ goal: { ...state.goal, target, lowered: false } });
+}
+
+/** 앱이 켜진 채 주가 바뀌었을 때(기록 탭 열 때) 다시 맞춘다 */
+export function settleWeeklyGoal(now = Date.now()) {
+  const goal = settleGoal(state.goal, state.focusLog, now);
+  if (goal !== state.goal) updateSettings({ goal });
 }
 
 /** 끝내기(다 채웠든 중간에 그만뒀든). 실제로 한 만큼만 기록. */
@@ -133,6 +191,7 @@ export function endFocus(now = Date.now()) {
   const end = Math.min(now, f.startedAt + f.plannedMin * 60_000);
   const log = [...state.focusLog, { start: f.startedAt, end }].filter((x) => x.end > now - 14 * DAY_MS);
   updateSettings({ focus: null, focusLog: end - f.startedAt >= 60_000 ? log : state.focusLog });
+  holdNotifications(false);
 }
 
 /** 집중 구간들(진행 중 포함)을 하루 [from,to) 로 잘라 분으로 더한다. */

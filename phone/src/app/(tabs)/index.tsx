@@ -1,14 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useState } from 'react';
+import { canLogWake } from '@/domain/habits';
+import { readNights } from '@/data/sleep';
 import { TextInput, View } from 'react-native';
-import { Moon, Pencil, Play, Settings } from 'lucide-react-native';
-import { Bar, Card, Chip, IconButton, Press, Screen, Text } from '@/ui/kit';
+import { Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
+import { Bar, Button, Card, Chip, IconButton, Press, Screen, Text } from '@/ui/kit';
 import { color, radius, size, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, nowTask } from '@/data/fake';
-import { fmtTime, focusMinutesTodayOf, updateSettings, useSettings } from '@/data/settings';
+import { fmtTime, focusMinutesTodayOf, logWake, updateSettings, useSettings } from '@/data/settings';
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
@@ -35,6 +37,25 @@ function MissionBars({ focus, used, limitMin }: { focus: number; used: number; l
   );
 }
 
+/** 잠 지키기: 아침에 '일어났어요' 한 번(주간 규칙성 기록) + 어젯밤 취침 뒤 폰 사용 */
+function WakeCard() {
+  const { sleep, wakeLog } = useSettings();
+  const [lastNight] = useState(() => (sleep.on ? readNights(sleep, 1)?.[0] : undefined));
+  if (!sleep.on || !canLogWake(wakeLog, sleep.wakeMin)) return null;
+  return (
+    <Card style={{ gap: space.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+        <Sunrise size={22} color={color.warn} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text v="bodyStrong">좋은 아침이에요</Text>
+          <Text v="label" c={color.inkSub}>{lastNight ? (lastNight.min ? `어젯밤 ${fmtTime(sleep.bedMin)} 뒤에 폰 ${formatMinutes(lastNight.min)}` : `어젯밤 ${fmtTime(sleep.bedMin)} 뒤엔 폰을 안 썼어요`) : '일어난 시각을 한 번만 남겨요'}</Text>
+        </View>
+      </View>
+      <Button kind="dark" title="일어났어요" onPress={() => logWake()} />
+    </Card>
+  );
+}
+
 export default function Today() {
   const { focus: f } = useLocalSearchParams<{ focus?: string }>();
   const { usage: today, live, needsAccess } = useToday();
@@ -56,6 +77,7 @@ export default function Today() {
         <IconButton label="설정" onPress={() => router.push('/nudge-settings')}><Settings size={20} color={color.ink} /></IconButton>
       </View>
 
+      <WakeCard />
       <AccessibilityCard />
       {needsAccess ? (
         <Press onPress={openUsageAccessSettings} label="사용 정보 접근 허용">
@@ -89,7 +111,7 @@ export default function Today() {
 
       <MissionBars focus={focus} used={used} limitMin={limitMin} />
 
-      <Press onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push('/focus'); }} label="집중 시작">
+      <Press onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push(settings.focus ? '/focus' : '/focus-start'); }} label="집중 시작">
         <Card tone="dark" style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' }}>
             <Play size={22} color="#fff" fill="#fff" />
@@ -98,7 +120,7 @@ export default function Today() {
             <Text v="caption" c={color.inkFaint}>지금 할 일</Text>
             <Text v="bodyStrong" c={color.onDark} lines={1}>{task || nowTask}</Text>
           </View>
-          <Text v="label" c={color.onDark}>25분</Text>
+          <Text v="label" c={color.onDark}>{settings.focus ? '진행 중' : `${settings.focusLen}분`}</Text>
         </Card>
       </Press>
 
