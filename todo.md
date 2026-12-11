@@ -333,3 +333,4 @@
 - [ ] 5 보이는 타이머 + 유연 목표 — 완료 조건: 줄어드는 원, 10/25/50분 선택, 연속 일수 대신 주 N회, 지난주 못 채우면 목표 1 낮춤
 - [ ] 의료기기 아님 고지 — 온보딩·앱 정보
 - [ ] 검증: tsc·lint·규칙 시험, 에뮬레이터 확인, Fable 화면 피드백, 화면 캡처 5장
+- [x] app.config.ts에 gwpAsanMode=never 플러그인 등록(8a25, bbdbf42 재사용) → phone/plugins/withNoGwpAsan.js 를 모든 빌드에 등록, prebuild 매니페스트에 gwpAsanMode="never" 확인. CI 의 sed 단계는 속성이 두 번 붙지 않게 '확인'으로 바꿈

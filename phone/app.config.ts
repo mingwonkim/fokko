@@ -18,6 +18,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       entitlements: { ...config.ios?.entitlements, 'keychain-access-groups': [`$(AppIdentifierPrefix)${iosId}`] },
     },
     // 시험 빌드만 dev 업로드 키로 서명(Play 내부 테스트용). 출시 패키지 서명은 따로 정한다.
-    plugins: [...(config.plugins ?? []), ...(dev ? ['./plugins/withDevReleaseSigning'] : [])],
+    plugins: [...(config.plugins ?? []), './plugins/withNoGwpAsan', ...(dev ? ['./plugins/withDevReleaseSigning'] : [])],
   };
 };
