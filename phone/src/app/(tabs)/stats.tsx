@@ -17,8 +17,8 @@ function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => 
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {(['화면 시간', '집중'] as const).map((t, i) => (
         <View key={t} style={{ flex: 1 }}>
-          <Press onPress={() => onChange(i as 0 | 1)} label={t} style={{ height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i ? color.surface : 'transparent' }}>
-            <Text v="label" c={value === i ? color.ink : color.inkSub}>{t}</Text>
+          <Press onPress={() => onChange(i as 0 | 1)} label={t} style={{ height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i ? color.ink : 'transparent' }}>
+            <Text v="label" c={value === i ? color.bg : color.inkSub}>{t}</Text>
           </Press>
         </View>
       ))}

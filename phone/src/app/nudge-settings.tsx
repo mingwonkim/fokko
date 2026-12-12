@@ -29,8 +29,8 @@ function Pills<T extends number>({ values, value, fmt, onChange }: { values: rea
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {values.map((v) => (
         <View key={v} style={{ flex: 1 }}>
-          <Press label={fmt(v)} onPress={() => onChange(v)} style={{ height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? color.surface : 'transparent' }}>
-            <Text v="label" c={value === v ? color.ink : color.inkSub}>{fmt(v)}</Text>
+          <Press label={fmt(v)} onPress={() => onChange(v)} style={{ height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? color.ink : 'transparent' }}>
+            <Text v="label" c={value === v ? color.bg : color.inkSub}>{fmt(v)}</Text>
           </Press>
         </View>
       ))}

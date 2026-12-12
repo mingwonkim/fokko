@@ -27,7 +27,7 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
       <Backdrop />
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
-      {footer ? <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, gap: space.s, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair, backgroundColor: bg }}>{footer}</SafeAreaView> : null}
+      {footer ? <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: space.s, gap: space.s, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair, backgroundColor: bg }}>{footer}</SafeAreaView> : null}
     </SafeAreaView>
   );
 }
@@ -164,7 +164,7 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
 /** 켜기/끄기: 빨강을 쓰지 않는 스위치(켜짐 = 푸른 트랙 + 흰 손잡이, 꺼짐 = 어두운 트랙 + 회색 손잡이) */
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
-    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.surfaceMuted }} thumbColor={value ? color.onAccent : color.inkFaint} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.onAccent } as object)} />
+    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.surfaceMuted }} thumbColor={value ? color.onAccent : color.line} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.onAccent } as object)} />
   );
 }
 

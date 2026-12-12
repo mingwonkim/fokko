@@ -95,3 +95,5 @@
 - 순서: xcodebuild archive → exportArchive(signingStyle manual) → IPA 권한 확인(family-controls) → altool 업로드(API_PRIVATE_KEYS_DIR=~/.config/fokko) → tool/asc_release.py → asc_screenshots.py·asc_preview.py → 처리 완료 대기 → 빌드 연결 → asc_submit.py.
 
 - 2026-11-15 Play 비공개 테스트(개인 계정, D-U-N-S 포기). 접근성 서비스(앱 잠금) 선언에 '명시적 공개' 영상 필요 → 에뮬레이터로 lock_page 고지→설정 켜기 녹화, Drive 링크 공개. 스토어 그래픽은 AI 생성 애셋으로 라벨(캐릭터가 Higgsfield/codex 생성). Play 스크린샷은 2:1 이하라 iPhone 샷을 1080×2160에 맞춰 넣음(docs/mobile/store-assets/play).
+
+- 2026-12-13 폰 앱 리디자인 1차안(design-pipeline): 다크 남색 기본(#141A2E/#1B2342) — 앱 아이콘(남색+깊은 빨강 오라+집중 토끼)과 같은 서비스로 보이게, 민트·파스텔 폐기. 빨강은 '집중 실행'(시작 버튼·집중 무대)에만, 주의는 황색, 선택은 흰 면. 하루 한마디가 홈 주인공(주인님 요청). 생성 이미지 없이 SVG 그라데이션으로 배경 빛·오라. 근거·차이: docs/v4/design/app-design-spec.md, app-deviations.md. 주인님 확정 전 설치 금지.

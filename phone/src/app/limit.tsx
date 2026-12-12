@@ -23,10 +23,10 @@ export default function LimitSheet() {
           {LIMIT_LADDER.map((m) => {
             const on = m === v;
             return (
-              <Press key={m} onPress={() => setV(m)} label={formatMinutes(m)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: on ? color.surfaceMuted : 'transparent', gap: space.m }}>
-                <Text v="bodyStrong" num style={{ flex: 1 }}>{formatMinutes(m)}</Text>
+              <Press key={m} onPress={() => setV(m)} label={formatMinutes(m)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: on ? color.ink : 'transparent', gap: space.m }}>
+                <Text v="bodyStrong" num c={on ? color.bg : color.ink} style={{ flex: 1 }}>{formatMinutes(m)}</Text>
                 {m === 180 ? <View><Chip text="추천" /></View> : null}
-                <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: on ? color.ink : color.line }} />
+                <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: on ? color.bg : color.line }} />
               </Press>
             );
           })}

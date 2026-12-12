@@ -107,7 +107,7 @@ export default function Today() {
 
       <View style={{ gap: space.s, paddingTop: space.s }}>
         <Text v="label" c={color.inkSub}>오늘 남은 시간</Text>
-        <Text v="title" num>{about}{formatMinutes(left)}</Text>
+        <Text v="heading" num>{about}{formatMinutes(left)}</Text>
         <Bar ratio={used / limitMin} fill={low ? color.warn : color.ink} h={6} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text v="caption" c={color.inkSub}>{about}{formatMinutes(used)} 씀</Text>

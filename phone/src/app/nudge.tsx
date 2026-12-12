@@ -62,7 +62,7 @@ export default function Nudge() {
             <Text v="caption" c={color.inkSub}>Fokko · {n.app}</Text>
             <Text v="heading">{n.line}</Text>
           </View>
-          <Quote line={lineOf('limit')} label="한마디" v="label" c={color.inkSub} />
+          <Quote line={lineOf(kind === 'afterLimit' ? 'limit' : 'beforeFocus')} label="한마디" v="label" c={color.inkSub} />
           <View style={{ flexDirection: 'row', gap: space.s }}>
             <View style={{ flex: 1 }}><Button kind="soft" title="계속 볼래" onPress={keepGoing} /></View>
             <View style={{ flex: 1 }}><Button kind="dark" title="그만할래" onPress={stop} /></View>
