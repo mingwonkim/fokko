@@ -6,6 +6,7 @@ import { Press, Text } from '@/ui/kit';
 import { color, radius, size, space } from '@/ui/tokens';
 import { useSettings } from '@/data/settings';
 import { FokkoUsage } from '../../../modules/fokko-usage';
+import { iosScreenTime } from '@/data/screentime';
 
 const ITEMS = [
   { name: 'index', label: '오늘', Icon: Sun },
@@ -17,7 +18,7 @@ const ITEMS = [
 export default function TabsLayout() {
   const { onboarded } = useSettings();
   // 실제 기기(Android)에서 처음 열면 온보딩부터. 시안(웹·iOS)은 바로 탭.
-  if (FokkoUsage && !onboarded) return <Redirect href="/onboarding" />;
+  if ((FokkoUsage || iosScreenTime) && !onboarded) return <Redirect href="/onboarding" />;
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <CapsuleBar {...p} />}>
       {ITEMS.map((i) => <Tabs.Screen key={i.name} name={i.name} options={{ title: i.label }} />)}

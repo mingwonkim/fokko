@@ -6,9 +6,18 @@ import { Mascot } from '@/mascot/Mascot';
 import { fmtTime, NUDGE_LEVELS, updateSettings, useSettings, type Nudges } from '@/data/settings';
 import { setMotivNotif } from '@/data/notify';
 import { Minus, Plus } from 'lucide-react-native';
+import { iosScreenTime } from '@/data/screentime';
+import { IOS_NUDGE_EVERY, webtoonEvery } from '@/domain/iosPlan';
 
 type Key = 'appHopping' | 'videoSkipping' | 'shortsReels' | 'webtoon';
-const items = (n: Nudges): { id: Key; title: string; sub: string; lab?: boolean }[] => [
+type Item = { id: Key; title: string; sub: string; lab?: boolean; pick?: 'shorts' | 'webtoon'; guide?: boolean };
+// iPhone 은 다른 앱 화면 안을 못 본다 → 고른 앱을 쓴 시간(A)·단축어 앱 열림(B)으로 어림. 영상 넘김은 사파리 확장만.
+const iosItems = (n: Nudges): Item[] => [
+  { id: 'appHopping', title: '앱을 이리저리 옮겨 다닐 때', sub: `단축어에 넣어 둔 앱을 1분에 ${NUDGE_LEVELS.hops[n.level]}번 넘게 열면`, lab: true, guide: true },
+  { id: 'shortsReels', title: '쇼츠 앱을 오래 볼 때', sub: `고른 앱을 ${IOS_NUDGE_EVERY.shorts[n.level]}분 쓸 때마다(쇼츠만 따로 세지는 못해요)`, lab: true, pick: 'shorts' },
+  { id: 'webtoon', title: '웹툰을 이어 볼 때', sub: `고른 웹툰 앱을 ${webtoonEvery(n.webtoonEps)}분(약 ${n.webtoonEps}화) 볼 때마다`, lab: true, pick: 'webtoon' },
+];
+const items = (n: Nudges): Item[] => iosScreenTime ? iosItems(n) : [
   { id: 'appHopping', title: '앱을 너무 빠르게 옮길 때', sub: `1분에 ${NUDGE_LEVELS.hops[n.level]}번 넘게 바꾸면` },
   { id: 'videoSkipping', title: '유튜브 영상을 계속 넘길 때', sub: `10분에 ${NUDGE_LEVELS.videos[n.level]}개 넘게`, lab: true },
   { id: 'shortsReels', title: '쇼츠·릴스를 볼 때', sub: `${NUDGE_LEVELS.shortsMin[n.level]}분 넘게 이어 보면`, lab: true },
@@ -30,7 +39,7 @@ function Pills<T extends number>({ values, value, fmt, onChange }: { values: rea
 }
 
 export default function NudgeSettings() {
-  const { nudges: n, motivNotif: mn } = useSettings();
+  const { nudges: n, motivNotif: mn, iosPicked } = useSettings();
   const set = (patch: Partial<Nudges>) => updateSettings({ nudges: { ...n, ...patch } });
   const ITEMS = items(n);
   return (
@@ -52,6 +61,16 @@ export default function NudgeSettings() {
                 {i.lab ? <Chip text="실험" tone="warn" /> : null}
               </View>
               <Text v="label" c={color.inkSub}>{i.sub}</Text>
+              {i.pick && n[i.id] ? (
+                <Press label="앱 고르기" onPress={() => router.push({ pathname: '/ios-pick', params: { id: i.pick } })}>
+                  <Text v="label" c={color.accentInk}>{iosPicked[i.pick] ? `${iosPicked[i.pick]}개 골랐어요 · 바꾸기 →` : '앱 고르기 →'}</Text>
+                </Press>
+              ) : null}
+              {i.guide && n[i.id] ? (
+                <Press label="단축어 자동화 만드는 법" onPress={() => router.push('/shortcuts-guide')}>
+                  <Text v="label" c={color.accentInk}>단축어 자동화 만드는 법 →</Text>
+                </Press>
+              ) : null}
             </View>
             <Switch value={n[i.id]} onValueChange={(v) => set({ [i.id]: v })} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />
           </View>
@@ -65,12 +84,16 @@ export default function NudgeSettings() {
         <View style={{ gap: space.s }}>
           <Text v="label" c={color.inkSub}>웹툰: 몇 화 연속이면</Text>
           <Pills values={[2, 3, 4, 5, 6]} value={n.webtoonEps} fmt={(v) => `${v}화`} onChange={(webtoonEps) => set({ webtoonEps })} />
-          <Text v="label" c={color.inkSub}>웹툰: 다음 화까지 몇 분 안이면 연속</Text>
-          <Pills values={[5, 10, 20]} value={n.webtoonGapMin} fmt={(v) => `${v}분`} onChange={(webtoonGapMin) => set({ webtoonGapMin })} />
+          {iosScreenTime ? null : (
+            <>
+              <Text v="label" c={color.inkSub}>웹툰: 다음 화까지 몇 분 안이면 연속</Text>
+              <Pills values={[5, 10, 20]} value={n.webtoonGapMin} fmt={(v) => `${v}분`} onChange={(webtoonGapMin) => set({ webtoonGapMin })} />
+            </>
+          )}
         </View>
       ) : null}
       <Card tone="muted" style={{ gap: 4 }}>
-        <Text v="label" c={color.inkSub}>{"'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요."}</Text>
+        <Text v="label" c={color.inkSub}>{iosScreenTime ? '영상을 계속 넘기는 건 iPhone 앱 안에서는 알 수 없어요. 사파리로 보면 사파리 확장이 대신 세요.' : "'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요."}</Text>
       </Card>
       <View style={{ gap: space.s }}>
         <Text v="heading">하루 한마디 알림</Text>

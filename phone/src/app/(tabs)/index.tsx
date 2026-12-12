@@ -14,6 +14,7 @@ import { countedMinutes, excludedMinutes, formatMinutes, mascotWithFocus, missio
 import { focusMinutesToday, nowTask } from '@/data/fake';
 import { fmtTime, focusMinutesTodayOf, logWake, updateSettings, useSettings } from '@/data/settings';
 import { openUsageAccessSettings, useToday } from '@/data/usage';
+import { iosScreenTime } from '@/data/screentime';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
 const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천천히 써도 돼', dizzy: '눈이 뱅글뱅글… 집중하면 또렷해져', reeling: '휘청휘청… 오늘은 여기까지 하자', focus: '다시 또렷해지는 중이야.', praise: '오늘은 집중이 더 길어. 잘했어!' } as const;
@@ -60,7 +61,8 @@ function WakeCard() {
 
 export default function Today() {
   const { focus: f } = useLocalSearchParams<{ focus?: string }>();
-  const { usage: today, live, needsAccess } = useToday();
+  const { usage: today, live, needsAccess, approx } = useToday();
+  const about = approx ? '약 ' : ''; // iOS 는 15~30분 단위 어림값
   const settings = useSettings();
   const { limitMin, schedules } = settings;
   const next = schedules.find((s) => s.on);
@@ -87,25 +89,34 @@ export default function Today() {
       <WakeCard />
       <AccessibilityCard />
       {needsAccess ? (
-        <Press onPress={openUsageAccessSettings} label="사용 정보 접근 허용">
-          <Card tone="dark" style={{ gap: space.xs }}>
-            <Text v="bodyStrong" c={color.onDark}>사용 시간을 재려면 허용이 필요해요</Text>
-            <Text v="label" c={color.inkFaint}>설정 → 사용 정보 접근 → Fokko 켜기. 어떤 앱을 몇 분 썼는지만 보고, 기기 밖으로 보내지 않아요.</Text>
-          </Card>
-        </Press>
+        iosScreenTime ? (
+          <Press onPress={() => router.push('/ios-setup')} label="스크린 타임 연결">
+            <Card tone="dark" style={{ gap: space.xs }}>
+              <Text v="bodyStrong" c={color.onDark}>사용 시간을 재려면 스크린 타임 연결이 필요해요</Text>
+              <Text v="label" c={color.inkFaint}>{"허용하고 '측정할 앱: 모든 앱'을 골라 주세요. 기록은 이 폰 안에만 있어요."}</Text>
+            </Card>
+          </Press>
+        ) : (
+          <Press onPress={openUsageAccessSettings} label="사용 정보 접근 허용">
+            <Card tone="dark" style={{ gap: space.xs }}>
+              <Text v="bodyStrong" c={color.onDark}>사용 시간을 재려면 허용이 필요해요</Text>
+              <Text v="label" c={color.inkFaint}>설정 → 사용 정보 접근 → Fokko 켜기. 어떤 앱을 몇 분 썼는지만 보고, 기기 밖으로 보내지 않아요.</Text>
+            </Card>
+          </Press>
+        )
       ) : null}
 
       <Card>
         <Text v="label" c={color.inkSub}>오늘 남은 시간</Text>
-        <Text v="hero" num>{formatMinutes(left)}</Text>
+        <Text v="hero" num>{about}{formatMinutes(left)}</Text>
         <View style={{ height: space.m }} />
         <Bar ratio={left / limitMin} fill={low ? color.warn : color.accent} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.s }}>
-          <Text v="caption" c={color.inkSub}>{formatMinutes(used)} 씀</Text>
+          <Text v="caption" c={color.inkSub}>{about}{formatMinutes(used)} 씀</Text>
           <Text v="caption" c={color.inkSub}>한계 {formatMinutes(limitMin)}</Text>
         </View>
         <View style={{ marginTop: space.m }}>
-          <Chip tone="good" text={`집중·공부 앱 ${formatMinutes(excludedMinutes(today) - today.callMin)}은 계산에서 빠졌어요`} />
+          {approx ? <Text v="caption" c={color.inkFaint}>iPhone은 15~30분 단위로 어림해요. 공부 앱 시간도 함께 세요.</Text> : <Chip tone="good" text={`집중·공부 앱 ${formatMinutes(excludedMinutes(today) - today.callMin)}은 계산에서 빠졌어요`} />}
         </View>
       </Card>
 

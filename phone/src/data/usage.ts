@@ -5,6 +5,7 @@ import { FokkoUsage, type AppMinutes } from '../../modules/fokko-usage';
 import { bestRun, keptDay, type Usage } from '@/domain/rules';
 import * as fake from '@/data/fake';
 import { focusMinutesBetween, focusRangesToday, getSettings, LOCKED_PACKAGES } from '@/data/settings';
+import { iosScreenTime, isAuthorized, screenMinOn } from '@/data/screentime';
 
 export const nativeUsage = FokkoUsage != null;
 
@@ -15,11 +16,22 @@ export type Today = {
   live: boolean;
   /** 네이티브는 있는데 '사용 정보 접근' 권한이 없음 */
   needsAccess: boolean;
+  /** iOS: 15~30분 단위 어림값(화면에 '약') */
+  approx?: boolean;
 };
 
 const FAKE_TODAY: Today = { usage: fake.today, apps: [], live: false, needsAccess: false };
+const ZERO = { screenOnMin: 0, callMin: 0, fokkoFocusMin: 0, studyMin: 0 };
+
+/** iOS: '모든 앱' 측정 범위의 임계값 기록. 공부 앱·통화는 뺄 수 없다(앱별 숫자는 보고서 확장 안에서만 보임). */
+function readTodayIos(): Today {
+  const m = isAuthorized() ? screenMinOn(0) : null;
+  if (m === null) return { usage: ZERO, apps: [], live: false, needsAccess: true };
+  return { usage: { ...ZERO, screenOnMin: m }, apps: [], live: true, needsAccess: false, approx: true };
+}
 
 async function readToday(): Promise<Today> {
+  if (iosScreenTime) return readTodayIos();
   if (!FokkoUsage) return FAKE_TODAY;
   // 권한이 없으면 가짜 숫자를 보여 주지 않는다(실기기에서 남의 숫자로 보이면 안 됨)
   if (!FokkoUsage.hasUsageAccess()) return { usage: { screenOnMin: 0, callMin: 0, fokkoFocusMin: 0, studyMin: 0 }, apps: [], live: false, needsAccess: true };
@@ -59,6 +71,7 @@ export type DayRow = { day: string; usedMin: number; focusMin: number };
 
 /** 최근 7일(오래된 날부터, 마지막이 오늘) + 그 앞 7일 평균·최근 14일 최고 연속. 집중은 Fokko 기록에서. */
 export function readWeek(limitMin: number, now = new Date()): { week: DayRow[]; lastWeekAvgMin: number; bestStreak: number; live: boolean } {
+  if (iosScreenTime) return readWeekIos(limitMin, now);
   if (!FokkoUsage || !FokkoUsage.hasUsageAccess()) return { week: fake.week, lastWeekAvgMin: fake.lastWeekAvgMin, bestStreak: fake.bestStreak, live: false };
   const mins = FokkoUsage.getDailyScreen(14).map(Math.round);
   const prev = mins.slice(0, 7);
@@ -74,6 +87,24 @@ export function readWeek(limitMin: number, now = new Date()): { week: DayRow[]; 
     lastWeekAvgMin: Math.round(prev.reduce((a, b) => a + b, 0) / prev.length),
     bestStreak: bestRun(mins.slice(0, -1).map((m) => keptDay(m, limitMin))),
     live: true,
+  };
+}
+
+/** iOS: 임계값 기록이 남은 날만(없으면 0으로 그림). 지난 날은 '정확하거나 모름'. */
+function readWeekIos(limitMin: number, now: Date) {
+  const mins = Array.from({ length: 14 }, (_, i) => screenMinOn(13 - i));
+  const cur = mins.slice(7);
+  const prev = mins.slice(0, 7).filter((m): m is number => m !== null);
+  return {
+    week: cur.map((m, i) => {
+      const ago = cur.length - 1 - i;
+      const d = new Date(now); d.setDate(now.getDate() - ago); d.setHours(0, 0, 0, 0);
+      const focusMin = Math.round(focusMinutesBetween(getSettings(), d.getTime(), d.getTime() + 86_400_000));
+      return { day: ago === 0 ? '오늘' : DAY[d.getDay()], usedMin: m ?? 0, focusMin };
+    }),
+    lastWeekAvgMin: prev.length ? Math.round(prev.reduce((a, b) => a + b, 0) / prev.length) : 0,
+    bestStreak: bestRun(mins.slice(0, -1).filter((m): m is number => m !== null).map((m) => keptDay(m, limitMin))),
+    live: mins.some((m) => m !== null),
   };
 }
 

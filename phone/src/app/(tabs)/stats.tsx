@@ -9,6 +9,8 @@ import { focusWeekDots, GOAL_MAX, GOAL_MIN } from '@/domain/habits';
 import { setGoalTarget, settleWeeklyGoal, useSettings } from '@/data/settings';
 import { SleepWeek } from '@/ui/SleepWeek';
 import { readWeek, useToday } from '@/data/usage';
+import { iosScreenTime, isAuthorized } from '@/data/screentime';
+import { UsageReport } from '@/ui/UsageReport';
 
 function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
   return (
@@ -155,6 +157,12 @@ export default function Stats() {
           </Card>
         </Press>
       )}
+
+      {iosScreenTime && isAuthorized() ? (
+        <View style={{ height: 520, borderRadius: radius.l, overflow: 'hidden', backgroundColor: color.bg }}>
+          <UsageReport style={{ flex: 1 }} />
+        </View>
+      ) : null}
 
       {live && apps.length ? (
         <Card style={{ gap: space.m }}>

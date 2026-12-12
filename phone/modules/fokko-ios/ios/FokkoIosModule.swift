@@ -1,0 +1,81 @@
+import DeviceActivity
+import ExpoModulesCore
+import SwiftUI
+
+
+/// 오늘(0시~지금) 이 아이폰의 앱별 사용 시간 보고서. 실제 그리기는 ActivityReport 확장이 한다.
+/// filter 의 end 가 바뀌면 SwiftUI 가 보고서를 다시 요청한다 → 재요청 용도로 refresh 값을 바꾼다.
+struct UsageReportRoot: View {
+  let refresh: Date
+
+  var body: some View {
+    let start = Calendar.current.startOfDay(for: refresh)
+    DeviceActivityReport(
+      DeviceActivityReport.Context("TotalActivity"),
+      filter: DeviceActivityFilter(segment: .daily(during: DateInterval(start: start, end: refresh)), users: .all, devices: .init([.iPhone]))
+    )
+    .id(refresh)
+  }
+}
+
+class UsageReportView: ExpoView {
+  private let host = UIHostingController(rootView: UsageReportRoot(refresh: Date()))
+  private var retry: DispatchWorkItem?
+
+  required init(appContext: AppContext? = nil) {
+    super.init(appContext: appContext)
+    clipsToBounds = true
+    host.view.backgroundColor = .clear
+    addSubview(host.view)
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    host.view.frame = bounds
+  }
+
+  /// 부모 뷰컨트롤러에 정식 등록해야 SwiftUI 수명주기(보고서 요청)가 빠짐없이 돈다
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    guard window != nil else {
+      retry?.cancel()
+      host.willMove(toParent: nil)
+      host.removeFromParent()
+      return
+    }
+    if host.parent == nil, let parent = parentViewController() {
+      parent.addChild(host)
+      host.didMove(toParent: parent)
+    }
+    // 확장이 늦게 떠서 첫 요청이 비는 경우가 있다 → 지금 한 번, 1초 뒤 한 번 다시 요청
+    reload()
+    let work = DispatchWorkItem { [weak self] in self?.reload() }
+    retry = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
+  }
+
+  func reload() {
+    host.rootView = UsageReportRoot(refresh: Date())
+  }
+
+  private func parentViewController() -> UIViewController? {
+    var responder: UIResponder? = self
+    while let r = responder {
+      if let vc = r as? UIViewController { return vc }
+      responder = r.next
+    }
+    return nil
+  }
+}
+
+public class FokkoIosModule: Module {
+  public func definition() -> ModuleDefinition {
+    Name("FokkoIos")
+    View(UsageReportView.self) {
+      /// JS 에서 값을 바꾸면 보고서를 다시 요청 (새로고침 버튼)
+      Prop("reloadKey") { (view: UsageReportView, _: Double) in
+        view.reload()
+      }
+    }
+  }
+}

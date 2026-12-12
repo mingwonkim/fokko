@@ -7,6 +7,7 @@ import { Button, Card, Chip, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
+import { iosScreenTime, isAuthorized } from '@/data/screentime';
 import { canHoldNotifications, endFocus, extendFocus, getSettings, startFocus, useSettings } from '@/data/settings';
 import { wedgePath } from '@/domain/habits';
 import { lineOf } from '@/domain/motivation';
@@ -19,7 +20,7 @@ import { SoundSheet } from '@/ui/SoundSheet';
 const D = 232, RC = D / 2, INNER = 60;
 
 export default function Focus() {
-  const { focus, locked, lockedNames, focusLen, dnd } = useSettings();
+  const { focus, locked, lockedNames, focusLen, dnd, iosPicked } = useSettings();
   const [now, setNow] = useState(() => Date.now());
   // 들어오면 진행 중 집중이 없을 때만 새로 시작(고른 길이)
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function Focus() {
   }
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const scene = prefs.scene;
-  const nLocked = new Set(locked.map((p) => lockedNames[p] ?? p)).size;
+  const nLocked = iosScreenTime ? (isAuthorized() ? iosPicked.locked ?? 0 : 0) : new Set(locked.map((p) => lockedNames[p] ?? p)).size;
   if (doneMin != null) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.clear, padding: space.gutter }}>

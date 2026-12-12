@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
+import { iosScreenTime } from '@/data/screentime';
 import { View } from 'react-native';
 import { Button, Screen, Text, TopBar } from '@/ui/kit';
 import { color, space } from '@/ui/tokens';
@@ -9,7 +10,12 @@ import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
 const fakeItems = allApps.map((a) => ({ id: a.id, name: a.name, group: a.group, glyph: a.glyph, color: a.color }));
 
-export default function StudyApps() {
+/** iOS 는 시스템 고르기 화면으로 */
+export default function StudyAppsRoute() {
+  return iosScreenTime ? <Redirect href={{ pathname: '/ios-pick', params: { id: 'study' } }} /> : <StudyApps />;
+}
+
+function StudyApps() {
   const { study, studyNames, locked } = useSettings();
   const [sel, setSel] = useState<string[]>(study);
   const items = useInstalledApps(locked, fakeItems); // 잠글 앱은 공부 앱 후보에서 뺀다

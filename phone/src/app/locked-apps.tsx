@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
+import { iosScreenTime } from '@/data/screentime';
 import { View } from 'react-native';
 import { Button, Screen, Text, TopBar } from '@/ui/kit';
 import { color, space } from '@/ui/tokens';
@@ -9,7 +10,12 @@ import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
 const fakeItems = lockedApps.map((a) => ({ id: a.id, name: a.name, glyph: a.glyph, color: a.color }));
 
-export default function LockedApps() {
+/** iOS 는 시스템 고르기 화면으로 */
+export default function LockedAppsRoute() {
+  return iosScreenTime ? <Redirect href={{ pathname: '/ios-pick', params: { id: 'locked' } }} /> : <LockedApps />;
+}
+
+function LockedApps() {
   const { locked, lockedNames, study } = useSettings();
   const [sel, setSel] = useState<string[]>(locked);
   const items = useInstalledApps([...study, ...ESSENTIAL], fakeItems); // 공부 앱·필수 앱(전화·설정 등)은 잠글 앱 후보에서 뺀다

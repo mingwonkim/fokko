@@ -4,6 +4,7 @@ import { BookOpen, ChevronRight, Hourglass, Moon, Plus, Timer } from 'lucide-rea
 import { Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
+import { iosScreenTime } from '@/data/screentime';
 import { fmtTime, SLEEP_ID, updateSettings, updateSleep, useSettings } from '@/data/settings';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
@@ -21,8 +22,10 @@ function DayStrip({ start, end }: { start: number; end: number }) {
 }
 
 export default function LockTab() {
-  const { limitMin, schedules, study, studyNames, locked, lockedNames, sleep } = useSettings();
+  const { limitMin, schedules, study, studyNames, locked, lockedNames, sleep, iosPicked } = useSettings();
   const lockedLabels = [...new Set(locked.map((p) => lockedNames[p] ?? p))];
+  const iosLocked = iosPicked.locked ?? 0; // iOS 는 고른 개수만 안다(앱 이름은 시스템만)
+  const iosStudy = iosPicked.study ?? 0;
   return (
     <Screen>
       <Text v="title">잠금</Text>
@@ -85,20 +88,25 @@ export default function LockTab() {
 
       <Section title="잠글 앱">
         <Card style={{ paddingVertical: space.s }}>
-          <Row title={lockedLabels.length ? `${lockedLabels.length}개` : '아직 없어요'} sub={lockedLabels.length ? lockedLabels.slice(0, 3).join(' · ') + (lockedLabels.length > 3 ? ' 외' : '') : '눌러서 골라요'} onPress={() => router.push('/locked-apps')} right={<ChevronRight size={18} color={color.inkFaint} />} last />
+          {iosScreenTime ? (
+            <Row title={iosLocked ? `${iosLocked}개` : '아직 없어요'} sub={iosLocked ? '앱·카테고리 합친 개수' : '눌러서 골라요'} onPress={() => router.push({ pathname: '/ios-pick', params: { id: 'locked' } })} right={<ChevronRight size={18} color={color.inkFaint} />} last />
+          ) : (
+            <Row title={lockedLabels.length ? `${lockedLabels.length}개` : '아직 없어요'} sub={lockedLabels.length ? lockedLabels.slice(0, 3).join(' · ') + (lockedLabels.length > 3 ? ' 외' : '') : '눌러서 골라요'} onPress={() => router.push('/locked-apps')} right={<ChevronRight size={18} color={color.inkFaint} />} last />
+          )}
         </Card>
       </Section>
 
       <Section title="공부 앱">
-        <Press onPress={() => router.push('/study-apps')} label="공부 앱 고르기">
+        <Press onPress={() => (iosScreenTime ? router.push({ pathname: '/ios-pick', params: { id: 'study' } }) : router.push('/study-apps'))} label="공부 앱 고르기">
           <Card style={{ gap: space.m }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
               <BookOpen size={18} color={color.good} />
-              <Text v="label" c={color.inkSub} style={{ flex: 1 }}>시간도 안 세고, 잠그지도 않아요</Text>
+              <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{iosScreenTime ? '잠그지 않아요' : '시간도 안 세고, 잠그지도 않아요'}</Text>
               <ChevronRight size={18} color={color.inkFaint} />
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {study.length ? study.map((id) => <Chip key={id} text={studyNames[id] ?? id} tone="good" />) : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>}
+              {iosScreenTime ? (iosStudy ? <Chip text={`${iosStudy}개`} tone="good" /> : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>)
+                : study.length ? study.map((id) => <Chip key={id} text={studyNames[id] ?? id} tone="good" />) : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>}
             </View>
           </Card>
         </Press>

@@ -1,11 +1,13 @@
 // 잠금 설정(하루 한계·잠금 시간·잠근 앱·공부 앱). Android 에서는 네이티브 저장소가 단일 원본이고
-// 접근성 서비스가 같은 값을 읽어 앱을 막는다. 네이티브가 없으면(웹·iOS) 메모리에만 둔다.
+// 접근성 서비스가 같은 값을 읽어 앱을 막는다. iOS 는 App Group 에 저장하고 바뀔 때마다 스크린 타임 감시를 다시 건다(data/screentime).
+// 둘 다 없으면(웹) 메모리에만 둔다.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import * as fake from '@/data/fake';
 import { settleGoal, sleepLockWindow, type WeeklyGoal } from '@/domain/habits';
 import type { MotivNotif } from '@/domain/motivation';
+import { iosScreenTime, loadConfig, resyncLocks, saveConfig, syncLocks, type SelId } from '@/data/screentime';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
 export const LOCKED_PACKAGES: Record<string, string[]> = {
@@ -43,6 +45,7 @@ export type Settings = {
   wakeLog: number[]; // '일어났어요' 누른 시각(최근 14일)
   goal: WeeklyGoal; // 주 N회 집중
   motivNotif: MotivNotif; // 하루 한마디 알림(기본 하루 1회 아침 8시, 켤 때 권한 요청)
+  iosPicked: Partial<Record<SelId, number>>; // iOS 시스템 고르기 화면에서 고른 개수(앱 이름은 시스템만 앎)
 };
 
 export type Sleep = { on: boolean; bedMin: number; wakeMin: number };
@@ -73,10 +76,11 @@ const DEFAULTS: Settings = {
   wakeLog: [],
   goal: { target: 3, week: 0, lowered: false },
   motivNotif: { on: false, count: 1, atMin: 8 * 60 },
+  iosPicked: {},
 };
 
 function load(): Settings {
-  const raw = FokkoUsage?.getConfig();
+  const raw = FokkoUsage ? FokkoUsage.getConfig() : loadConfig();
   if (!raw) return DEFAULTS;
   try {
     const j = JSON.parse(raw);
@@ -106,10 +110,28 @@ state = { ...state, goal: settleGoal(state.goal, state.focusLog) };
 const listeners = new Set<() => void>();
 if (FokkoUsage && !FokkoUsage.getConfig()) FokkoUsage.setConfig(JSON.stringify(toNative(state))); // 첫 실행: 기본값 저장
 
+/** iOS 감시 확장에 걸 값 */
+function iosInput(s: Settings) {
+  const n = toNative(s);
+  return {
+    limitMin: n.limitMin, schedules: n.schedules, focusUntil: n.focusUntil, peekUntil: n.peekUntil,
+    nudges: { shortsReels: s.nudges.shortsReels, webtoon: s.nudges.webtoon, appHopping: s.nudges.appHopping, level: s.nudges.level, webtoonEps: s.nudges.webtoonEps },
+    hopsPerMin: NUDGE_LEVELS.hops[s.nudges.level],
+  };
+}
+
 export function updateSettings(patch: Partial<Settings>) {
   state = { ...state, ...patch };
-  FokkoUsage?.setConfig(JSON.stringify(toNative(state)));
+  const json = JSON.stringify(toNative(state));
+  if (FokkoUsage) FokkoUsage.setConfig(json);
+  else if (iosScreenTime) { saveConfig(json); syncLocks(iosInput(state)); }
   listeners.forEach((l) => l());
+}
+
+/** iOS: 앱이 앞으로 올 때·고른 앱을 바꾼 뒤 감시를 다시 건다 */
+export function syncIosLocks(force = false) {
+  if (!iosScreenTime) return;
+  (force ? resyncLocks : syncLocks)(iosInput(state));
 }
 
 export function useSettings(): Settings {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AppState, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
@@ -7,7 +7,8 @@ import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
-import { accessibilityState, ESSENTIAL, getSettings, openAccessibilitySettings, updateSettings } from '@/data/settings';
+import { accessibilityState, ESSENTIAL, getSettings, openAccessibilitySettings, updateSettings, useSettings } from '@/data/settings';
+import { iosScreenTime, isAuthorized, requestAuth, SEL } from '@/data/screentime';
 import { openUsageAccessSettings } from '@/data/usage';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import { allApps, lockedApps } from '@/data/fake';
@@ -15,15 +16,18 @@ import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
 const STEPS = 8;
 
-/** 권한 상태(설정 화면에서 돌아올 때마다 다시 확인). 네이티브가 없으면(웹·iOS 시안) 항상 허용으로 본다. */
+/** 권한 상태(설정 화면에서 돌아올 때마다 다시 확인). iOS: usage=스크린 타임 허용, a11y=측정 범위(모든 앱) 고름. 웹 시안은 항상 허용. */
 function usePermissions() {
-  const read = () => ({ usage: FokkoUsage ? FokkoUsage.hasUsageAccess() : true, a11y: accessibilityState() !== 'off' });
+  const read = () => iosScreenTime
+    ? { usage: isAuthorized(), a11y: (getSettings().iosPicked.measure ?? 0) > 0 }
+    : { usage: FokkoUsage ? FokkoUsage.hasUsageAccess() : true, a11y: accessibilityState() !== 'off' };
   const [p, setP] = useState(read);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setP(read()); });
     return () => sub.remove();
   }, []);
-  return p;
+  useFocusEffect(useCallback(() => setP(read()), [])); // iOS 앱 고르기 화면에서 돌아올 때
+  return [p, () => setP(read())] as const;
 }
 
 const fakeLocked = lockedApps.map((a) => ({ id: a.id, name: a.name, glyph: a.glyph, color: a.color }));
@@ -51,7 +55,8 @@ export default function Onboarding() {
   const params = useLocalSearchParams<{ step?: string }>();
   const [step, setStep] = useState(Number(params.step ?? 1));
   const [answer, setAnswer] = useState(240);
-  const perm = usePermissions();
+  const [perm, recheck] = usePermissions();
+  const picked = useSettings().iosPicked;
   const s0 = getSettings();
   const [locked, setLocked] = useState<string[]>(s0.locked);
   const [study, setStudy] = useState<string[]>(s0.study);
@@ -72,7 +77,17 @@ export default function Onboarding() {
   };
   const next = () => { leave[step]?.(); if (step < STEPS) setStep(step + 1); else finish(false); };
   // 권한 단계: 아직이면 설정으로 보내고, 돌아오면 확인. 거부해도 '나중에'로 계속 간다.
-  const permStep = { 4: { done: perm.usage, go: openUsageAccessSettings }, 5: { done: perm.a11y, go: openAccessibilitySettings } }[step];
+  const permStep = iosScreenTime
+    ? { 4: { done: perm.usage, go: () => { requestAuth().then(recheck); } }, 5: { done: perm.a11y || !perm.usage, go: () => router.push({ pathname: '/ios-pick', params: { id: SEL.measure } }) } }[step]
+    : { 4: { done: perm.usage, go: openUsageAccessSettings }, 5: { done: perm.a11y, go: openAccessibilitySettings } }[step];
+  const iosPick = (id: 'locked' | 'study') => (
+    <Card style={{ gap: space.m }}>
+      <Text v="bodyStrong">{picked[id] ? `${picked[id]}개 골랐어요` : '아직 안 골랐어요'}</Text>
+      <Text v="label" c={color.inkSub}>iPhone 고르기 화면에서 앱이나 카테고리를 체크해요.</Text>
+      <Button kind="soft" title={picked[id] ? '다시 고르기' : '앱 고르기'} disabled={!perm.usage} onPress={() => router.push({ pathname: '/ios-pick', params: { id } })} />
+      {perm.usage ? null : <Text v="caption" c={color.inkFaint}>스크린 타임을 허용해야 고를 수 있어요.</Text>}
+    </Card>
+  );
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: step === 1 ? stateTint.clear : color.bg, paddingHorizontal: space.gutter }}>
@@ -122,20 +137,22 @@ export default function Onboarding() {
             </Card>
           </>
         )}
-        {step === 4 && <PermStep Icon={Smartphone} title={'화면 시간을 재려면\n사용 정보 접근이 필요해요'} body="열리는 설정 화면에서 Fokko를 찾아 허용하고 돌아오면 돼요. 어떤 앱을 몇 분 썼는지만 세요." done={perm.usage} note="허용 안 해도 쓸 수 있지만, 사용 시간이 0으로 보이고 하루 한계로는 잠기지 않아요. 기록은 이 폰 안에만 있어요." />}
-        {step === 5 && <PermStep Icon={ShieldCheck} title={'앱을 잠그려면\n‘Fokko 앱 잠금’을 켜 주세요'} body="설정 › 접근성 › 설치된 앱 › Fokko 앱 잠금. 잠긴 앱이 열리면 Fokko가 앞에 나와요." done={perm.a11y} note={Platform.OS === 'ios' ? "iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요." : '앞에 뜬 앱 이름을 봐요. 허용 안 하면 시간은 재지만 잠그지는 못해요.'} />}
+        {step === 4 && iosScreenTime && <PermStep Icon={Smartphone} title={'시간을 재고 잠그려면\n스크린 타임이 필요해요'} body="뜨는 창에서 '계속'을 누르고 Face ID 또는 암호로 확인해요. 어떤 앱을 얼마나 썼는지는 이 폰 안에서만 보여요." done={perm.usage} note="iPhone 숫자는 15~30분 단위 어림값이에요. 허용 안 하면 시간도 못 재고 잠그지도 못해요." />}
+        {step === 4 && !iosScreenTime && <PermStep Icon={Smartphone} title={'화면 시간을 재려면\n사용 정보 접근이 필요해요'} body="열리는 설정 화면에서 Fokko를 찾아 허용하고 돌아오면 돼요. 어떤 앱을 몇 분 썼는지만 세요." done={perm.usage} note="허용 안 해도 쓸 수 있지만, 사용 시간이 0으로 보이고 하루 한계로는 잠기지 않아요. 기록은 이 폰 안에만 있어요." />}
+        {step === 5 && iosScreenTime && <PermStep Icon={ShieldCheck} title={'측정할 앱으로\n‘모든 앱’을 골라요'} body="하루 화면 시간과 한계를 이 범위로 재요. 다음 화면 맨 위 '모든 앱 및 카테고리'를 체크해 주세요." done={perm.a11y} note={perm.usage ? '나중에 홈에서도 고를 수 있어요.' : '스크린 타임을 허용하지 않아서 이 단계는 건너뛰어요.'} />}
+        {step === 5 && !iosScreenTime && <PermStep Icon={ShieldCheck} title={'앱을 잠그려면\n‘Fokko 앱 잠금’을 켜 주세요'} body="설정 › 접근성 › 설치된 앱 › Fokko 앱 잠금. 잠긴 앱이 열리면 Fokko가 앞에 나와요." done={perm.a11y} note={Platform.OS === 'ios' ? "iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요." : '앞에 뜬 앱 이름을 봐요. 허용 안 하면 시간은 재지만 잠그지는 못해요.'} />}
         {step === 6 && (
           <>
             <Text v="title">자꾸 손이 가는 앱을{'\n'}골라요</Text>
             <Text v="body" c={color.inkSub}>한계를 넘거나 잠금 시간·집중 중이면 이 앱들이 잠겨요.</Text>
-            <AppPicker items={lockItems} sel={lockedSel} onChange={setLocked} />
+            {iosScreenTime ? iosPick('locked') : <AppPicker items={lockItems} sel={lockedSel} onChange={setLocked} />}
           </>
         )}
         {step === 7 && (
           <>
             <Text v="title">공부할 때 쓰는 앱은{'\n'}빼 둘게요</Text>
             <Text v="body" c={color.inkSub}>사전·인강 앱은 시간도 안 세고 잠그지도 않아요. 없으면 그냥 넘어가요.</Text>
-            <AppPicker items={studyItems} sel={study} onChange={setStudy} />
+            {iosScreenTime ? iosPick('study') : <AppPicker items={studyItems} sel={study} onChange={setStudy} />}
           </>
         )}
         {step === 8 && (
@@ -157,7 +174,7 @@ export default function Onboarding() {
                 );
               })}
             </Card>
-            <Text v="caption" c={color.inkFaint}>실험 기능이라 앱이 업데이트되면 가끔 못 알아챌 수 있어요. 설정 › 캐릭터가 말려 주기에서 언제든 끄고 켤 수 있어요. iPhone은 사파리 확장으로 사파리 안에서만 돼요.</Text>
+            <Text v="caption" c={color.inkFaint}>실험 기능이라 앱이 업데이트되면 가끔 못 알아챌 수 있어요. 설정 › 캐릭터가 말려 주기에서 언제든 끄고 켤 수 있어요. {iosScreenTime ? 'iPhone은 앱 안을 못 봐서, 고른 앱을 쓴 시간과 사파리 확장으로 어림해요.' : 'iPhone은 사파리 확장으로 사파리 안에서만 돼요.'}</Text>
           </>
         )}
       </ScrollView>
@@ -173,7 +190,7 @@ export default function Onboarding() {
             <Button kind="ghost" title="나중에 할게요" onPress={next} />
           </>
         ) : (
-          <Button kind="dark" title={step === 1 ? '시작하기' : step === 6 ? `${lockedSel.length}개 잠그기` : '다음'} onPress={next} />
+          <Button kind="dark" title={step === 1 ? '시작하기' : step === 6 && !iosScreenTime ? `${lockedSel.length}개 잠그기` : '다음'} onPress={next} />
         )}
       </View>
     </SafeAreaView>

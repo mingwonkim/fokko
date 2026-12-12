@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "fokko",
+    "scheme": ["fokko", "device-activity"],
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/images/icon.png",
@@ -35,7 +35,6 @@
           "imageWidth": 160
         }
       ],
-      "@bacons/apple-targets",
       [
         "expo-audio",
         {

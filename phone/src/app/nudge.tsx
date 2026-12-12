@@ -2,7 +2,7 @@
 // 이 화면은 미리보기: 뒤에 '다른 앱'을 흉내 낸 바탕을 깔고 카드를 올린다.
 import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, Platform, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { Button, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
@@ -45,7 +45,8 @@ export default function Nudge() {
   };
   const n = { app: live && kind !== 'appHopping' ? APP_NAMES[app!] ?? '다른 앱' : (nudges[kind] ?? nudges.shortsReels).app, line: lines[kind] ?? lines.shortsReels };
   // 계속 볼래: Fokko 를 닫아 보던 앱으로 돌아간다. 그만할래: Fokko 홈으로.
-  const keepGoing = () => (live ? BackHandler.exitApp() : router.back());
+  // iOS 는 다른 앱으로 되돌려 보낼 수 없다 → 카드만 닫는다(왼쪽 위 '◀ 앱 이름'으로 돌아감)
+  const keepGoing = () => (live && Platform.OS === 'android' ? BackHandler.exitApp() : router.back());
   const stop = () => (live ? router.replace('/') : router.back());
   useEffect(() => {
     // 8초 아무 동작 없으면 스스로 내려감(미리보기에서는 끔)

@@ -378,3 +378,11 @@
 - [x] 앱 아이콘 5차: 남색 #1B2342 확정 + 오라 확실한 빨강(윤곽 가까이 진하게, 바깥 부드럽게), 세기 2단계(조금 더/확실히 더) + 홈 화면 비교 — 완료 조건: Fable(네온·불꽃 티 없음), show, 커밋. 선택 후 1024·512·iOS·안드로이드 적응형 내보내기 준비(설정 반영은 선택 후) → M(조금 더)·S(확실히 더) + 홈 화면 비교, Fable 5회 끝에 통과, 두 단계 모두 export/M·S 에 내보내 둠(앱 설정 미반영)
 - [x] 앱 아이콘 반영(주인님 S 확정 12/13): 고르면 export 파일을 phone/assets/images 로 복사하고 app.json icon·ios.icon·adaptiveIcon 연결 — 완료 조건: 실기기 홈 화면에서 새 아이콘 확인 → S 파일을 phone/assets/images 로 복사, iOS 아이콘을 png 로 바꾸고 옛 expo.icon 삭제, 적응형 배경색·스플래시(토끼+남색) 연결, prebuild 로 AppIcon·mipmap 교체 확인(에뮬 캡처·실기기 확인은 아래 줄)
 - [ ] 아이폰 16 Pro에 새 아이콘 빌드 설치(dev Release, Safari 확장 포함, 무선) 후 빌드 산출물 삭제 — 완료 조건: devicectl 설치 성공
+- [ ] 119 아이폰 핵심 기능 이식(스크린 타임 권한·앱 고르기·하루 한계·잠금 시간·잠 지키기·집중 잠금·공부 앱 예외·토끼 잠금 화면·사용 시간 보고서) — 완료 조건: docs/v4/ios-parity.md 표, 실기기 설치, iphone-quick-check.md 갱신
+  - [x] 조사·계획 docs/v4/ios-parity.md (react-native-device-activity 재사용, brainrot 실기기 선례)
+  - [x] 코드: react-native-device-activity + 보고서 확장·FokkoIos 모듈·단축어 App Intent 플러그인, 설정 App Group 저장, 잠금 동기화(domain/iosPlan, 시험 6개), 온보딩·잠금 탭·설정·통계 iOS 분기, ios-setup·ios-pick·shortcuts-guide 화면, Fable 문구 검토 반영 → tsc·lint·test 37개 통과, prebuild 성공(확장 5개)
+  - [ ] 실기기 빌드 서명 — 막힘: App Group·Family Controls 프로파일 필요, Xcode 계정 미로그인·API 키로 앱 그룹 등록 불가 → 주인님 Apple Developer 로그인 대기
+  - [ ] (A) 쇼츠·웹툰 앱 누적 시간 임계값 → 토끼 잠금 화면(느슨/보통/엄격) — 코드 완료, 완료 조건: 실기기 동작
+  - [ ] (B) 단축어 '앱 열 때' App Intent → 빠른 앱 전환 시 토끼 화면 + 안내 화면 — 코드 완료, 완료 조건: 실기기 동작
+  - [ ] (실험, 기본 이식 보고 뒤) 네트워크로 웹툰 화수 짐작: NEFilterDataProvider 가능 여부 확인 → 실기기 5화 측정·정확도·배터리·심사·개인정보 평가
+  - [ ] 출시 전 필요: Family Controls 배포 권한 새 번들·확장 4개 신청(지금 안 함)

@@ -5,6 +5,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 export default ({ config }: ConfigContext): ExpoConfig => {
   const dev = process.env.APP_VARIANT === 'dev';
   const iosId = dev ? 'com.olvis.fokko.dev' : config.ios!.bundleIdentifier!;
+  // 스크린 타임 확장(감시·잠금 화면·버튼·보고서)과 앱이 설정을 나누는 곳. 출시 번들은 Flutter 때 쓰던 그룹 그대로.
+  const appGroup = dev ? 'group.com.olvis.fokko.dev' : 'group.com.looinlabs.focusone';
   return {
     ...(config as ExpoConfig),
     name: dev ? 'Fokko Dev' : config.name!,
@@ -18,6 +20,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       entitlements: { ...config.ios?.entitlements, 'keychain-access-groups': [`$(AppIdentifierPrefix)${iosId}`] },
     },
     // 시험 빌드만 dev 업로드 키로 서명(Play 내부 테스트용). 출시 패키지 서명은 따로 정한다.
-    plugins: [...(config.plugins ?? []), './plugins/withNoGwpAsan', ...(dev ? ['./plugins/withDevReleaseSigning'] : [])],
+    // react-native-device-activity 가 targets/ 의 확장을 모두 붙인다(사파리 확장 포함, @kingstinct/expo-apple-targets).
+    plugins: [
+      ...(config.plugins ?? []),
+      ['react-native-device-activity', { appleTeamId: 'QZ366AK4NB', appGroup }],
+      './plugins/withAppIntent',
+      './plugins/withNoGwpAsan',
+      ...(dev ? ['./plugins/withDevReleaseSigning'] : []),
+    ],
   };
 };

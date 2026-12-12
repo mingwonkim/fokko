@@ -1,5 +1,5 @@
-/** iOS 사파리 웹 확장(PRD 6-2 a). @bacons/apple-targets 가 prebuild 때 Xcode 타깃으로 붙인다. */
-/** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
+/** iOS 사파리 웹 확장(PRD 6-2 a). @kingstinct/expo-apple-targets(react-native-device-activity 플러그인)가 prebuild 때 Xcode 타깃으로 붙인다. */
+/** @type {import('@kingstinct/expo-apple-targets/build/config-plugin').ConfigFunction} */
 module.exports = (config) => ({
   type: 'safari',
   name: 'FokkoSafari',
