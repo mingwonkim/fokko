@@ -59,3 +59,9 @@
 - 원본 흰 바탕 흔적인 옅은 가루·볼 옆 티끌 점 제거.
 - Fable 5회: 좁은 빨간 띠가 스티커 외곽선처럼 보임 → 번짐을 넓힘 / M·S 차이 없음 → 간격 벌림 / 안드로이드에서 원을 꽉 채움 → 토끼 80% / 윤곽에 붙은 진한 테 → 제거 / S가 작은 크기에서 빨간 원판 → 퍼짐 줄임. 최종 "주인님께 보여 줘도 됨". 남은 점: 60·48px에서는 M과 S 차이가 작고 120px 이상에서 드러남.
 - **바로 넣을 파일**: `export/M/`, `export/S/` — `icon-1024.png`(iOS·앱 아이콘), `icon-512.png`(구글 플레이), `android-icon-foreground.png`(투명 바탕 토끼+속도선, 80%)·`android-icon-background.png`(남색+흐린 빛+오라)·`android-icon-monochrome.png`(테마 아이콘 실루엣), `favicon.png`. 고른 단계 폴더를 `phone/assets/images/`에 복사하고 `phone/app.json`의 `icon`·`ios.icon`(지금 `expo.icon` → png)·`android.adaptiveIcon`을 가리키게 하면 됨. 아직 안 넣음.
+
+## 반영 (12/13) — S 확정
+
+- `export/S` → `phone/assets/images/`(icon·android-icon-*·favicon), iOS 아이콘은 png(옛 `assets/expo.icon` 삭제), 적응형 배경색·스플래시 `#1B2342` + 토끼(`splash-icon.png`).
+- prebuild 확인: iOS `AppIcon.appiconset/App-Icon-1024x1024@1x.png`, 안드로이드 `mipmap-anydpi-v26/ic_launcher.xml`(전경·배경·단색 3층)·`colors.xml iconBackground #1B2342`.
+- 에뮬레이터 앱 목록 캡처: `android-emulator-icon.png`.
