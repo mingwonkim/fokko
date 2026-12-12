@@ -9,12 +9,15 @@ import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
 import { accessibilityState, ESSENTIAL, getSettings, openAccessibilitySettings, updateSettings, useSettings } from '@/data/settings';
 import { iosScreenTime, isAuthorized, requestAuth, SEL } from '@/data/screentime';
+import { OpenSettingsButton, SafariStatus, SafariSteps, useSafariLastSeen } from '@/ui/SafariSetup';
 import { openUsageAccessSettings } from '@/data/usage';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import { allApps, lockedApps } from '@/data/fake';
 import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
 
-const STEPS = 8;
+const WATCH_STEP = 8;
+const SAFARI_STEP = 9; // 아이폰만: Safari 확장 켜기 안내(켜기 안내만, 실험 기능 켜짐과 무관)
+const STEPS = Platform.OS === 'ios' ? SAFARI_STEP : WATCH_STEP;
 
 /** 권한 상태(설정 화면에서 돌아올 때마다 다시 확인). iOS: usage=스크린 타임 허용, a11y=측정 범위(모든 앱) 고름. 웹 시안은 항상 허용. */
 function usePermissions() {
@@ -69,6 +72,13 @@ export default function Onboarding() {
     updateSettings({ onboarded: true, ...(watch ? { nudges: { ...s.nudges, shortsReels: true, videoSkipping: true, webtoon: true } } : {}) });
     router.replace('/');
   };
+  // 말려 주기 고른 뒤: 아이폰은 Safari 확장 단계로, 안드로이드는 끝
+  const chooseWatch = (watch: boolean) => {
+    if (STEPS === WATCH_STEP) return finish(watch);
+    if (watch) { const s = getSettings(); updateSettings({ nudges: { ...s.nudges, shortsReels: true, videoSkipping: true, webtoon: true } }); }
+    setStep(SAFARI_STEP);
+  };
+  const safariSeen = useSafariLastSeen();
   const leave: Record<number, () => void> = {
     3: () => updateSettings({ limitMin: recommendLimit(answer) }),
     // 깔린 앱만 남겨 저장(기본값 중 안 깔린 앱은 뺀다)
@@ -177,12 +187,25 @@ export default function Onboarding() {
             <Text v="caption" c={color.inkFaint}>실험 기능이라 앱이 업데이트되면 가끔 못 알아챌 수 있어요. 설정 › 캐릭터가 말려 주기에서 언제든 끄고 켤 수 있어요. {iosScreenTime ? 'iPhone은 앱 안을 못 봐서, 고른 앱을 쓴 시간과 사파리 확장으로 어림해요.' : 'iPhone은 사파리 확장으로 사파리 안에서만 돼요.'}</Text>
           </>
         )}
+        {step === SAFARI_STEP && (
+          <>
+            <Text v="title">Safari에서도{'\n'}토끼가 말려 줄게요</Text>
+            <Text v="body" c={color.inkSub}>Safari로 쇼츠·릴스·웹툰을 이어 볼 때 토끼가 나와 한 번 물어봐요. 확장을 한 번만 켜 두면 돼요.</Text>
+            <SafariSteps />
+            <SafariStatus lastSeen={safariSeen} />
+          </>
+        )}
       </ScrollView>
       <View style={{ paddingBottom: space.xl, gap: space.s }}>
-        {step === STEPS ? (
+        {step === SAFARI_STEP ? (
           <>
-            <Button kind="dark" title="켜기" onPress={() => finish(true)} />
-            <Button kind="ghost" title="나중에" onPress={() => finish(false)} />
+            {safariSeen ? <Button kind="dark" title="다 했어요" onPress={() => finish(false)} /> : <OpenSettingsButton />}
+            {safariSeen ? null : <Button kind="ghost" title="나중에 하기" onPress={() => finish(false)} />}
+          </>
+        ) : step === WATCH_STEP ? (
+          <>
+            <Button kind="dark" title="켜기" onPress={() => chooseWatch(true)} />
+            <Button kind="ghost" title="나중에" onPress={() => chooseWatch(false)} />
           </>
         ) : permStep && !permStep.done ? (
           <>

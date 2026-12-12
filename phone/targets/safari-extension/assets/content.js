@@ -16,10 +16,11 @@
     // 팝업의 '지금 세는 것' 표시용(주소는 안 남기고 종류·횟수만)
     const last = { kind: page ? page.kind : null, at: Date.now(), shortsSec: s.shortsSince != null ? Math.round((Date.now() - s.shortsSince) / 1000) : 0, episodes: s.episodes, fired: fire };
     await store.set({ [KEY]: s, fokkoLast: last });
-    if (fire) show(page ? page.app : 'Fokko', R.line(fire, quick));
+    if (fire) show(page ? page.app : 'Fokko', R.line(fire, quick), fire);
   }
 
-  function show(app, line) {
+  // 화면 가운데 큰 카드. 떠 있는 동안 영상은 멈추고 페이지 스크롤도 막는다('계속 볼래'면 다시 재생).
+  function show(app, line, kind) {
     if (document.getElementById('fokko-card')) return;
     // innerHTML 은 유튜브 등의 Trusted Types 정책에 막힐 수 있어 요소를 직접 만든다
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -27,21 +28,37 @@
     wrap.id = 'fokko-card';
     const sheet = el('div', 'fokko-sheet');
     sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('aria-label', 'Fokko');
     const img = el('img', 'fokko-mascot');
     img.alt = '';
-    img.src = browser.runtime.getURL('images/mascot.png');
-    const row = el('div', 'fokko-row');
-    const soft = el('button', 'fokko-soft', '계속 볼래');
-    const dark = el('button', 'fokko-dark', '그만할래');
-    row.append(soft, dark);
-    sheet.append(img, el('div', 'fokko-app', `Fokko · ${app}`), el('div', 'fokko-line', line), row);
+    img.src = browser.runtime.getURL(kind === 'webtoon' ? 'images/rabbit-ask.png' : 'images/rabbit-worry.png');
+    const stop = el('button', 'fokko-dark', '그만할래');
+    const keep = el('button', 'fokko-soft', '계속 볼래');
+    const col = el('div', 'fokko-col');
+    col.append(stop, keep);
+    const text = el('div', 'fokko-text');
+    text.append(el('div', 'fokko-app', `Fokko · ${app}`), el('div', 'fokko-line', line));
+    sheet.append(img, text, col);
     wrap.append(el('div', 'fokko-dim'), sheet);
-    const close = () => wrap.remove();
-    soft.onclick = close;
-    dark.onclick = () => { close(); location.href = 'fokko://'; };
-    document.documentElement.appendChild(wrap);
-    setTimeout(close, 8000); // 8초 아무 동작 없으면 스스로 내려감
+
+    const playing = [...document.querySelectorAll('video')].filter((v) => !v.paused);
+    playing.forEach((v) => v.pause());
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    // 카드가 떠 있는 동안 페이지가 영상을 다시 틀면 바로 멈춘다(쇼츠는 자동 재생)
+    const hold = setInterval(() => document.querySelectorAll('video').forEach((v) => { if (!v.paused) v.pause(); }), 500);
+    const close = (resume) => {
+      clearInterval(hold);
+      wrap.remove();
+      root.style.overflow = prevOverflow;
+      if (resume) playing.forEach((v) => v.play().catch(() => {}));
+    };
+    keep.onclick = () => close(true);
+    stop.onclick = () => { close(false); location.href = 'fokko://'; };
+    root.appendChild(wrap);
+    stop.focus({ preventScroll: true });
   }
 
   // 앱의 'Safari 확장 연결됨' 표시용: 이 페이지에서 확장이 돌았다는 시각만 알린다(주소는 안 보냄)
