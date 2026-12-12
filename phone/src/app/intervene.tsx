@@ -31,11 +31,11 @@ export default function Intervene() {
   const left = PEEKS_PER_DAY - peeksUsed;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.calm, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.wobbly, padding: space.gutter }}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <View style={{ width: 280, height: 280, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View style={[{ position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: color.surface, opacity: 0.8 }, ring]} />
-          <View style={{ zIndex: 1 }}><Mascot mood={phase === 'ask' ? 'ask' : 'calm'} size={150} /></View>
+          <View style={{ zIndex: 1 }}><Mascot mood={phase === 'ask' ? 'ask' : 'wobbly'} size={150} /></View>
         </View>
         {phase === 'breathe' ? (
           <Animated.View key={String(inhale)} entering={FadeIn.duration(400)} style={{ alignItems: 'center', gap: 6 }}>

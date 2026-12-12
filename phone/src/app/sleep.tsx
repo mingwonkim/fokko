@@ -34,7 +34,7 @@ export default function SleepScreen() {
     <Screen bottomInset={40}>
       <TopBar title="잠 지키기" onBack={() => router.back()} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
-        <Mascot mood="sleepy" size={76} />
+        <Mascot mood="yawn" size={76} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text v="heading">자기 전 한 시간은{'\n'}폰을 내려놓아요</Text>
         </View>

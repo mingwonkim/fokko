@@ -14,12 +14,12 @@ test('계산에서 통화·Fokko 집중·공부 앱을 뺀다', () => {
   assert.equal(remainingMinutes({ ...u, screenOnMin: 500 }, 180), 0);
 });
 
-test('마스코트 단계 50·75·90·100%, 집중 우선', () => {
+test('마스코트 단계 50·75·90%, 집중 우선', () => {
   assert.equal(mascotState(89, 180), 'clear');
-  assert.equal(mascotState(90, 180), 'calm');
-  assert.equal(mascotState(135, 180), 'sleepy');
-  assert.equal(mascotState(162, 180), 'tired');
-  assert.equal(mascotState(180, 180), 'asleep');
+  assert.equal(mascotState(90, 180), 'wobbly');
+  assert.equal(mascotState(135, 180), 'dizzy');
+  assert.equal(mascotState(162, 180), 'reeling');
+  assert.equal(mascotState(300, 180), 'reeling');
   assert.equal(mascotState(300, 180, true), 'focus');
 });
 
@@ -74,11 +74,13 @@ test('오늘의 미션: 집중 ≥ 사용이면 완료, 같으면 완료', () =>
   assert.equal(missionDone(69, 70), false);
 });
 
-test('집중 25분마다 한 단계 회복, 미션 완료면 탱탱', () => {
-  assert.equal(mascotWithFocus(170, 180, 0), 'tired');
-  assert.equal(mascotWithFocus(170, 180, 50), 'calm');
-  assert.equal(mascotWithFocus(200, 180, 30), 'tired');
+test('집중 25분마다 한 단계 회복, 미션 완료면 탱탱, 집중이 더 길면 당당', () => {
+  assert.equal(mascotWithFocus(170, 180, 0), 'reeling');
+  assert.equal(mascotWithFocus(170, 180, 50), 'wobbly');
+  assert.equal(mascotWithFocus(200, 180, 30), 'dizzy');
   assert.equal(mascotWithFocus(60, 180, 60), 'clear');
+  assert.equal(mascotWithFocus(60, 180, 61), 'proud');
+  assert.equal(mascotWithFocus(0, 180, 0), 'clear');
   assert.equal(mascotWithFocus(60, 180, 0, true), 'focus');
 });
 

@@ -16,7 +16,7 @@ import { fmtTime, focusMinutesTodayOf, logWake, updateSettings, useSettings } fr
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
-const LINES = { clear: '탱탱! 오늘 좋다', calm: '아직 말랑해. 천천히 써도 돼', sleepy: '조금 쭈글해졌어. 집중하면 펴져', tired: '흐물흐물… 거의 다 왔어', asleep: '다 녹았어. 내일 또 보자', focus: '다시 탱탱해지는 중이야.' } as const;
+const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천천히 써도 돼', dizzy: '눈이 뱅글뱅글… 집중하면 또렷해져', reeling: '휘청휘청… 오늘은 여기까지 하자', focus: '다시 또렷해지는 중이야.', proud: '오늘은 집중이 더 길어. 당당해!' } as const;
 
 function MissionBars({ focus, used, limitMin }: { focus: number; used: number; limitMin: number }) {
   const max = Math.max(limitMin, focus, used, 1);
@@ -69,8 +69,8 @@ export default function Today() {
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
   const [task, setTask] = useState(settings.task);
-  const recovered = state !== mascotWithFocus(used, limitMin, 0);
-  const line = recovered ? `집중 덕분에 조금 펴졌어. ${formatMinutes(left)} 남았어` : LINES[state];
+  const recovered = state !== 'proud' && state !== mascotWithFocus(used, limitMin, 0);
+  const line = recovered ? `집중 덕분에 조금 또렷해졌어. ${formatMinutes(left)} 남았어` : LINES[state];
   const low = left / limitMin < 0.25;
   return (
     <Screen bg={stateTint[state]}>
@@ -113,7 +113,7 @@ export default function Today() {
         <View style={{ backgroundColor: color.surface, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 }}>
           <Text v="label">{line}</Text>
         </View>
-        <Mascot mood={missionDone(focus, used) ? 'praise' : state} size={132} />
+        <Mascot mood={state === 'clear' && missionDone(focus, used) ? 'praise' : state} size={132} />
       </View>
 
       <MissionBars focus={focus} used={used} limitMin={limitMin} />

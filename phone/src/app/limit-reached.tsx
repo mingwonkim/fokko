@@ -18,9 +18,9 @@ export default function LimitReached() {
   const now = new Date().getHours() * 60 + new Date().getMinutes();
   const active = schedules.find((s) => s.on && (s.startMin < s.endMin ? now >= s.startMin && now < s.endMin : now >= s.startMin || now < s.endMin));
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.asleep, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.reeling, padding: space.gutter }}>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.l }}>
-        <Mascot mood="asleep" size={180} />
+        <Mascot mood="reeling" size={180} />
         <Text v="title" center>{inFocus ? '“지금은 집중 중이야.”' : sched ? '“지금은 쉬는 시간이야.”' : '“오늘은 여기까지. 내일 또 보자.”'}</Text>
         <Text v="body" c={color.inkSub} center>{inFocus ? `집중이 끝나면 다시 열려요.${focus ? ` ${fmtTime(new Date(focus.startedAt + focus.plannedMin * 60_000).getHours() * 60 + new Date(focus.startedAt + focus.plannedMin * 60_000).getMinutes())}까지예요.` : ''}` : sched ? `${active?.name ?? '잠금 시간'}이라 잠겨 있어요.${active ? ` ${fmtTime(active.endMin)}에 다시 열려요.` : ''}` : `${formatMinutes(limitMin)}을 다 썼어요. 잠긴 앱은 자정에 다시 열려요.`}</Text>
         <Text v="label" c={color.inkSub} center>{lineOf('limit')}</Text>

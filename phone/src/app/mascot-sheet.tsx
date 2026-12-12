@@ -4,7 +4,7 @@ import { Screen, Text } from '@/ui/kit';
 import { color, space } from '@/ui/tokens';
 import { Mascot, type Mood } from '@/mascot/Mascot';
 
-const ROWS: [Mood, string][] = [['clear', '탱탱'], ['calm', '말랑'], ['sleepy', '쭈글'], ['tired', '흐물'], ['asleep', '녹음'], ['focus', '집중(회복)'], ['ask', '묻기'], ['praise', '칭찬'], ['worry', '걱정']];
+const ROWS: [Mood, string][] = [['focus', '집중'], ['proud', '당당'], ['clear', '탱탱'], ['wobbly', '살짝 어질'], ['dizzy', '뱅글'], ['reeling', '휘청'], ['praise', '칭찬'], ['ask', '묻기'], ['worry', '걱정'], ['yawn', '졸림']];
 
 export default function MascotSheet() {
   return (
