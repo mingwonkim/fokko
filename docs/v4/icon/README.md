@@ -65,3 +65,10 @@
 - `export/S` → `phone/assets/images/`(icon·android-icon-*·favicon), iOS 아이콘은 png(옛 `assets/expo.icon` 삭제), 적응형 배경색·스플래시 `#1B2342` + 토끼(`splash-icon.png`).
 - prebuild 확인: iOS `AppIcon.appiconset/App-Icon-1024x1024@1x.png`, 안드로이드 `mipmap-anydpi-v26/ic_launcher.xml`(전경·배경·단색 3층)·`colors.xml iconBackground #1B2342`.
 - 에뮬레이터 앱 목록 캡처: `android-emulator-icon.png`.
+
+## 차분한 빨강 (12/13) — '너무 쨍함'
+
+- 주인님이 아이폰에서 S를 보고 "너무 쨍하다" → 세기를 살짝 줄이고 깊고 차분한 빨강으로 두 단계: 차분 1 `icon5-C1.png`, 차분 2 `icon5-C2.png`, S와 나란히 `icon5-S-vs-calm.png`. 내보낸 파일 `export/C1`, `export/C2`.
+- 오라는 반투명이라 남색과 섞여 더 어둡게 찍힘 → 화면에 실제 찍히는 가장 진한 곳 기준으로 맞춤(256px로 줄여 붉은 영역 상위 10% 측정): S `#BB2132`(채도 82·밝기 74) / 차분 1 `#A82E3B`(72·66, 붉은 면적 S의 91%) / 차분 2 `#92333F`(65·58, 80%). 색상각 352~354°로 빨강 유지.
+- Fable 2회: 1회차(원색 #B8323C·#A82C36 그대로)는 남색과 섞여 자주·그림자로 죽고 두 단계 차이가 없어 반려 → 찍히는 값 기준으로 다시. 2회차 "보여 줘도 됨, 추천 차분 1"(차분 2는 버건디로 가라앉아 작은 크기에서 토끼가 덜 떠 보임).
+- 앱 반영은 주인님이 고른 뒤.

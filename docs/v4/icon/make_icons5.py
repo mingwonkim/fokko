@@ -163,12 +163,12 @@ def red_aura(b, px, py, reach, outer_op):
     return np.maximum(inner, outer * fade)
 
 
-def layers(reach, outer_op, k=1.0, seed=5):
+def layers(reach, outer_op, color='#D81E2C', k=1.0, seed=5):
     """배경 레이어(남색+흐린 빛+빨간 오라)와 전경 레이어(속도선+토끼, 투명 바탕)."""
     b, sp, px, py = place(k)
     a = np.asarray(background(BG, seed).convert('RGB'), float)
     w = red_aura(b, px, py, reach * k, outer_op)[..., None]
-    a = a * (1 - w) + np.array(hexrgb('#D81E2C'), float) * w
+    a = a * (1 - w) + np.array(hexrgb(color), float) * w
     bg = Image.fromarray(a.clip(0, 255).astype(np.uint8)).convert('RGBA')
     fg = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     fg.alpha_composite(sp, (px, py))
@@ -176,19 +176,21 @@ def layers(reach, outer_op, k=1.0, seed=5):
     return bg, fg
 
 
-def icon5(reach, outer_op, k=1.0):
-    bg, fg = layers(reach, outer_op, k)
+def icon5(reach, outer_op, color='#D81E2C', k=1.0):
+    bg, fg = layers(reach, outer_op, color, k)
     bg.alpha_composite(fg)
     return bg
 
 
-LEVELS = {'M': (140, 0.65), 'S': (170, 0.85)}
+LEVELS = {'M': (140, 0.65), 'S': (170, 0.85),
+          # 주인님 12/13 '너무 쨍함' → 화면에 찍히는 가장 진한 곳이 C1 #A82C38·C2 #942F3B 근처가 되게(남색과 섞이는 것 감안한 원색)
+          'C1': (165, 0.80, '#CB2E36'), 'C2': (160, 0.78, '#B23239')}
 ANDROID_K = 0.8
 
 
 def android_preview(key):
-    reach, op = LEVELS[key]
-    bg, fg = layers(reach * (0.8 if key == 'S' else 1), op, k=ANDROID_K)
+    reach, op, *c = LEVELS[key]
+    bg, fg = layers(reach * (0.8 if key != 'M' else 1), op, *c, k=ANDROID_K)
     bg.alpha_composite(fg)
     return bg
 cands = [('M', '조금 더 빨갛게', icon5(*LEVELS['M'])),
@@ -232,16 +234,31 @@ hs.save(O + 'icon5-homescreen.png')
 
 # 고르면 바로 넣을 수 있게 두 단계 모두 내보내기: export/<M|S>/
 import os
-for key, (reach, op) in LEVELS.items():
+for key, (reach, op, *c) in LEVELS.items():
     out = f'{O}export/{key}/'
     os.makedirs(out, exist_ok=True)
-    full = icon5(reach, op).convert('RGB')
+    full = icon5(reach, op, *c).convert('RGB')
     full.save(out + 'icon-1024.png')                       # iOS·스토어(사각, 모서리는 OS가 깎음)
     full.resize((512, 512), Image.LANCZOS).save(out + 'icon-512.png')  # 구글 플레이 스토어
-    bg, fg = layers(reach * (0.8 if key == 'S' else 1), op, k=ANDROID_K)  # 안드로이드 적응형: 토끼 80%, S는 남색 바탕이 보이게 퍼짐만 줄임
+    bg, fg = layers(reach * (0.8 if key != 'M' else 1), op, *c, k=ANDROID_K)  # 안드로이드 적응형: 토끼 80%, S·S2는 남색 바탕이 보이게 퍼짐만 줄임
     bg.convert('RGB').save(out + 'android-icon-background.png')
     fg.save(out + 'android-icon-foreground.png')
     mono = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     mono.putalpha(fg.split()[3].point(lambda v: 255 if v > 100 else 0))
     mono.save(out + 'android-icon-monochrome.png')          # 테마 아이콘용 실루엣
     full.resize((48, 48), Image.LANCZOS).save(out + 'favicon.png')
+
+# S와 차분 1·2 나란히 비교 (큰 아이콘·안드로이드 원형·홈 화면 60·48)
+for key in ('C1', 'C2'):
+    icon5(*LEVELS[key]).convert('RGB').save(f'{O}icon5-{key}.png')
+cmp_ = Image.new('RGB', (3 * 560 + 20, 760), (236, 230, 245))
+d = ImageDraw.Draw(cmp_)
+for i, (key, label) in enumerate([('S', 'S (지금 앱)'), ('C1', '차분 1'), ('C2', '차분 2')]):
+    x = 20 + i * 560
+    im = icon5(*LEVELS[key])
+    big = ios(im, 480); cmp_.paste(big, (x, 60), big)
+    d.text((x, 14), label, fill=(30, 30, 30), font=F)
+    for img, pos in [(ios(im, 60), (x, 580)), (ios(im, 48), (x + 90, 586)), (android(android_preview(key), 60), (x + 170, 580)), (ios(im, 120), (x + 260, 560))]:
+        cmp_.paste(img, pos, img)
+    d.text((x, 690), '아이폰 60 · 48 · 안드로이드 60 · 120', fill=(60, 60, 60), font=f2)
+cmp_.save(O + 'icon5-S-vs-calm.png')
