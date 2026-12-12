@@ -381,7 +381,8 @@
 - [ ] 119 아이폰 핵심 기능 이식(스크린 타임 권한·앱 고르기·하루 한계·잠금 시간·잠 지키기·집중 잠금·공부 앱 예외·토끼 잠금 화면·사용 시간 보고서) — 완료 조건: docs/v4/ios-parity.md 표, 실기기 설치, iphone-quick-check.md 갱신
   - [x] 조사·계획 docs/v4/ios-parity.md (react-native-device-activity 재사용, brainrot 실기기 선례)
   - [x] 코드: react-native-device-activity + 보고서 확장·FokkoIos 모듈·단축어 App Intent 플러그인, 설정 App Group 저장, 잠금 동기화(domain/iosPlan, 시험 6개), 온보딩·잠금 탭·설정·통계 iOS 분기, ios-setup·ios-pick·shortcuts-guide 화면, Fable 문구 검토 반영 → tsc·lint·test 37개 통과, prebuild 성공(확장 5개)
-  - [ ] 실기기 빌드 서명 — 막힘: App Group·Family Controls 프로파일 필요, Xcode 계정 미로그인·API 키로 앱 그룹 등록 불가 → 주인님 Apple Developer 로그인 대기
+  - [x] 서명 준비(주인님 로그인 후): 포털에서 App Group group.com.olvis.fokko.dev 등록·번들 5개 Family Controls(개발)·App Groups 연결, ASC API 로 확장 번들 ID 5개·개발 프로파일 6개 생성, phone/scripts/ios-dev-sign.js(수동 서명) → 프로파일에 두 권한 들어감 확인
+  - [ ] 실기기 빌드·무선 설치 — 빌드 중
   - [ ] (A) 쇼츠·웹툰 앱 누적 시간 임계값 → 토끼 잠금 화면(느슨/보통/엄격) — 코드 완료, 완료 조건: 실기기 동작
   - [ ] (B) 단축어 '앱 열 때' App Intent → 빠른 앱 전환 시 토끼 화면 + 안내 화면 — 코드 완료, 완료 조건: 실기기 동작
   - [ ] (실험, 기본 이식 보고 뒤) 네트워크로 웹툰 화수 짐작: NEFilterDataProvider 가능 여부 확인 → 실기기 5화 측정·정확도·배터리·심사·개인정보 평가
