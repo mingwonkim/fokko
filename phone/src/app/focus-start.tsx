@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { AppState, Platform, TextInput, View } from 'react-native';
 import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
-import { Button, Card, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
+import { Button, Card, Press, Quote, Screen, Text, Toggle, TopBar } from '@/ui/kit';
 import { color, radius, size, space, type } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
 import { canHoldNotifications, openHoldSettings, startFocus, updateSettings, useSettings } from '@/data/settings';
@@ -20,13 +20,13 @@ function Field({ label, value, onChange, placeholder, examples, prefix }: { labe
     <View style={{ gap: space.s }}>
       <Text v="label" c={color.inkSub}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.bg, borderWidth: 1, borderColor: color.line }}>
-        {prefix ? <Text v="bodyStrong" c={color.accentInk}>{prefix}</Text> : null}
+        {prefix ? <Text v="bodyStrong" c={color.inkSub}>{prefix}</Text> : null}
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
       </View>
       {examples.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
         {examples.map((e) => (
-          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.accentSoft : color.surfaceMuted }}>
-            <Text v="caption" c={value === e ? color.accentInk : color.inkSub}>{e}</Text>
+          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.ink : color.surfaceMuted }}>
+            <Text v="caption" c={value === e ? color.bg : color.inkSub}>{e}</Text>
           </Press>
         ))}
       </View> : null}
@@ -39,9 +39,9 @@ function Seg<T extends string | number>({ items, value, onChange }: { items: { v
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {items.map((i) => (
         <View key={String(i.v)} style={{ flex: 1 }}>
-          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 44, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.surface : 'transparent' }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 44, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.ink : 'transparent' }}>
             {i.icon}
-            <Text v="label" c={value === i.v ? color.ink : color.inkSub}>{i.t}</Text>
+            <Text v="label" c={value === i.v ? color.bg : color.inkSub}>{i.t}</Text>
           </Press>
         </View>
       ))}
@@ -75,9 +75,15 @@ export default function FocusStart() {
   };
 
   return (
-    <Screen bottomInset={48}>
+    <Screen bottomInset={24} footer={<>
+      <View style={{ flexDirection: 'row', gap: space.s }}>
+        <View style={{ flex: 2 }}><Button kind="primary" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · ${s.focusLen}분`} icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />} onPress={() => go(false)} /></View>
+        <View style={{ flex: 1 }}><Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} /></View>
+      </View>
+      <Text v="caption" c={color.inkFaint} center>{`'딱 ${TRIAL_MIN}분만'은 ${TRIAL_MIN}분 뒤에 더 할지 물어봐요`}</Text>
+    </>}>
       <TopBar title="집중 준비" onBack={() => router.back()} />
-      <Text v="label" c={color.inkSub}>{lineOf('beforeFocus')}</Text>
+      <View style={{ paddingVertical: space.m }}><Quote line={lineOf('beforeFocus')} label="집중 전" v="heading" /></View>
 
       <Card style={{ gap: space.xl }}>
         <Field label="무엇을" value={task} onChange={setTask} placeholder="과목·과제 하나" examples={[]} />
@@ -95,8 +101,8 @@ export default function FocusStart() {
         <Seg<Warm>
           items={[
             { v: 'now', t: '바로' },
-            { v: 'move', t: '몸 풀기', icon: <Footprints size={16} color={warm === 'move' ? color.ink : color.inkSub} /> },
-            { v: 'walk', t: '산책', icon: <Trees size={16} color={warm === 'walk' ? color.ink : color.inkSub} /> },
+            { v: 'move', t: '몸 풀기', icon: <Footprints size={16} color={warm === 'move' ? color.bg : color.inkSub} /> },
+            { v: 'walk', t: '산책', icon: <Trees size={16} color={warm === 'walk' ? color.bg : color.inkSub} /> },
           ]}
           value={warm}
           onChange={setWarm}
@@ -143,11 +149,6 @@ export default function FocusStart() {
         </View>
       </Card>
 
-      <View style={{ gap: space.s }}>
-        <Button kind="dark" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · 이어서 ${s.focusLen}분`} icon={<Play size={18} color={color.onDark} fill={color.onDark} />} onPress={() => go(false)} />
-        <Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} />
-        <Text v="caption" c={color.inkFaint} center>{TRIAL_MIN}분 뒤에 더 할지 물어볼게요</Text>
-      </View>
     </Screen>
   );
 }

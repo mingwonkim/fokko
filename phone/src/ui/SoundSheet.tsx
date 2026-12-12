@@ -9,8 +9,8 @@ const VOLUMES = [0.2, 0.4, 0.6, 0.8, 1];
 
 function Pill({ text, on, onPress }: { text: string; on: boolean; onPress: () => void }) {
   return (
-    <Press label={text} onPress={onPress} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? color.accent : color.bg }}>
-      <Text v="label" c={on ? color.onAccent : color.ink}>{text}</Text>
+    <Press label={text} onPress={onPress} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? color.ink : color.bg }}>
+      <Text v="label" c={on ? color.bg : color.ink}>{text}</Text>
     </Press>
   );
 }

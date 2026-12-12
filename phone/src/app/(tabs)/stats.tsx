@@ -109,7 +109,7 @@ export default function Stats() {
             const fill = isToday ? color.surfaceMuted : over ? color.warn : color.ink;
             return (
               <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                <View style={{ width: '100%', height: Math.max(6, (vals[i] / max) * 128), borderRadius: 8, backgroundColor: fill }} />
+                <View style={{ width: '62%', height: Math.max(6, (vals[i] / max) * 128), borderRadius: 6, backgroundColor: fill }} />
                 <Text v="caption" c={isToday ? color.ink : color.inkFaint} style={isToday ? { fontWeight: '700' } : undefined}>{d.day}</Text>
               </View>
             );

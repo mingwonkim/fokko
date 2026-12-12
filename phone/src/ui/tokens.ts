@@ -12,7 +12,7 @@ export const color = {
   inkFaint: '#A4AEC6',
   line: '#78849E',
   hair: '#2C3553', // 목록 구분선(장식용, 대비 요구 없음)
-  accent: '#D81E2C',
+  accent: '#B22A36', // 아이콘 '차분 1' 오라(#A82E3B)와 같은 깊은 빨강, 흰 글자 대비 6.4:1
   accentInk: '#FFADB4',
   accentSoft: '#3A2538',
   onAccent: '#FFFFFF',
@@ -23,17 +23,19 @@ export const color = {
   dark: '#101528',
   onDark: '#F7F8FC',
   scrim: '#00000099',
-  aura: '#D81E2C', // 토끼 뒤 오라(불투명도 ≤ .22, 글자 뒤 금지)
+  aura: '#A82E3B', // 토끼 뒤 오라(불투명도 ≤ .22, 글자 뒤 금지)
   bokeh: '#5D6FA8', // 배경 심도 흐린 빛
+  on: '#5D6FA8', // 스위치 켜짐 트랙(흰 손잡이와 대비)
 } as const;
 
+// 배경은 한 색으로 통일(Fable 12/13: 화면마다 다른 남색은 물 빠져 보임). 상태는 토끼 그림·문구로 전한다. 키는 화면 코드 호환용.
 export const stateTint: Record<MascotState, string> = {
-  clear: '#1B2342',
-  wobbly: '#222A45',
-  dizzy: '#29304A',
-  reeling: '#30344A',
-  focus: '#1B2342',
-  praise: '#28334B',
+  clear: '#141A2E',
+  wobbly: '#141A2E',
+  dizzy: '#141A2E',
+  reeling: '#141A2E',
+  focus: '#141A2E',
+  praise: '#141A2E',
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 24, xxxl: 32, gutter: 20 } as const;

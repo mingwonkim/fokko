@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { TextInput, View } from 'react-native';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Text } from '@/ui/kit';
+import { Aura, Backdrop, Button, Text } from '@/ui/kit';
 import { color, radius, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { PEEKS_PER_DAY } from '@/domain/rules';
@@ -17,11 +17,11 @@ export default function Intervene() {
   const [phase, setPhase] = useState<'breathe' | 'ask'>('breathe');
   const [code, setCode] = useState('');
   const [inhale, setInhale] = useState(true);
-  const scale = useSharedValue(0.72);
+  const scale = useSharedValue(0.82);
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (!reduce) scale.value = withRepeat(withSequence(withTiming(1, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) }), withTiming(0.72, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) })), 1);
+    if (!reduce) scale.value = withRepeat(withSequence(withTiming(1, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) }), withTiming(0.82, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) })), 1);
     const t1 = setTimeout(() => setInhale(false), BREATH_MS);
     const t2 = setTimeout(() => setPhase('ask'), BREATH_MS * 2);
     return () => { clearTimeout(t1); clearTimeout(t2); };
@@ -32,10 +32,14 @@ export default function Intervene() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.wobbly, padding: space.gutter }}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
-        <View style={{ width: 280, height: 280, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View style={[{ position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: color.surface, opacity: 0.8 }, ring]} />
-          <View style={{ zIndex: 1 }}><Mascot mood={phase === 'ask' ? 'ask' : 'wobbly'} size={150} /></View>
+      <Backdrop />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingTop: space.xxxl }}>
+        {/* 숨 원(설계서 5절: .82↔1, 4초씩): 남색 빛 + 얇은 테두리. 빨강은 쓰지 않는다 */}
+        <View style={{ width: 240, height: 240, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={[{ position: 'absolute', width: 240, height: 240, borderRadius: 120, borderWidth: 3, borderColor: color.inkFaint, alignItems: 'center', justifyContent: 'center' }, ring]}>
+            <Aura size={240} tint={color.bokeh} strength={0.55} />
+          </Animated.View>
+          <View style={{ zIndex: 1 }}><Mascot mood={phase === 'ask' ? 'ask' : 'wobbly'} size={144} /></View>
         </View>
         {phase === 'breathe' ? (
           <Animated.View key={String(inhale)} entering={FadeIn.duration(400)} style={{ alignItems: 'center', gap: 6 }}>
@@ -56,7 +60,7 @@ export default function Intervene() {
         )}
       </View>
       {phase === 'ask' ? (
-        <Animated.View entering={FadeIn.delay(200)} style={{ gap: space.s, paddingBottom: space.l }}>
+        <Animated.View entering={FadeInDown.springify().damping(14)} style={{ gap: space.s, paddingBottom: space.l }}>
           <Button kind="dark" title="그만둘래" onPress={() => router.back()} />
           <Button kind="ghost" title="15분만 열기" disabled={!!last && code !== LAST_CODE} onPress={() => router.back()} />
         </Animated.View>

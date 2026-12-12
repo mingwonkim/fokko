@@ -58,7 +58,7 @@ export default function NudgeSettings() {
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
                 <Text v="bodyStrong">{i.title}</Text>
-                {i.lab ? <Chip text="실험" tone="warn" /> : null}
+                {i.lab ? <Chip text="실험" /> : null}
               </View>
               <Text v="label" c={color.inkSub}>{i.sub}</Text>
               {i.pick && n[i.id] ? (

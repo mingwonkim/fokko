@@ -18,7 +18,7 @@ import { SoundSheet } from '@/ui/SoundSheet';
 
 // 설계서(docs/v4/design 3절): 부채꼴 232/안쪽 168, 토끼 120 + 빨강 오라(집중 무대에만), 시간은 원 아래.
 // 보이는 타이머(evidence 7절): 남은 시간이 부채꼴 면적으로 줄어든다.
-const D = 232, RC = D / 2, INNER = 84;
+const D = 232, RC = D / 2, INNER = 104;
 
 export default function Focus() {
   const { focus, locked, lockedNames, focusLen, dnd, iosPicked } = useSettings();
@@ -78,7 +78,6 @@ export default function Focus() {
   }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
-      <Backdrop />
       <View style={{ flexDirection: 'row', gap: space.s }}>
         {nLocked > 0 ? <Chip tone="dark" text={`앱 ${nLocked}개 잠금 중`} /> : null}
         {dnd && canHoldNotifications() && !askMore ? <Chip tone="good" text="알림 보류 중" /> : null}
@@ -90,7 +89,7 @@ export default function Focus() {
             <Path d={wedgePath(RC, RC, RC - 6, 1 - p)} fill={color.accent} />
             <Circle cx={RC} cy={RC} r={INNER} fill={color.bg} />
           </Svg>
-          <Aura size={INNER * 2} strength={0.3} />
+          <Aura size={INNER * 2} strength={0.6} />
           <Mascot mood="focus" size={120} />
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>

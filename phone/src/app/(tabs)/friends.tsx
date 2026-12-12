@@ -16,7 +16,7 @@ export default function Friends() {
         <View style={{ alignSelf: 'stretch', marginTop: space.s }}><Bar ratio={0.62} fill={color.good} /></View>
       </Card>
       <Card style={{ paddingVertical: space.s }}>
-        <Row left={<Award size={22} color={color.warn} />} title="모은 칭호" sub="집중할수록 하나씩 열려요" right={<ChevronRight size={18} color={color.inkFaint} />} />
+        <Row left={<Award size={22} color={color.ink} strokeWidth={1.75} />} title="모은 칭호" sub="집중할수록 하나씩 열려요" right={<ChevronRight size={18} color={color.inkFaint} />} />
         <Row left={<BookMarked size={22} color={color.inkSub} />} title="예전 Fokko 친구들" sub="기존 친구들은 도감에 남아 있어요" right={<ChevronRight size={18} color={color.inkFaint} />} last />
       </Card>
     </Screen>

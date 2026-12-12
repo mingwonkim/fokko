@@ -30,8 +30,8 @@ export default function ShortcutsGuide() {
       <Card style={{ gap: space.l }}>
         {STEPS.map(([t, d], i) => (
           <View key={t} style={{ flexDirection: 'row', gap: space.m }}>
-            <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Text v="label" c={color.accentInk}>{i + 1}</Text>
+            <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: color.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+              <Text v="label" c={color.ink}>{i + 1}</Text>
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text v="bodyStrong">{t}</Text>

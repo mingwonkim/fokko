@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AppState, Platform, ScrollView, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
-import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
+import { Bar, Button, Card, Chip, IconButton, Press, Text, Aura } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
@@ -39,7 +40,7 @@ const fakeStudy = allApps.map((a) => ({ id: a.id, name: a.name, group: a.group, 
 function PermStep({ Icon, title, body, done, note }: { Icon: typeof Smartphone; title: string; body: string; done: boolean; note: string }) {
   return (
     <>
-      <Icon size={40} color={color.accent} />
+      <Icon size={40} color={color.ink} />
       <Text v="title">{title}</Text>
       <Text v="body" c={color.inkSub}>{body}</Text>
       {done ? (
@@ -111,8 +112,11 @@ export default function Onboarding() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: space.xxl, paddingBottom: space.xl, gap: space.xl }} keyboardShouldPersistTaps="handled">
         {step === 1 && (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.l }}>
-            <Mascot mood="clear" size={200} />
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.l, paddingTop: space.xxxl }}>
+            <Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: 240, height: 220, alignItems: 'center', justifyContent: 'center' }}>
+              <Aura size={240} tint={color.bokeh} strength={0.45} />
+              <Mascot mood="clear" size={200} />
+            </Animated.View>
             <Text v="title" center>폰 대신 공부,{'\n'}같이 해 볼까?</Text>
             <Text v="body" c={color.inkSub} center>집중 타이머와 하루 화면 시간을 한곳에서.</Text>
           </View>
@@ -124,8 +128,8 @@ export default function Onboarding() {
               {ANSWERS.map((m, i) => {
                 const on = answer === m;
                 return (
-                  <Press key={m} label={formatMinutes(m)} onPress={() => setAnswer(m)} style={{ height: 56, borderRadius: radius.m, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: color.surface, borderWidth: 2, borderColor: on ? color.ink : 'transparent' }}>
-                    <Text v="bodyStrong">{i === ANSWERS.length - 1 ? '8시간 넘게' : `${formatMinutes(m)} 쯤`}</Text>
+                  <Press key={m} label={formatMinutes(m)} onPress={() => setAnswer(m)} style={{ height: 56, borderRadius: radius.m, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: on ? color.ink : color.surface }}>
+                    <Text v="bodyStrong" c={on ? color.bg : color.ink}>{i === ANSWERS.length - 1 ? '8시간 넘게' : `${formatMinutes(m)} 쯤`}</Text>
                   </Press>
                 );
               })}
@@ -139,7 +143,7 @@ export default function Onboarding() {
             <Card style={{ gap: space.m }}>
               {LIMIT_LADDER.map((m) => (
                 <View key={m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: m === recommendLimit(answer) ? color.accent : color.line }} />
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: m === recommendLimit(answer) ? color.ink : color.line }} />
                   <Text v={m === recommendLimit(answer) ? 'bodyStrong' : 'body'} c={m === recommendLimit(answer) ? color.ink : color.inkFaint}>{formatMinutes(m)}</Text>
                   {m === answer ? <Chip text="지금" /> : null}
                 </View>
@@ -178,7 +182,7 @@ export default function Onboarding() {
                 const I = Icon as typeof Smartphone;
                 return (
                   <View key={t as string} style={{ flexDirection: 'row', gap: space.m }}>
-                    <I size={22} color={color.accent} />
+                    <I size={22} color={color.ink} />
                     <View style={{ flex: 1, gap: 2 }}><Text v="bodyStrong">{t as string}</Text><Text v="label" c={color.inkSub}>{d as string}</Text></View>
                   </View>
                 );

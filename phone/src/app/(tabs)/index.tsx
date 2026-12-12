@@ -107,8 +107,8 @@ export default function Today() {
 
       <View style={{ gap: space.s, paddingTop: space.s }}>
         <Text v="label" c={color.inkSub}>오늘 남은 시간</Text>
-        <Text v="hero" num>{about}{formatMinutes(left)}</Text>
-        <Bar ratio={left / limitMin} fill={low ? color.warn : color.ink} h={6} />
+        <Text v="title" num>{about}{formatMinutes(left)}</Text>
+        <Bar ratio={used / limitMin} fill={low ? color.warn : color.ink} h={6} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text v="caption" c={color.inkSub}>{about}{formatMinutes(used)} 씀</Text>
           <Text v="caption" c={color.inkSub}>한계 {formatMinutes(limitMin)}</Text>
@@ -117,11 +117,11 @@ export default function Today() {
       </View>
 
       {/* 토끼 무대: 오른쪽으로 비켜 선 토끼 + 왼쪽 말. 빨강 오라는 집중에만이라 여기선 남색 빛 */}
-      <View style={{ height: 164, flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ height: 120, flexDirection: 'row', alignItems: 'center' }}>
         <Text v="bodyStrong" c={color.inkSub} style={{ flex: 1, paddingRight: space.m }}>{line}</Text>
-        <View style={{ width: 164, height: 164, alignItems: 'center', justifyContent: 'center', marginRight: -space.l }}>
-          <Aura size={164} tint={color.bokeh} strength={0.35} />
-          <Mascot mood={mood} size={148} />
+        <View style={{ width: 128, height: 128, alignItems: 'center', justifyContent: 'center', marginRight: -space.s }}>
+          <Aura size={128} tint={color.bokeh} strength={0.35} />
+          <Mascot mood={mood} size={112} />
         </View>
       </View>
 

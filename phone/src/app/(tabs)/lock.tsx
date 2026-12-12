@@ -112,7 +112,7 @@ export default function LockTab() {
         </Press>
       </Section>
 
-      <Card tone="muted" style={{ flexDirection: 'row', gap: space.m, alignItems: 'center' }}>
+      <Card  style={{ flexDirection: 'row', gap: space.m, alignItems: 'center' }}>
         <Timer size={20} color={color.inkSub} />
         <Text v="label" c={color.inkSub} style={{ flex: 1 }}>집중 타이머가 도는 동안엔 잠글 앱이 모두 잠겨요</Text>
       </Card>

@@ -3,8 +3,8 @@
 import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BackHandler, Platform, View } from 'react-native';
-import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
-import { Button, Text } from '@/ui/kit';
+import Animated, { SlideInDown, SlideOutDown, ZoomIn } from 'react-native-reanimated';
+import { Button, Text, Quote } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nudges } from '@/data/fake';
@@ -56,13 +56,13 @@ export default function Nudge() {
       {live ? <View style={{ flex: 1, backgroundColor: color.bg }} /> : <FakeApp kind={kind} safari={safari === '1'} />}
       <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.25)' }} />
       <Animated.View entering={SlideInDown.springify().damping(20)} exiting={SlideOutDown} style={{ position: 'absolute', left: 12, right: 12, bottom: 28 }}>
-        <View style={{ position: 'absolute', top: -70, left: 24, zIndex: 1 }}><Mascot mood="worry" size={96} /></View>
-        <View style={{ backgroundColor: color.surface, borderRadius: radius.xl, padding: space.xl, paddingTop: space.xxl, gap: space.l }}>
+        <Animated.View entering={ZoomIn.springify().damping(10).delay(120)} style={{ position: 'absolute', top: -82, left: 24, zIndex: 1 }}><Mascot mood="worry" size={96} /></Animated.View>
+        <View style={{ backgroundColor: color.surface, borderRadius: radius.l, borderWidth: 1, borderColor: color.hair, padding: space.xl, paddingTop: space.xxl, gap: space.l }}>
           <View style={{ gap: 4 }}>
             <Text v="caption" c={color.inkSub}>Fokko · {n.app}</Text>
             <Text v="heading">{n.line}</Text>
-            <Text v="label" c={color.inkSub}>{lineOf('limit')}</Text>
           </View>
+          <Quote line={lineOf('limit')} label="한마디" v="label" c={color.inkSub} />
           <View style={{ flexDirection: 'row', gap: space.s }}>
             <View style={{ flex: 1 }}><Button kind="soft" title="계속 볼래" onPress={keepGoing} /></View>
             <View style={{ flex: 1 }}><Button kind="dark" title="그만할래" onPress={stop} /></View>

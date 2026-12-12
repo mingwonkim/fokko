@@ -19,13 +19,13 @@ export default function LimitSheet() {
           <Text v="heading">하루 한계</Text>
           <Text v="label" c={color.inkSub}>공부 앱과 집중 시간은 빼고 세요</Text>
         </View>
-        <View style={{ gap: space.s }}>
+        <View style={{ gap: 2 }}>
           {LIMIT_LADDER.map((m) => {
             const on = m === v;
             return (
-              <Press key={m} onPress={() => setV(m)} label={formatMinutes(m)} style={{ flexDirection: 'row', alignItems: 'center', height: 54, paddingHorizontal: space.l, borderRadius: radius.m, borderWidth: on ? 2 : 1, borderColor: on ? color.ink : color.line, gap: space.m }}>
+              <Press key={m} onPress={() => setV(m)} label={formatMinutes(m)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: on ? color.surfaceMuted : 'transparent', gap: space.m }}>
                 <Text v="bodyStrong" num style={{ flex: 1 }}>{formatMinutes(m)}</Text>
-                {m === 180 ? <Chip tone="accent" text="추천" /> : null}
+                {m === 180 ? <View><Chip text="추천" /></View> : null}
                 <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: on ? color.ink : color.line }} />
               </Press>
             );

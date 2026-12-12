@@ -7,23 +7,27 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
 import { color, motion, radius, size, space, type as T } from './tokens';
 
+// 웹: 한글을 단어 단위로 줄바꿈(iOS는 hangul-word)
+const KEEP_ALL = { wordBreak: 'keep-all' } as unknown as TextStyle;
 type TextProps = { v?: keyof typeof T; c?: string; style?: TextStyle | TextStyle[]; children: ReactNode; center?: boolean; num?: boolean; lines?: number };
 export function Text({ v = 'body', c = color.ink, style, children, center, num, lines }: TextProps) {
   return (
     <RNText
       numberOfLines={lines}
-      style={[T[v], { color: c }, center && { textAlign: 'center' }, num && { fontVariant: ['tabular-nums'] }, style]}>
+      lineBreakStrategyIOS="hangul-word"
+      style={[T[v], { color: c }, center && { textAlign: 'center' }, num && { fontVariant: ['tabular-nums'] }, KEEP_ALL, style]}>
       {children}
     </RNText>
   );
 }
 
-export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 120 }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number }) {
+export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 120, footer }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode }) {
   const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.l }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
       <Backdrop />
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
+      {footer ? <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, gap: space.s, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair, backgroundColor: bg }}>{footer}</SafeAreaView> : null}
     </SafeAreaView>
   );
 }
@@ -60,9 +64,9 @@ export function Button({ title, onPress, kind = 'primary', icon, style, disabled
     ghost: { bg: 'transparent', fg: color.inkSub },
   }[kind];
   return (
-    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, { backgroundColor: k.bg, opacity: disabled ? 0.4 : 1 }, style ?? {}]}>
+    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, style ?? {}]}>
       {icon}
-      <Text v="bodyStrong" c={k.fg}>{title}</Text>
+      <Text v="bodyStrong" c={disabled ? color.inkFaint : k.fg}>{title}</Text>
     </Press>
   );
 }
@@ -157,15 +161,15 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
   );
 }
 
-/** 켜기/끄기: 다크에서 빨강을 쓰지 않는 중립 스위치(켜짐 = 밝은 트랙 + 남색 손잡이) */
+/** 켜기/끄기: 빨강을 쓰지 않는 스위치(켜짐 = 푸른 트랙 + 흰 손잡이, 꺼짐 = 어두운 트랙 + 회색 손잡이) */
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
-    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.good, false: color.surfaceMuted }} thumbColor={value ? color.bg : color.inkFaint} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.bg } as object)} />
+    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.surfaceMuted }} thumbColor={value ? color.onAccent : color.inkFaint} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.onAccent } as object)} />
   );
 }
 
 // 앱 아이콘의 '얕은 심도' 배경: 남색 위 흐린 빛 몇 개. 정지 그림(모션 없음), 화면 맨 뒤에 깔린다.
-const BOKEH = [[0.12, 0.06, 70, 0.22], [0.92, 0.18, 54, 0.16], [0.78, 0.62, 90, 0.1], [0.06, 0.78, 60, 0.12]] as const;
+const BOKEH = [[0.85, 0.02, 220, 0.16]] as const;
 export function Backdrop() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>

@@ -41,7 +41,7 @@ export function SafariSteps() {
     <Card style={{ gap: space.l }}>
       {STEPS.map(([t, s], i) => (
         <View key={t} style={{ flexDirection: 'row', gap: space.m }}>
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' }}><Text v="caption" c={color.onDark}>{i + 1}</Text></View>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' }}><Text v="caption" c={color.bg}>{i + 1}</Text></View>
           <View style={{ flex: 1, gap: 2 }}><Text v="bodyStrong">{t}</Text><Text v="label" c={color.inkSub}>{s}</Text></View>
         </View>
       ))}
