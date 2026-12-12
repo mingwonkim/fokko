@@ -389,3 +389,8 @@
   - [ ] (실험, 기본 이식 보고 뒤) 네트워크로 웹툰 화수 짐작: NEFilterDataProvider 가능 여부 확인 → 실기기 5화 측정·정확도·배터리·심사·개인정보 평가
     - 보류(12/13 코디네이터): VPN 방식은 개인 계정 출시 위험(심사 5.4) → 주인님 답 대기. 조사: 콘텐츠 필터는 .individual·비감독 기기 불가 보고 다수, 맥 rvictl 은 무선 연결이라 'Could not get list of devices'(유선 필요)
   - [ ] 출시 전 필요: Family Controls 배포 권한 새 번들·확장 4개 신청(지금 안 함)
+- [ ] 폰 앱 전면 리디자인(8a25 12/13, design-pipeline) — 완료 조건: astra 설계서 docs/v4/design/app-design-spec.md, Mobbin 레퍼런스 화면별 주1+보조2(docs/v4/design/refs), 토큰·공용 컴포넌트·주요 화면(홈·집중·기록·잠금/설정·온보딩·개입·한계·도감·iOS 안내) 새 디자인, 토끼 9장·기능·한마디 문구 그대로, tsc·lint·test 통과, 캡처+GIF 2~3개 미리보기 → 주인님 검토 게이트(확정 전 아이폰 설치 안 함)
+  - [x] 0번 하루 한마디 원인 — 코디네이터 정정(뜨고 있음)으로 건너뜀, 알림 기본값 안 바꿈
+  - [x] Mobbin 레퍼런스 8화면(쿼리 화면당 5~6) → docs/v4/design/refs/app-*.md. Higgsfield 잔액 0.84라 생성 이미지 없이 코드 그림(그라데이션)으로
+  - [ ] astra 설계서
+  - [ ] 구현·검증·캡처·미리보기
