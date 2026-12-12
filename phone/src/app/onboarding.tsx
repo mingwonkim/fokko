@@ -90,7 +90,6 @@ export default function Onboarding() {
             <Mascot mood="clear" size={200} />
             <Text v="title" center>폰 대신 공부,{'\n'}같이 해 볼까?</Text>
             <Text v="body" c={color.inkSub} center>집중 타이머와 하루 화면 시간을 한곳에서.</Text>
-            <Text v="caption" c={color.inkFaint} center>Fokko는 의료기기가 아니며 질환을 진단·치료하지 않습니다.</Text>
           </View>
         )}
         {step === 2 && (

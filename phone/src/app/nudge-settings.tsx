@@ -99,9 +99,6 @@ export default function NudgeSettings() {
       <Press onPress={() => router.push('/safari-guide')} label="iPhone 사파리 확장 안내">
         <Text v="label" c={color.accentInk}>iPhone을 쓰나요? 사파리 확장 켜는 법 →</Text>
       </Press>
-      <Press onPress={() => router.push('/about')} label="앱 정보">
-        <Text v="label" c={color.inkSub}>앱 정보 · 의료기기 아님 안내 →</Text>
-      </Press>
     </Screen>
   );
 }
