@@ -1,6 +1,6 @@
 // Fokko 토끼(6차 1번 '서서 하품' 원본이 메인). 폰을 쓸수록 어지러워지는 정도(level 0~3) 하나로 정해진다:
 // 0 탱탱(또렷) · 1 살짝 어질 · 2 뱅글(소용돌이 눈) · 3 휘청(넘어지기 직전). 상태가 바뀌면 이웃한 그림끼리 겹쳐 바뀐다(집중으로 회복도 같은 길).
-// 집중·당당·묻기·칭찬·걱정·졸림(원본 하품)은 따로 그린 한 장. PRD 5-5. 그림 원본: docs/v4/rabbit/states/(원본을 참고해 드리미나로 표정·자세만 바꾼 투명 PNG)
+// 집중·묻기·칭찬·걱정·졸림(원본 하품)은 따로 그린 한 장. PRD 5-5. 그림 원본: docs/v4/rabbit/states/(원본을 참고해 드리미나로 표정·자세만 바꾼 투명 PNG)
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, View } from 'react-native';
 import type { MascotState } from '@/domain/rules';
@@ -16,13 +16,12 @@ const LEVEL_ART = [
 ];
 const SOLO_ART: Partial<Record<Mood, number>> = {
   focus: require('../../assets/mascot/rabbit-focus.png'),
-  proud: require('../../assets/mascot/rabbit-proud.png'),
   ask: require('../../assets/mascot/rabbit-ask.png'),
   praise: require('../../assets/mascot/rabbit-praise.png'),
   worry: require('../../assets/mascot/rabbit-worry.png'),
   yawn: require('../../assets/mascot/rabbit-yawn.png'),
 };
-const LEVEL: Record<Mood, number> = { clear: 0, wobbly: 1, dizzy: 2, reeling: 3, focus: 0, proud: 0, ask: 1, praise: 0, worry: 2, yawn: 0 };
+const LEVEL: Record<Mood, number> = { clear: 0, wobbly: 1, dizzy: 2, reeling: 3, focus: 0, ask: 1, praise: 0, worry: 2, yawn: 0 };
 
 /** 상태가 바뀌면 level 값을 부드럽게 옮긴다(회복 애니메이션 포함). reduce-motion이면 바로. */
 function useLevel(target: number, ms = 900) {

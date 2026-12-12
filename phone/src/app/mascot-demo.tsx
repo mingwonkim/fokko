@@ -8,7 +8,7 @@ import { Mascot, type Mood } from '@/mascot/Mascot';
 
 const SEQ: [Mood, string, number][] = [
   ['clear', '탱탱 — 아침', 0.2], ['wobbly', '살짝 어질 — 반 썼어', 0.55], ['dizzy', '뱅글 — 쇼츠 보는 중', 0.8],
-  ['reeling', '휘청 — 한계 다 왔어', 1], ['focus', '집중 25분… 다시 또렷해지는 중', 1], ['proud', '당당! 집중이 더 길어', 1],
+  ['reeling', '휘청 — 한계 다 왔어', 1], ['focus', '집중 25분… 다시 또렷해지는 중', 1], ['praise', '칭찬! 집중이 더 길어', 1],
 ];
 
 export default function MascotDemo() {

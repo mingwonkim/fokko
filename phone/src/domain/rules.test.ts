@@ -74,12 +74,12 @@ test('오늘의 미션: 집중 ≥ 사용이면 완료, 같으면 완료', () =>
   assert.equal(missionDone(69, 70), false);
 });
 
-test('집중 25분마다 한 단계 회복, 미션 완료면 탱탱, 집중이 더 길면 당당', () => {
+test('집중 25분마다 한 단계 회복, 미션 완료면 탱탱, 집중이 더 길면 칭찬', () => {
   assert.equal(mascotWithFocus(170, 180, 0), 'reeling');
   assert.equal(mascotWithFocus(170, 180, 50), 'wobbly');
   assert.equal(mascotWithFocus(200, 180, 30), 'dizzy');
   assert.equal(mascotWithFocus(60, 180, 60), 'clear');
-  assert.equal(mascotWithFocus(60, 180, 61), 'proud');
+  assert.equal(mascotWithFocus(60, 180, 61), 'praise');
   assert.equal(mascotWithFocus(0, 180, 0), 'clear');
   assert.equal(mascotWithFocus(60, 180, 0, true), 'focus');
 });

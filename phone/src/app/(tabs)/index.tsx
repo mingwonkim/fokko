@@ -16,7 +16,7 @@ import { fmtTime, focusMinutesTodayOf, logWake, updateSettings, useSettings } fr
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
 
-const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천천히 써도 돼', dizzy: '눈이 뱅글뱅글… 집중하면 또렷해져', reeling: '휘청휘청… 오늘은 여기까지 하자', focus: '다시 또렷해지는 중이야.', proud: '오늘은 집중이 더 길어. 당당해!' } as const;
+const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천천히 써도 돼', dizzy: '눈이 뱅글뱅글… 집중하면 또렷해져', reeling: '휘청휘청… 오늘은 여기까지 하자', focus: '다시 또렷해지는 중이야.', praise: '오늘은 집중이 더 길어. 잘했어!' } as const;
 
 function MissionBars({ focus, used, limitMin }: { focus: number; used: number; limitMin: number }) {
   const max = Math.max(limitMin, focus, used, 1);
@@ -69,7 +69,7 @@ export default function Today() {
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
   const [task, setTask] = useState(settings.task);
-  const recovered = state !== 'proud' && state !== mascotWithFocus(used, limitMin, 0);
+  const recovered = state !== 'praise' && state !== mascotWithFocus(used, limitMin, 0);
   const line = recovered ? `집중 덕분에 조금 또렷해졌어. ${formatMinutes(left)} 남았어` : LINES[state];
   const low = left / limitMin < 0.25;
   return (

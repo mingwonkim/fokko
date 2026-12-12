@@ -29,7 +29,7 @@ export const stateTint: Record<MascotState, string> = {
   dizzy: '#EDF0EE',
   reeling: '#E1E7E4',
   focus: '#E4F5ED',
-  proud: '#E3F4EA',
+  praise: '#E3F4EA',
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 24, xxxl: 32, gutter: 20 } as const;

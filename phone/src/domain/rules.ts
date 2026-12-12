@@ -2,7 +2,7 @@
 
 export const LIMIT_LADDER = [120, 180, 240, 300, 360, 480] as const;
 
-export type MascotState = 'clear' | 'wobbly' | 'dizzy' | 'reeling' | 'focus' | 'proud';
+export type MascotState = 'clear' | 'wobbly' | 'dizzy' | 'reeling' | 'focus' | 'praise';
 
 export type Usage = {
   screenOnMin: number;
@@ -140,10 +140,10 @@ export function missionDone(focusMin: number, usedMin: number): boolean {
 const ORDER: MascotState[] = ['clear', 'wobbly', 'dizzy', 'reeling'];
 export const RECOVER_EVERY_MIN = 25;
 
-/** 5-5 단계에서 집중 25분마다 한 단계 회복, 미션 완료면 탱탱, 집중이 사용보다 길면 당당. 진행 중 집중이면 'focus'. */
+/** 5-5 단계에서 집중 25분마다 한 단계 회복, 미션 완료면 탱탱, 집중이 사용보다 길면 칭찬. 진행 중 집중이면 'focus'. */
 export function mascotWithFocus(usedMin: number, limitMin: number, focusMin: number, focusing = false): MascotState {
   if (focusing) return 'focus';
-  if (focusMin > usedMin) return 'proud';
+  if (focusMin > usedMin) return 'praise';
   if (missionDone(focusMin, usedMin)) return 'clear';
   const base = ORDER.indexOf(mascotState(usedMin, limitMin));
   return ORDER[Math.max(0, base - Math.floor(focusMin / RECOVER_EVERY_MIN))];
