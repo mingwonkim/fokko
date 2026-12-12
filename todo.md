@@ -283,7 +283,12 @@
 - [x] (가)·(나) 검토 — 주인님: 그림체가 미루와 다름, (나) 보류
 - [x] 미루 규칙 SVG 시험본 2장 — `docs/v4/rabbit/rabbit-vector-test.png`, 크레딧 0. 주인님 지시로 캐릭터 보류(기능 먼저)
 - [x] 토끼 6차 시안 3장(v5-5 얼굴 인상 + 미루 그림체, 서로 다른 방향) — `docs/v4/rabbit/rabbit-v6-1~3.png`(1 서서 하품·2 달리다 숨 고르기·3 늘어진 귀), 미루 비교 `rabbit-v6-with-miru.png`, Fable 2회 검토·추천 1번. 36크레딧
-- [ ] 토끼 6차 주인님 선택 대기 — 고르면 벡터로 다시 그리기(Fable 수정점 README)
+- [x] 토끼 6차 주인님 선택 — 1번(서서 하품) 확정(12/12), 비교 창 닫음
+- [x] 토끼 1번 벡터 다시 그리기 — `docs/v4/rabbit/vector/rabbit.mjs`(SVG·PNG 생성), Fable 3회 검토 후 "앱에 넣어도 됨". 접힌 귀·점눈·분홍 꼬리 등 결정은 README
+- [x] 토끼 상태 그림 9장 — `phone/assets/mascot/rabbit-*.png`, 시트 `docs/v4/rabbit/rabbit-final-states.png`(88px 줄 포함)
+- [x] Mascot.tsx에 토끼 연결 + 앱 아이콘 후보 — tsc·lint(경고만, 기존)·시험 31개 통과, release APK 에뮬레이터(다른 안드로이드 에뮬레이터 없음 확인 후 1개만 켜고 끔)에서 상태 화면·홈 확인 `docs/v4/screens/android/r1·r2`, 아이콘 후보 `docs/v4/rabbit/rabbit-icon-candidate.png`(교체는 안 함)
+- [x] 완성본 시트·미루 비교 show로 띄우고 커밋·푸시
+- [ ] 주인님 확인: 토끼 상태 9개·아이콘 후보(노랑 바탕) — 아이콘으로 쓸지 결정
 - [x] 미결정 3건 확정(4탭·phone/·친구는 도감) — PRD 13장 반영
 - [x] 구간 1 앱 사용시간 읽기(안드로이드) — phone/modules/fokko-usage(Kotlin)로 오늘 화면 시간·통화 제외·앱별 분·14일 기록. 홈·기록 탭 실제 값, 권한 없으면 허용 안내(가짜 숫자 안 보임). 에뮬레이터 검증: 권한 화면 열림·허용, 크롬 2분·유튜브 2분이 시스템 기록과 일치. 앱 안 화면 전환 때 시간이 빠지던 측정 버그 고침. 화면 docs/v4/screens/android/s1-*.png
 - [ ] 갤럭시 실기기에서 구간 1 재확인(무선 디버깅이 꺼져 있어 이번엔 에뮬레이터만)
