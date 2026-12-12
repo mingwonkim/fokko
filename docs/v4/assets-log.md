@@ -24,3 +24,4 @@
 - 6차(12/12): v5-5 얼굴 + 미루 그림체 3방향, 1차 3장 + 2차 3장, 1K·Low 36크레딧(Dreamina 잔액 568에서 시작, 다른 세션 사용과 겹쳐 끝 잔액은 512). 누적 414. 상세 `docs/v4/rabbit/README.md`.
 - 확정 벡터(12/12): 6차 1번을 미루 규칙으로 코드로 다시 그림(`docs/v4/rabbit/vector/rabbit.mjs`), 상태 9개 + 아이콘 후보. 크레딧 0. 앱 그림 `phone/assets/mascot/rabbit-*.png`(옛 젤리 5장 삭제).
 - 다시 그림(12/12): 주인님 퇴짜(고른 것과 다르게 생김) → 원화 v6-1을 그대로 따라 그린 벡터(`docs/v4/rabbit/vector/trace.py`·`states.py`)로 상태 9개·아이콘 후보 교체. 크레딧 0. 누적 414.
+- 원본 메인 + 상태(12/12): 원본 v6-1을 메인으로(투명 PNG), 드리미나 GPT Image 2.5 Sunburst 1:1·1K·Medium로 상태 12장(1차 9 + 재작업 3) × 4 = 48크레딧. 잔액 183 → 69(다른 세션 동시 사용 포함). 누적 462. 상세 `docs/v4/rabbit/README.md`.

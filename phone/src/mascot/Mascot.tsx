@@ -1,6 +1,6 @@
-// Fokko 토끼(6차 1번 '서서 하품' 확정, 미루 규칙 벡터). '녹은 정도'(melt 0~4) 하나로 정해진다:
+// Fokko 토끼(6차 1번 '서서 하품' 원본이 메인). '녹은 정도'(melt 0~4) 하나로 정해진다:
 // 0 탱탱 · 1 말랑 · 2 쭈글 · 3 흐물 · 4 녹음(웅덩이). 상태가 바뀌면 이웃한 그림끼리 겹쳐 바뀐다(회복도 같은 길).
-// 집중·묻기·칭찬·걱정은 따로 그린 한 장. PRD 5-5. 그림 원본: docs/v4/rabbit/vector/rabbit.mjs (SVG → PNG)
+// 집중·묻기·칭찬·걱정은 따로 그린 한 장. PRD 5-5. 그림 원본: docs/v4/rabbit/states/(원본 v6-1을 참고해 드리미나로 표정·상태만 바꾼 투명 PNG)
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, View } from 'react-native';
 import type { MascotState } from '@/domain/rules';
