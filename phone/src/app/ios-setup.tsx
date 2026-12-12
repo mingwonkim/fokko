@@ -12,7 +12,7 @@ function Step({ n, title, body, done, Icon, children }: { n: number; title: stri
   return (
     <Card style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        {done ? <CheckCircle2 size={24} color={color.good} /> : <Icon size={24} color={color.accent} />}
+        {done ? <CheckCircle2 size={24} color={color.good} /> : <Icon size={24} color={color.ink} />}
         <Text v="bodyStrong" style={{ flex: 1 }}>{n}. {title}</Text>
       </View>
       <Text v="label" c={color.inkSub}>{body}</Text>

@@ -1,8 +1,8 @@
 // 잠 지키기 모드(evidence-review 1절): 목표 취침·기상, 취침 60분 전부터 기상까지 잠금(잠금 시간 'sleep' 재사용).
 import { router } from 'expo-router';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { Minus, Plus } from 'lucide-react-native';
-import { Card, Press, Screen, Text, TopBar } from '@/ui/kit';
+import { Card, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
 import { color, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { sleepLockWindow, WIND_DOWN_MIN } from '@/domain/habits';
@@ -45,7 +45,7 @@ export default function SleepScreen() {
           <Text v="bodyStrong">잠 준비 잠금</Text>
           <Text v="label" c={color.inkSub}>잠들기 {WIND_DOWN_MIN}분 전부터 아침까지 고른 앱을 잠가요</Text>
         </View>
-        <Switch accessibilityLabel="잠 준비 잠금" value={sleep.on} onValueChange={(on) => { updateSleep({ on }); rescheduleMotivation(); }} trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} />
+        <Toggle label="잠 준비 잠금" value={sleep.on} onChange={(on) => { updateSleep({ on }); rescheduleMotivation(); }} />
       </Card>
 
       <View style={{ flexDirection: 'row', gap: space.m }}>

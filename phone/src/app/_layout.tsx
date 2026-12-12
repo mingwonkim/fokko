@@ -29,7 +29,7 @@ export default function Root() {
   useIosForeground();
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="limit" options={{ presentation: 'transparentModal', animation: 'fade' }} />

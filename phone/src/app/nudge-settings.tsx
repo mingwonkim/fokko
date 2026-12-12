@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { Switch, View } from 'react-native';
-import { Card, Chip, Press, Screen, Text, TopBar } from '@/ui/kit';
+import { View } from 'react-native';
+import { Card, Chip, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { fmtTime, NUDGE_LEVELS, updateSettings, useSettings, type Nudges } from '@/data/settings';
@@ -63,16 +63,16 @@ export default function NudgeSettings() {
               <Text v="label" c={color.inkSub}>{i.sub}</Text>
               {i.pick && n[i.id] ? (
                 <Press label="앱 고르기" onPress={() => router.push({ pathname: '/ios-pick', params: { id: i.pick } })}>
-                  <Text v="label" c={color.accentInk}>{iosPicked[i.pick] ? `${iosPicked[i.pick]}개 골랐어요 · 바꾸기 →` : '앱 고르기 →'}</Text>
+                  <Text v="label" c={color.ink}>{iosPicked[i.pick] ? `${iosPicked[i.pick]}개 골랐어요 · 바꾸기 →` : '앱 고르기 →'}</Text>
                 </Press>
               ) : null}
               {i.guide && n[i.id] ? (
                 <Press label="단축어 자동화 만드는 법" onPress={() => router.push('/shortcuts-guide')}>
-                  <Text v="label" c={color.accentInk}>단축어 자동화 만드는 법 →</Text>
+                  <Text v="label" c={color.ink}>단축어 자동화 만드는 법 →</Text>
                 </Press>
               ) : null}
             </View>
-            <Switch value={n[i.id]} onValueChange={(v) => set({ [i.id]: v })} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />
+            <Toggle value={n[i.id]} onChange={(v) => set({ [i.id]: v })} />
           </View>
         ))}
       </Card>
@@ -103,7 +103,7 @@ export default function NudgeSettings() {
               <Text v="bodyStrong">알림으로 받기</Text>
               <Text v="label" c={color.inkSub}>켤 때 알림 권한을 한 번 물어봐요</Text>
             </View>
-            <Switch accessibilityLabel="하루 한마디 알림" value={mn.on} onValueChange={(on) => { setMotivNotif({ on }); }} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" />
+            <Toggle label="하루 한마디 알림" value={mn.on} onChange={(on) => { setMotivNotif({ on }); }} />
           </View>
           {mn.on ? (
             <>
@@ -120,7 +120,7 @@ export default function NudgeSettings() {
         </Card>
       </View>
       <Press onPress={() => router.push('/safari-guide')} label="iPhone 사파리 확장 안내">
-        <Text v="label" c={color.accentInk}>iPhone을 쓰나요? 사파리 확장 켜는 법 →</Text>
+        <Text v="label" c={color.ink}>iPhone을 쓰나요? 사파리 확장 켜는 법 →</Text>
       </Press>
     </Screen>
   );

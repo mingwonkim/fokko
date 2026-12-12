@@ -42,11 +42,11 @@ export function AppPicker({ items, sel, onChange }: { items: PickItem[] | null; 
             {list.map((a, i) => {
               const on = sel.includes(a.id);
               return (
-                <Press key={a.id} label={a.name} onPress={() => onChange(on ? sel.filter((x) => x !== a.id) : [...sel, a.id])} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 58, borderBottomWidth: i < list.length - 1 ? 1 : 0, borderBottomColor: color.line }}>
+                <Press key={a.id} label={a.name} onPress={() => onChange(on ? sel.filter((x) => x !== a.id) : [...sel, a.id])} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 58, borderBottomWidth: i < list.length - 1 ? 1 : 0, borderBottomColor: color.hair }}>
                   {a.icon ? <Image source={{ uri: `data:image/png;base64,${a.icon}` }} style={{ width: 36, height: 36 }} /> : <AppIcon glyph={a.glyph ?? a.name[0]} bg={a.color ?? color.inkFaint} />}
                   <Text v="bodyStrong" style={{ flex: 1 }}>{a.name}</Text>
                   <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.good : 'transparent', borderWidth: on ? 0 : 2, borderColor: color.line }}>
-                    {on ? <Check size={16} color="#fff" strokeWidth={3} /> : null}
+                    {on ? <Check size={16} color={color.bg} strokeWidth={3} /> : null}
                   </View>
                 </Press>
               );

@@ -2,9 +2,9 @@
 // 모두 고르지 않아도 바로 시작할 수 있게 — 입력 부담이 시작을 막지 않도록 빈칸은 그냥 넘어간다.
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { AppState, Platform, Switch, TextInput, View } from 'react-native';
+import { AppState, Platform, TextInput, View } from 'react-native';
 import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
-import { Button, Card, Press, Screen, Text, TopBar } from '@/ui/kit';
+import { Button, Card, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
 import { color, radius, size, space, type } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
 import { canHoldNotifications, openHoldSettings, startFocus, updateSettings, useSettings } from '@/data/settings';
@@ -112,8 +112,8 @@ export default function FocusStart() {
               <Text v="bodyStrong">폰은 다른 방이나 가방에</Text>
               <Text v="caption" c={color.inkSub}>시작을 누른 뒤 손 닿지 않게 둬요</Text>
             </View>
-            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.accent : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
-              {away ? <Check size={18} color={color.onAccent} /> : null}
+            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.ink : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
+              {away ? <Check size={18} color={color.bg} /> : null}
             </View>
           </View>
         </Press>
@@ -126,12 +126,12 @@ export default function FocusStart() {
                   <Text v="bodyStrong">집중하는 동안 알림 보류</Text>
                   <Text v="caption" c={color.inkSub}>끝나면 원래대로 돌아가요</Text>
                 </View>
-                <Switch accessibilityLabel="집중하는 동안 알림 보류" value={s.dnd} onValueChange={(dnd) => updateSettings({ dnd })} trackColor={{ true: color.accent, false: color.line }} thumbColor={color.surface} />
+                <Toggle label="집중하는 동안 알림 보류" value={s.dnd} onChange={(dnd) => updateSettings({ dnd })} />
               </>
             ) : (
               <Press label="알림 보류 허용하기" onPress={openHoldSettings} style={{ flex: 1 }}>
                 <Text v="bodyStrong">알림 보류하려면 허용이 필요해요</Text>
-                <Text v="caption" c={color.accentInk}>설정 › 방해 금지 권한 › Fokko 켜기 →</Text>
+                <Text v="caption" c={color.ink}>설정 › 방해 금지 권한 › Fokko 켜기 →</Text>
               </Press>
             )
           ) : (

@@ -75,7 +75,7 @@ export function setSoundPrefs(patch: Partial<SoundPrefs>) {
   listeners.forEach((l) => l());
 }
 export function useSoundPrefs(): SoundPrefs {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => prefs);
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => prefs, () => prefs); // 세 번째: 웹 정적 렌더용
 }
 
 // ── 재생 ── (화면을 닫아도 페이드가 끝나도록 화면 밖에 하나만 둔다)

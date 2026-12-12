@@ -32,7 +32,7 @@ function EmptyStats() {
       <Text v="title">기록</Text>
       <View style={{ alignItems: 'center', gap: space.m, paddingTop: 96 }}>
         <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-          <CalendarDays size={48} color={color.accent} strokeWidth={1.75} />
+          <CalendarDays size={48} color={color.inkSub} strokeWidth={1.75} />
         </View>
         <Text v="heading" center>아직 쌓인 기록이 없어요.</Text>
         <Text v="body" c={color.inkSub} center>첫 집중을 마치면 여기에 하루가 쌓여요.</Text>
@@ -106,7 +106,7 @@ export default function Stats() {
           {week.map((d, i) => {
             const isToday = i === week.length - 1;
             const over = tab === 0 && !isToday && !kept[i];
-            const fill = isToday ? color.accentSoft : over ? color.warn : tab === 0 ? color.accent : color.good;
+            const fill = isToday ? color.surfaceMuted : over ? color.warn : color.ink;
             return (
               <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <View style={{ width: '100%', height: Math.max(6, (vals[i] / max) * 128), borderRadius: 8, backgroundColor: fill }} />
@@ -115,7 +115,7 @@ export default function Stats() {
             );
           })}
         </View>
-        {tab === 0 ? <Text v="caption" c={color.inkSub}>점선이 하루 한계예요. 주황 막대는 넘긴 날</Text> : null}
+        {tab === 0 ? <Text v="caption" c={color.inkSub}>점선이 하루 한계예요. 노란 막대는 넘긴 날</Text> : null}
       </Card>
 
       <GoalCard target={goal.target} lowered={goal.lowered} dots={focusWeekDots(focusLog)} sub={`한계 지킨 날 ${kept.filter(Boolean).length}일 · 미션 ${missions}번 완료`} />
@@ -129,7 +129,7 @@ export default function Stats() {
             return (
               <View key={d.day} style={{ alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? color.good : isToday ? 'transparent' : color.surfaceMuted, borderWidth: isToday ? 1.5 : 0, borderStyle: 'dashed', borderColor: color.inkFaint }}>
-                  {ok ? <Text v="caption" c="#fff">✓</Text> : null}
+                  {ok ? <Text v="caption" c={color.bg}>✓</Text> : null}
                 </View>
                 <Text v="caption" c={color.inkFaint}>{d.day}</Text>
               </View>

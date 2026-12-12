@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
+import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +22,7 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
   const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.l }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
+      <Backdrop />
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
     </SafeAreaView>
   );
@@ -28,7 +30,7 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
 
 export function Card({ children, style, tone = 'surface' }: { children: ReactNode; style?: ViewStyle; tone?: 'surface' | 'muted' | 'dark' | 'accent' }) {
   const bg = { surface: color.surface, muted: color.surfaceMuted, dark: color.dark, accent: color.accentSoft }[tone];
-  return <View style={[{ backgroundColor: bg, borderRadius: radius.l, padding: space.xl }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair }, style]}>{children}</View>;
 }
 
 export function Press({ onPress, children, style, disabled, label }: { onPress?: () => void; children: ReactNode; style?: ViewStyle | ViewStyle[]; disabled?: boolean; label?: string }) {
@@ -50,8 +52,9 @@ export function Press({ onPress, children, style, disabled, label }: { onPress?:
 
 export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
   const k = {
-    primary: { bg: color.accent, fg: color.onAccent },
-    dark: { bg: color.dark, fg: color.onDark },
+    primary: { bg: color.accent, fg: color.onAccent }, // 집중 시작 전용(빨강)
+    dark: { bg: color.ink, fg: color.bg }, // 일반 주 버튼: 밝은 면 + 남색 글자
+
     soft: { bg: color.surfaceMuted, fg: color.ink },
     light: { bg: color.surface, fg: color.ink },
     ghost: { bg: 'transparent', fg: color.inkSub },
@@ -80,7 +83,7 @@ export function Chip({ text, tone = 'muted', icon }: { text: string; tone?: 'mut
   );
 }
 
-export function Bar({ ratio, fill = color.accent, track = color.surfaceMuted, h = 10 }: { ratio: number; fill?: string; track?: string; h?: number }) {
+export function Bar({ ratio, fill = color.ink, track = color.surfaceMuted, h = 10 }: { ratio: number; fill?: string; track?: string; h?: number }) {
   const w = useSharedValue(0);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -138,10 +141,10 @@ export function IconButton({ children, onPress, label, bg = color.surface }: { c
 }
 
 const st = StyleSheet.create({
-  button: { height: size.button, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
+  button: { height: size.button, borderRadius: radius.s, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 10, height: 26, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, paddingVertical: space.m },
-  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.hair },
 });
 
 export function TopBar({ title, onBack, right }: { title?: string; onBack?: () => void; right?: ReactNode }) {
@@ -150,6 +153,63 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
       {onBack ? <IconButton label="뒤로" onPress={onBack}><ChevronLeft size={22} color={color.ink} /></IconButton> : <View style={{ width: size.touch }} />}
       {title ? <Text v="bodyStrong">{title}</Text> : null}
       {right ?? <View style={{ width: size.touch }} />}
+    </View>
+  );
+}
+
+/** 켜기/끄기: 다크에서 빨강을 쓰지 않는 중립 스위치(켜짐 = 밝은 트랙 + 남색 손잡이) */
+export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
+  return (
+    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.good, false: color.surfaceMuted }} thumbColor={value ? color.bg : color.inkFaint} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.bg } as object)} />
+  );
+}
+
+// 앱 아이콘의 '얕은 심도' 배경: 남색 위 흐린 빛 몇 개. 정지 그림(모션 없음), 화면 맨 뒤에 깔린다.
+const BOKEH = [[0.12, 0.06, 70, 0.22], [0.92, 0.18, 54, 0.16], [0.78, 0.62, 90, 0.1], [0.06, 0.78, 60, 0.12]] as const;
+export function Backdrop() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <RadialGradient id="bk" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color.bokeh} stopOpacity={1} />
+            <Stop offset="1" stopColor={color.bokeh} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        {BOKEH.map(([x, y, r, o], i) => <Circle key={i} cx={`${x * 100}%`} cy={`${y * 100}%`} r={r} fill="url(#bk)" opacity={o} />)}
+      </Svg>
+    </View>
+  );
+}
+
+/** 토끼 뒤 오라(아이콘과 같은 결). 윤곽 가까이 진하고 바깥으로 사라진다. 빨강(기본)은 집중 무대에만, 그 밖엔 tint=color.bokeh. */
+export function Aura({ size: s, strength = 0.22, tint = color.aura }: { size: number; strength?: number; tint?: string }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', width: s, height: s }}>
+      <Svg width={s} height={s}>
+        <Defs>
+          <RadialGradient id="au" cx="50%" cy="52%" r="50%">
+            <Stop offset="0" stopColor={tint} stopOpacity={strength} />
+            <Stop offset="0.55" stopColor={tint} stopOpacity={strength * 0.6} />
+            <Stop offset="1" stopColor={tint} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={s / 2} cy={s * 0.52} rx={s / 2} ry={s * 0.46} fill="url(#au)" />
+      </Svg>
+    </View>
+  );
+}
+
+/** 하루 한마디: 문장마다 줄을 바꿔 끊어 읽게(1~3문장 기준). 위 작은 라벨 + 짧은 밝은 선. */
+export function Quote({ line, label = '오늘의 한마디', v = 'quote', c = color.ink }: { line: string; label?: string; v?: keyof typeof T; c?: string }) {
+  const text = line.split(/(?<=[.!?])\s+/).join('\n');
+  return (
+    <View style={{ gap: space.m }} accessible accessibilityLabel={`${label}. ${line}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+        <View style={{ width: 16, height: 2, borderRadius: 1, backgroundColor: color.inkFaint }} />
+        <Text v="caption" c={color.inkFaint}>{label}</Text>
+      </View>
+      <Text v={v} c={c}>{text}</Text>
     </View>
   );
 }

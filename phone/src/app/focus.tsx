@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Chip, Press, Text } from '@/ui/kit';
-import { color, radius, space, stateTint } from '@/ui/tokens';
+import { Aura, Backdrop, Button, Card, Chip, Press, Quote, Text } from '@/ui/kit';
+import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
@@ -15,9 +16,9 @@ import { ChevronDown, Volume2, VolumeX } from 'lucide-react-native';
 import { LABEL, SCENES, fadeOutAmbient, playAmbient, resolveSound, setSoundPrefs, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
 
-// 설계서 2절: 원 232, 캐릭터 88, 시간은 원 아래, 장면은 한 단어 칩.
+// 설계서(docs/v4/design 3절): 부채꼴 232/안쪽 168, 토끼 120 + 빨강 오라(집중 무대에만), 시간은 원 아래.
 // 보이는 타이머(evidence 7절): 남은 시간이 부채꼴 면적으로 줄어든다.
-const D = 232, RC = D / 2, INNER = 60;
+const D = 232, RC = D / 2, INNER = 84;
 
 export default function Focus() {
   const { focus, locked, lockedNames, focusLen, dnd, iosPicked } = useSettings();
@@ -58,18 +59,26 @@ export default function Focus() {
   const nLocked = iosScreenTime ? (isAuthorized() ? iosPicked.locked ?? 0 : 0) : new Set(locked.map((p) => lockedNames[p] ?? p)).size;
   if (doneMin != null) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.clear, padding: space.gutter }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
-          <Mascot mood="praise" size={140} />
-          <Text v="heading">{doneMin}분 집중했어요</Text>
-          <Text v="label" c={color.inkSub} center>{lineOf('afterFocus')}</Text>
+      <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
+        <Backdrop />
+        <View style={{ flex: 1, justifyContent: 'center', gap: space.xxl }}>
+          <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignItems: 'center', justifyContent: 'center', height: 200 }}>
+            <Aura size={220} />
+            <Mascot mood="praise" size={160} />
+          </Animated.View>
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <Text v="hero" num>{doneMin}분</Text>
+            <Text v="label" c={color.inkSub}>집중했어요</Text>
+          </View>
+          <Quote line={lineOf('afterFocus')} label="집중 끝" />
         </View>
         <Button kind="dark" title="홈으로" onPress={() => router.back()} />
       </SafeAreaView>
     );
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.focus, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
+      <Backdrop />
       <View style={{ flexDirection: 'row', gap: space.s }}>
         {nLocked > 0 ? <Chip tone="dark" text={`앱 ${nLocked}개 잠금 중`} /> : null}
         {dnd && canHoldNotifications() && !askMore ? <Chip tone="good" text="알림 보류 중" /> : null}
@@ -78,10 +87,11 @@ export default function Focus() {
         <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
           <Svg width={D} height={D} style={{ position: 'absolute' }}>
             <Circle cx={RC} cy={RC} r={RC} fill={color.surface} />
-            <Path d={wedgePath(RC, RC, RC - 6, 1 - p)} fill={color.good} />
-            <Circle cx={RC} cy={RC} r={INNER} fill={color.surface} />
+            <Path d={wedgePath(RC, RC, RC - 6, 1 - p)} fill={color.accent} />
+            <Circle cx={RC} cy={RC} r={INNER} fill={color.bg} />
           </Svg>
-          <Mascot mood="focus" size={88} />
+          <Aura size={INNER * 2} strength={0.3} />
+          <Mascot mood="focus" size={120} />
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
           <Text v="label" c={color.inkSub}>남은 시간</Text>
@@ -97,8 +107,8 @@ export default function Focus() {
         {askMore ? null : (<>
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {SCENES.map((x) => (
-            <Press key={x} label={`장면 ${x}`} onPress={() => setSoundPrefs({ scene: x })} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.accent : color.surface }}>
-              <Text v="label" c={scene === x ? color.onAccent : color.ink}>{x}</Text>
+            <Press key={x} label={`장면 ${x}`} onPress={() => setSoundPrefs({ scene: x })} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: scene === x ? color.ink : color.surface }}>
+              <Text v="label" c={scene === x ? color.bg : color.ink}>{x}</Text>
             </Press>
           ))}
         </View>

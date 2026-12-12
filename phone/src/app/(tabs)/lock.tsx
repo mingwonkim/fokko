@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { BookOpen, ChevronRight, Hourglass, Moon, Plus, Timer } from 'lucide-react-native';
-import { Card, Chip, Press, Row, Screen, Section, Text } from '@/ui/kit';
+import { Card, Chip, Press, Row, Screen, Section, Text, Toggle } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
 import { iosScreenTime } from '@/data/screentime';
@@ -16,7 +16,7 @@ function DayStrip({ start, end }: { start: number; end: number }) {
   const segs = s < e ? [[s, e]] : [[s, 24], [0, e]];
   return (
     <View style={{ height: 8, borderRadius: 4, backgroundColor: color.surfaceMuted, overflow: 'hidden' }}>
-      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: color.accent }} />)}
+      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: color.ink }} />)}
     </View>
   );
 }
@@ -46,7 +46,7 @@ export default function LockTab() {
 
       <Press onPress={() => router.push('/sleep')} label="잠 지키기">
         <Card tone={sleep.on ? 'surface' : 'muted'} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <Moon size={20} color={sleep.on ? color.accent : color.inkSub} />
+          <Moon size={20} color={sleep.on ? color.ink : color.inkSub} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text v="bodyStrong">잠 지키기{sleep.on ? '' : ' · 꺼짐'}</Text>
             <Text v="label" num c={color.inkSub}>{sleep.on ? `${fmtTime(sleep.bedMin)} 취침 · ${fmtTime(sleep.wakeMin)} 기상 · 1시간 전부터 잠금` : '자기 전 한 시간, 폰 내려놓기'}</Text>
@@ -64,14 +64,14 @@ export default function LockTab() {
                   <Text v="bodyStrong" c={s.on ? color.ink : color.inkFaint}>{s.name}{s.on ? '' : ' · 꺼짐'}</Text>
                   <Text v="label" num c={color.inkSub}>{fmtTime(s.startMin)} → {fmtTime(s.endMin)}</Text>
                 </View>
-                <Switch accessibilityLabel={`${s.name} 켜기`} value={s.on} onValueChange={(on) => (s.id === SLEEP_ID && sleep.on ? updateSleep({ on }) : updateSettings({ schedules: schedules.map((x) => (x.id === s.id ? { ...x, on } : x)) }))} trackColor={{ true: color.accent, false: color.line }} thumbColor="#fff" />
+                <Toggle label={`${s.name} 켜기`} value={s.on} onChange={(on) => (s.id === SLEEP_ID && sleep.on ? updateSleep({ on }) : updateSettings({ schedules: schedules.map((x) => (x.id === s.id ? { ...x, on } : x)) }))} />
               </View>
               <View style={{ gap: space.m, opacity: s.on ? 1 : 0.4 }}>
                 <DayStrip start={s.startMin} end={s.endMin} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {DAYS.map((d, i) => (
                     <View key={d} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.ink : color.surfaceMuted }}>
-                      <Text v="caption" c={s.days.includes(i) ? color.onDark : color.inkFaint}>{d}</Text>
+                      <Text v="caption" c={s.days.includes(i) ? color.bg : color.inkFaint}>{d}</Text>
                     </View>
                   ))}
                 </View>

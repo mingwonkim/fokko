@@ -1,41 +1,46 @@
 // 디자인 토큰 — 화면 코드에 색·크기 하드코딩 금지(프로젝트 규칙과 같은 원칙).
-// 값은 docs/v4/app-design-spec.md 3절(astra 설계서) 기준. 강조색은 민트 하나.
 import type { MascotState } from '@/domain/rules';
 
+// 색은 docs/v4/design/app-design-spec.md 4절(astra 12/13) — 앱 아이콘(남색 #1B2342 + 빨강 오라)과 같은 다크 남색.
+// 빨강(accent)은 '집중 실행'에만: 집중 시작 버튼·집중 무대. 주의·한계는 warn(황색), 완료는 흰 체크. 작은 글자에 accent 금지(accentInk 사용).
 export const color = {
-  bg: '#F3F8F6',
-  surface: '#FFFFFF',
-  surfaceMuted: '#DCE8E2',
-  ink: '#1F302B',
-  inkSub: '#52685E',
-  inkFaint: '#71877D',
-  line: '#DCE8E2',
-  accent: '#246454',
-  accentInk: '#1B4C40',
-  accentSoft: '#DDEFE7',
+  bg: '#141A2E',
+  surface: '#1B2342',
+  surfaceMuted: '#29324D',
+  ink: '#F7F8FC',
+  inkSub: '#C3CADD',
+  inkFaint: '#A4AEC6',
+  line: '#78849E',
+  hair: '#2C3553', // 목록 구분선(장식용, 대비 요구 없음)
+  accent: '#D81E2C',
+  accentInk: '#FFADB4',
+  accentSoft: '#3A2538',
   onAccent: '#FFFFFF',
-  good: '#246454',
-  goodSoft: '#DDEFE7',
-  warn: '#C27A12',
-  warnSoft: '#FFF1DB',
-  dark: '#1F302B',
-  onDark: '#FFFFFF',
-  scrim: 'rgba(31,48,43,0.45)',
+  good: '#D5DAE6',
+  goodSoft: '#28334B',
+  warn: '#F3C478',
+  warnSoft: '#3B3024',
+  dark: '#101528',
+  onDark: '#F7F8FC',
+  scrim: '#00000099',
+  aura: '#D81E2C', // 토끼 뒤 오라(불투명도 ≤ .22, 글자 뒤 금지)
+  bokeh: '#5D6FA8', // 배경 심도 흐린 빛
 } as const;
 
 export const stateTint: Record<MascotState, string> = {
-  clear: '#E3F4EA',
-  wobbly: '#EAF1ED',
-  dizzy: '#EDF0EE',
-  reeling: '#E1E7E4',
-  focus: '#E4F5ED',
-  praise: '#E3F4EA',
+  clear: '#1B2342',
+  wobbly: '#222A45',
+  dizzy: '#29304A',
+  reeling: '#30344A',
+  focus: '#1B2342',
+  praise: '#28334B',
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 24, xxxl: 32, gutter: 20 } as const;
-export const radius = { s: 12, m: 20, l: 24, xl: 32, pill: 999 } as const;
+export const radius = { s: 12, m: 20, l: 24, xl: 32, pill: 999 } as const; // 입력·버튼 12, 카드 20, 시트 24
 
 export const type = {
+  quote: { fontSize: 26, lineHeight: 36, fontWeight: '700' as const, letterSpacing: -0.6 }, // 하루 한마디(홈 주인공)
   hero: { fontSize: 48, lineHeight: 56, fontWeight: '700' as const, letterSpacing: -1 },
   title: { fontSize: 28, lineHeight: 36, fontWeight: '700' as const, letterSpacing: -0.6 },
   heading: { fontSize: 20, lineHeight: 28, fontWeight: '700' as const, letterSpacing: -0.3 },
@@ -48,8 +53,8 @@ export const type = {
 export const size = { tabBar: 64, button: 56, row: 56, touch: 48 } as const;
 
 export const motion = {
-  press: { damping: 18, stiffness: 320 },
-  sheet: { damping: 22, stiffness: 220 },
-  pressScale: 0.97,
+  press: { damping: 24, stiffness: 320 },
+  sheet: { damping: 28, stiffness: 240, overshootClamping: true },
+  pressScale: 0.98,
 } as const;
 
