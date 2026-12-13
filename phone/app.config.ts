@@ -23,7 +23,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     // react-native-device-activity 가 targets/ 의 확장을 모두 붙인다(사파리 확장 포함, @kingstinct/expo-apple-targets).
     plugins: [
       ...(config.plugins ?? []),
-      ['react-native-device-activity', { appleTeamId: 'QZ366AK4NB', appGroup }],
+      // targets/ 는 저장소에 있는 것을 쓴다(라이브러리가 prebuild 마다 자기 원본으로 덮어써 감시 확장 출시 번들 설정이 지워짐)
+      ['react-native-device-activity', { appleTeamId: 'QZ366AK4NB', appGroup, copyToTargetFolder: false }],
       './plugins/withAppIntent',
       './plugins/withNoGwpAsan',
       ...(dev ? [] : ['./plugins/withNoPush']),
