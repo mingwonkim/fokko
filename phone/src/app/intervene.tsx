@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { TextInput, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Aura, Backdrop, Button, Text } from '@/ui/kit';
+import { Button, Text } from '@/ui/kit';
 import { color, radius, space, stateTint, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { PEEKS_PER_DAY } from '@/domain/rules';
@@ -32,14 +32,11 @@ export default function Intervene() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.wobbly, padding: space.gutter }}>
-      <Backdrop />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingTop: space.xxxl }}>
-        {/* 숨 원(설계서 5절: .82↔1, 4초씩): 남색 빛 + 얇은 테두리. 빨강은 쓰지 않는다 */}
-        <View style={{ width: 240, height: 240, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View style={[{ position: 'absolute', width: 240, height: 240, borderRadius: 120, borderWidth: 3, borderColor: color.inkFaint, alignItems: 'center', justifyContent: 'center' }, ring]}>
-            <Aura size={240} tint={color.bokeh} strength={0.55} />
-          </Animated.View>
-          <View style={{ zIndex: 1 }}><Mascot mood={phase === 'ask' ? 'ask' : 'wobbly'} size={144} /></View>
+        {/* 숨 원(.82↔1, 4초씩): 얇은 흰 테두리만. 빨강·후광은 쓰지 않는다 */}
+        <View style={{ width: 280, height: 280, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={[{ position: 'absolute', width: 280, height: 280, borderRadius: 140, borderWidth: 4, borderColor: color.ink, opacity: 0.4 }, ring]} />
+          <View style={{ zIndex: 1 }}><Mascot mood={phase === 'ask' ? 'ask' : 'wobbly'} size={160} /></View>
         </View>
         {phase === 'breathe' ? (
           <Animated.View key={String(inhale)} entering={FadeIn.duration(400)} style={{ alignItems: 'center', gap: 6 }}>
@@ -64,7 +61,7 @@ export default function Intervene() {
           <Button kind="dark" title="그만둘래" onPress={() => router.back()} />
           <Button kind="ghost" title="15분만 열기" disabled={!!last && code !== LAST_CODE} onPress={() => router.back()} />
         </Animated.View>
-      ) : <View style={{ height: 128 }} />}
+      ) : <View style={{ height: 128, justifyContent: 'flex-end', paddingBottom: space.xl }}><Text v="caption" c={color.inkFaint} center>숨 한 번 쉬고 나면 고를 수 있어요</Text></View>}
     </SafeAreaView>
   );
 }

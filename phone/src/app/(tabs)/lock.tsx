@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { BookOpen, ChevronRight, Hourglass, Moon, Plus, Timer } from 'lucide-react-native';
+import { BookOpen, ChevronRight, Hourglass, Moon, Plus } from 'lucide-react-native';
 import { Card, Chip, Press, Row, Screen, Section, Text, Toggle } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
@@ -15,8 +15,8 @@ function DayStrip({ start, end }: { start: number; end: number }) {
   const s = start / 60, e = end / 60;
   const segs = s < e ? [[s, e]] : [[s, 24], [0, e]];
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: color.surfaceMuted, overflow: 'hidden' }}>
-      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: color.ink }} />)}
+    <View style={{ height: 4, borderRadius: 2, backgroundColor: color.track, overflow: 'hidden' }}>
+      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: color.inkSub }} />)}
     </View>
   );
 }
@@ -28,34 +28,35 @@ export default function LockTab() {
   const iosStudy = iosPicked.study ?? 0;
   return (
     <Screen>
-      <Text v="title">잠금</Text>
+      <Text v="title" style={{ paddingTop: space.l }}>잠금</Text>
 
       <AccessibilityCard />
 
-      <Press onPress={() => router.push('/limit')} label="하루 한계 바꾸기">
-        <Card style={{ gap: space.s }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-            <Hourglass size={18} color={color.inkSub} />
-            <Text v="label" c={color.inkSub} style={{ flex: 1 }}>하루 한계</Text>
-            <ChevronRight size={18} color={color.inkFaint} />
+      <Card style={{ paddingVertical: space.xs }}>
+        <Press onPress={() => router.push('/limit')} label="하루 한계 바꾸기">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 72, borderBottomWidth: 1, borderBottomColor: color.hair }}>
+            <Hourglass size={20} color={color.iconDim} strokeWidth={1.75} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text v="caption" c={color.inkSub}>하루 한계</Text>
+              <Text v="title" num>{formatMinutes(limitMin)}</Text>
+            </View>
+            <ChevronRight size={18} color={color.iconDim} />
           </View>
-          <Text v="title" num>{formatMinutes(limitMin)}</Text>
-          <Text v="label" c={color.inkSub}>넘으면 자정까지 잠긴 앱이 안 열려요</Text>
-        </Card>
-      </Press>
-
-      <Press onPress={() => router.push('/sleep')} label="잠 지키기">
-        <Card tone={sleep.on ? 'surface' : 'muted'} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <Moon size={20} color={sleep.on ? color.ink : color.inkSub} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text v="bodyStrong">잠 지키기{sleep.on ? '' : ' · 꺼짐'}</Text>
-            <Text v="label" num c={color.inkSub}>{sleep.on ? `${fmtTime(sleep.bedMin)} 취침 · ${fmtTime(sleep.wakeMin)} 기상 · 1시간 전부터 잠금` : '자기 전 한 시간, 폰 내려놓기'}</Text>
+        </Press>
+        <Press onPress={() => router.push('/sleep')} label="잠 지키기">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64 }}>
+            <Moon size={20} color={sleep.on ? color.ink : color.iconDim} strokeWidth={1.75} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text v="bodyStrong">잠 지키기{sleep.on ? '' : ' · 꺼짐'}</Text>
+              <Text v="caption" num c={color.inkSub}>{sleep.on ? `${fmtTime(sleep.bedMin)} 취침 · ${fmtTime(sleep.wakeMin)} 기상 · 1시간 전부터 잠금` : '자기 전 한 시간, 폰 내려놓기'}</Text>
+            </View>
+            <ChevronRight size={18} color={color.iconDim} />
           </View>
-          <ChevronRight size={18} color={color.inkFaint} />
-        </Card>
-      </Press>
+        </Press>
+      </Card>
+      <Text v="caption" c={color.inkFaint} style={{ marginTop: -space.m }}>한계를 넘으면 자정까지 잠긴 앱이 안 열려요. 집중 타이머가 도는 동안에도 모두 잠겨요.</Text>
 
-      <Section title="잠금 시간" action={<Press onPress={() => router.push('/schedule')} label="잠금 시간 추가"><Plus size={22} color={color.ink} /></Press>}>
+      <Section title="잠금 시간">
         {schedules.map((s) => (
           <Press key={s.id} onPress={() => (s.id === SLEEP_ID && sleep.on ? router.push('/sleep') : router.push({ pathname: '/schedule', params: { id: s.id } }))} label={s.name}>
             <Card style={{ gap: space.m }}>
@@ -70,8 +71,8 @@ export default function LockTab() {
                 <DayStrip start={s.startMin} end={s.endMin} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {DAYS.map((d, i) => (
-                    <View key={d} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.ink : color.surfaceMuted }}>
-                      <Text v="caption" c={s.days.includes(i) ? color.bg : color.inkFaint}>{d}</Text>
+                    <View key={d} style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.line : 'transparent' }}>
+                      <Text v="caption" c={s.days.includes(i) ? color.ink : color.inkFaint} style={s.days.includes(i) ? { fontWeight: '700' } : undefined}>{d}</Text>
                     </View>
                   ))}
                 </View>
@@ -80,8 +81,9 @@ export default function LockTab() {
           </Press>
         ))}
         <Press onPress={() => router.push('/schedule')} label="잠금 시간 추가">
-          <View style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.line, borderRadius: radius.l, padding: space.xl }}>
-            <Text v="label" c={color.inkFaint}>예: 시험 전날 밤 10시부터 잠그기</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 52, paddingHorizontal: space.xl, borderRadius: radius.m, backgroundColor: color.surface }}>
+            <Plus size={18} color={color.ink} strokeWidth={2} />
+            <Text v="bodyStrong" style={{ fontSize: 15 }}>잠금 시간 추가</Text>
           </View>
         </Press>
       </Section>
@@ -100,7 +102,7 @@ export default function LockTab() {
         <Press onPress={() => (iosScreenTime ? router.push({ pathname: '/ios-pick', params: { id: 'study' } }) : router.push('/study-apps'))} label="공부 앱 고르기">
           <Card style={{ gap: space.m }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-              <BookOpen size={18} color={color.good} />
+              <BookOpen size={18} color={color.iconDim} strokeWidth={1.75} />
               <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{iosScreenTime ? '잠그지 않아요' : '시간도 안 세고, 잠그지도 않아요'}</Text>
               <ChevronRight size={18} color={color.inkFaint} />
             </View>
@@ -112,10 +114,6 @@ export default function LockTab() {
         </Press>
       </Section>
 
-      <Card  style={{ flexDirection: 'row', gap: space.m, alignItems: 'center' }}>
-        <Timer size={20} color={color.inkSub} />
-        <Text v="label" c={color.inkSub} style={{ flex: 1 }}>집중 타이머가 도는 동안엔 잠글 앱이 모두 잠겨요</Text>
-      </Card>
     </Screen>
   );
 }

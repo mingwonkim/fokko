@@ -18,15 +18,15 @@ type Warm = 'now' | 'move' | 'walk';
 function Field({ label, value, onChange, placeholder, examples, prefix }: { label: string; value: string; onChange: (v: string) => void; placeholder: string; examples: string[]; prefix?: string }) {
   return (
     <View style={{ gap: space.s }}>
-      <Text v="label" c={color.inkSub}>{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: size.row, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.bg, borderWidth: 1, borderColor: color.line }}>
+      <Text v="caption" c={color.inkSub}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 52, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
         {prefix ? <Text v="bodyStrong" c={color.inkSub}>{prefix}</Text> : null}
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
       </View>
       {examples.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
         {examples.map((e) => (
           <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.ink : color.surfaceMuted }}>
-            <Text v="caption" c={value === e ? color.bg : color.inkSub}>{e}</Text>
+            <Text v="caption" c={value === e ? color.bg : color.ink}>{e}</Text>
           </Press>
         ))}
       </View> : null}
@@ -39,9 +39,9 @@ function Seg<T extends string | number>({ items, value, onChange }: { items: { v
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {items.map((i) => (
         <View key={String(i.v)} style={{ flex: 1 }}>
-          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 44, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.ink : 'transparent' }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.line : 'transparent' }}>
             {i.icon}
-            <Text v="label" c={value === i.v ? color.bg : color.inkSub}>{i.t}</Text>
+            <Text v="label" c={value === i.v ? color.ink : color.inkSub} style={value === i.v ? { fontWeight: '600' } : undefined}>{i.t}</Text>
           </Press>
         </View>
       ))}
@@ -65,6 +65,7 @@ export default function FocusStart() {
   const [ifThen, setIfThen] = useState(s.ifThen);
   const [warm, setWarm] = useState<Warm>('now');
   const [away, setAway] = useState(false);
+  const [showIf, setShowIf] = useState(!!s.ifThen);
   const hold = useHoldAccess();
 
   const go = (trial: boolean) => {
@@ -80,29 +81,29 @@ export default function FocusStart() {
         <View style={{ flex: 2 }}><Button kind="primary" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · ${s.focusLen}분`} icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />} onPress={() => go(false)} /></View>
         <View style={{ flex: 1 }}><Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} /></View>
       </View>
-      <Text v="caption" c={color.inkFaint} center>{`'딱 ${TRIAL_MIN}분만'은 ${TRIAL_MIN}분 뒤에 더 할지 물어봐요`}</Text>
     </>}>
       <TopBar title="집중 준비" onBack={() => router.back()} />
-      <View style={{ paddingVertical: space.m }}><Quote line={lineOf('beforeFocus')} label="집중 전" v="heading" /></View>
+      <Quote line={lineOf('beforeFocus')} label="집중 전" v="label" c={color.inkSub} />
 
-      <Card style={{ gap: space.xl }}>
+      <View style={{ gap: space.xxl }}>
         <Field label="무엇을" value={task} onChange={setTask} placeholder="과목·과제 하나" examples={[]} />
         <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
-        <Field label="폰을 집고 싶으면" prefix="→" value={ifThen} onChange={setIfThen} placeholder="대신 할 일 한 가지" examples={IFTHEN_EX} />
-      </Card>
+        {showIf ? <Field label="폰을 집고 싶으면" prefix="→" value={ifThen} onChange={setIfThen} placeholder="대신 할 일 한 가지" examples={IFTHEN_EX} />
+          : <Press label="폰을 집고 싶을 때 대신 할 일 정하기" onPress={() => setShowIf(true)} style={{ height: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text v="caption" c={color.inkSub}>+ 폰을 집고 싶을 때 대신 할 일 정하기</Text></Press>}
+      </View>
 
       <View style={{ gap: space.s }}>
-        <Text v="label" c={color.inkSub}>얼마나</Text>
+        <Text v="caption" c={color.inkSub}>얼마나</Text>
         <Seg items={FOCUS_LENGTHS.map((m) => ({ v: m, t: `${m}분` }))} value={s.focusLen} onChange={(focusLen) => updateSettings({ focusLen })} />
       </View>
 
       <View style={{ gap: space.s }}>
-        <Text v="label" c={color.inkSub}>시동 걸기</Text>
+        <Text v="caption" c={color.inkSub}>시동 걸기</Text>
         <Seg<Warm>
           items={[
             { v: 'now', t: '바로' },
-            { v: 'move', t: '몸 풀기', icon: <Footprints size={16} color={warm === 'move' ? color.bg : color.inkSub} /> },
-            { v: 'walk', t: '산책', icon: <Trees size={16} color={warm === 'walk' ? color.bg : color.inkSub} /> },
+            { v: 'move', t: '몸 풀기', icon: <Footprints size={16} color={warm === 'move' ? color.ink : color.inkSub} /> },
+            { v: 'walk', t: '산책', icon: <Trees size={16} color={warm === 'walk' ? color.ink : color.inkSub} /> },
           ]}
           value={warm}
           onChange={setWarm}
@@ -112,7 +113,7 @@ export default function FocusStart() {
 
       <Card style={{ paddingVertical: space.xs }}>
         <Press label="폰을 다른 방이나 가방에 두기" onPress={() => setAway(!away)}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, borderBottomWidth: 1, borderBottomColor: color.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, borderBottomWidth: 1, borderBottomColor: color.hair }}>
             <Hand size={20} color={color.inkSub} />
             <View style={{ flex: 1 }}>
               <Text v="bodyStrong">폰은 다른 방이나 가방에</Text>

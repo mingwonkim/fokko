@@ -3,8 +3,8 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AppState, Platform, ScrollView, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
-import { Bar, Button, Card, Chip, IconButton, Press, Text, Aura } from '@/ui/kit';
+import { Check, CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
@@ -107,7 +107,7 @@ export default function Onboarding() {
       {step > 1 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 52 }}>
           <IconButton label="뒤로" onPress={() => setStep(step - 1)}><ChevronLeft size={22} color={color.ink} /></IconButton>
-          <View style={{ flex: 1 }}><Bar ratio={(step - 1) / (STEPS - 1)} h={6} fill={color.ink} /></View>
+          <View style={{ flex: 1 }}><Bar ratio={(step - 1) / (STEPS - 1)} /></View>
           {step >= 6 && step < STEPS ? <Press onPress={next} label="건너뛰기"><Text v="label" c={color.inkSub}>건너뛰기</Text></Press> : <View style={{ width: 44 }} />}
         </View>
       ) : null}
@@ -115,23 +115,23 @@ export default function Onboarding() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: space.xxl, paddingBottom: space.xl, gap: space.xl }} keyboardShouldPersistTaps="handled">
         {step === 1 && (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.l, paddingTop: space.xxxl }}>
-            <Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: 240, height: 220, alignItems: 'center', justifyContent: 'center' }}>
-              <Aura size={240} tint={color.bokeh} strength={0.45} />
-              <Mascot mood="clear" size={200} />
+            <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignItems: 'center', marginBottom: space.l }}>
+              <Mascot mood="clear" size={220} />
             </Animated.View>
-            <Text v="title" center>폰 대신 공부,{'\n'}같이 해 볼까?</Text>
+            <Text v="title" center style={{ fontSize: 30, lineHeight: 38 }}>폰 대신 공부,{'\n'}같이 해 볼까?</Text>
             <Text v="body" c={color.inkSub} center>집중 타이머와 하루 화면 시간을 한곳에서.</Text>
           </View>
         )}
         {step === 2 && (
           <>
             <Text v="title">요즘 하루에 폰을{'\n'}얼마나 봐요?</Text>
-            <View style={{ gap: space.s }}>
+            <View style={{ borderRadius: radius.m, backgroundColor: color.surface, paddingHorizontal: space.xl }}>
               {ANSWERS.map((m, i) => {
                 const on = answer === m;
                 return (
-                  <Press key={m} label={formatMinutes(m)} onPress={() => setAnswer(m)} style={{ height: 56, borderRadius: radius.m, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: on ? color.ink : color.surface }}>
-                    <Text v="bodyStrong" c={on ? color.bg : color.ink}>{i === ANSWERS.length - 1 ? '8시간 넘게' : `${formatMinutes(m)} 쯤`}</Text>
+                  <Press key={m} label={formatMinutes(m)} onPress={() => setAnswer(m)} style={{ height: 56, flexDirection: 'row', alignItems: 'center', borderBottomWidth: i === ANSWERS.length - 1 ? 0 : 1, borderBottomColor: color.hair }}>
+                    <Text v={on ? 'bodyStrong' : 'body'} c={on ? color.ink : color.inkSub} style={{ flex: 1 }}>{i === ANSWERS.length - 1 ? '8시간 넘게' : `${formatMinutes(m)} 쯤`}</Text>
+                    {on ? <Check size={20} color={color.ink} strokeWidth={2.25} /> : null}
                   </Press>
                 );
               })}

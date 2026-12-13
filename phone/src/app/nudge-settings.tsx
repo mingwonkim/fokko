@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Card, Chip, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
+import { Card, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { fmtTime, NUDGE_LEVELS, updateSettings, useSettings, type Nudges } from '@/data/settings';
@@ -29,8 +29,8 @@ function Pills<T extends number>({ values, value, fmt, onChange }: { values: rea
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {values.map((v) => (
         <View key={v} style={{ flex: 1 }}>
-          <Press label={fmt(v)} onPress={() => onChange(v)} style={{ height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? color.ink : 'transparent' }}>
-            <Text v="label" c={value === v ? color.bg : color.inkSub}>{fmt(v)}</Text>
+          <Press label={fmt(v)} onPress={() => onChange(v)} style={{ height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? color.line : 'transparent' }}>
+            <Text v="label" c={value === v ? color.ink : color.inkSub} style={value === v ? { fontWeight: '600' } : undefined}>{fmt(v)}</Text>
           </Press>
         </View>
       ))}
@@ -45,22 +45,23 @@ export default function NudgeSettings() {
   return (
     <Screen bottomInset={40}>
       <TopBar onBack={() => router.back()} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
-        <Mascot mood="ask" size={84} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text v="title">캐릭터가 말려 주기</Text>
-          <Text v="label" c={color.inkSub}>무심코 빠질 때 한 번 물어봐요. 언제든 끌 수 있어요.</Text>
+      {/* 토끼가 아래 카드 윗변에 올라선다 */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.m, marginBottom: -space.xxl - 4, zIndex: 1 }}>
+        <View style={{ flex: 1, gap: space.s, paddingBottom: space.xxl + 4 }}>
+          <Text v="title">캐릭터가{'\n'}말려 주기</Text>
+          <Text v="label" c={color.inkSub}>무심코 빠질 때 한 번 물어봐요.{'\n'}언제든 끌 수 있어요.</Text>
         </View>
+        <Mascot mood="ask" size={88} />
       </View>
       <Card style={{ paddingVertical: space.xs }}>
         {ITEMS.map((i, k) => (
-          <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, borderBottomWidth: k < ITEMS.length - 1 ? 1 : 0, borderBottomColor: color.line }}>
+          <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, paddingVertical: space.m, borderBottomWidth: k < ITEMS.length - 1 ? 1 : 0, borderBottomColor: color.hair }}>
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
                 <Text v="bodyStrong">{i.title}</Text>
-                {i.lab ? <Chip text="실험" /> : null}
+                {i.lab ? <View style={{ height: 20, paddingHorizontal: 6, borderRadius: 6, backgroundColor: color.surfaceMuted, justifyContent: 'center' }}><Text v="micro" c={color.inkSub} style={{ letterSpacing: 0 }}>실험</Text></View> : null}
               </View>
-              <Text v="label" c={color.inkSub}>{i.sub}</Text>
+              <Text v="caption" c={color.inkSub}>{i.sub}</Text>
               {i.pick && n[i.id] ? (
                 <Press label="앱 고르기" onPress={() => router.push({ pathname: '/ios-pick', params: { id: i.pick } })}>
                   <Text v="label" c={color.ink}>{iosPicked[i.pick] ? `${iosPicked[i.pick]}개 골랐어요 · 바꾸기 →` : '앱 고르기 →'}</Text>
@@ -77,7 +78,7 @@ export default function NudgeSettings() {
         ))}
       </Card>
       <View style={{ gap: space.s }}>
-        <Text v="label" c={color.inkSub}>얼마나 자주</Text>
+        <Text v="caption" c={color.inkSub}>얼마나 자주</Text>
         <Pills values={[0, 1, 2] as const} value={n.level} fmt={(v) => ['느슨하게', '보통', '엄격하게'][v]} onChange={(level) => set({ level })} />
       </View>
       {n.webtoon ? (
@@ -92,11 +93,11 @@ export default function NudgeSettings() {
           )}
         </View>
       ) : null}
-      <Card tone="muted" style={{ gap: 4 }}>
-        <Text v="label" c={color.inkSub}>{iosScreenTime ? '영상을 계속 넘기는 건 iPhone 앱 안에서는 알 수 없어요. 사파리로 보면 사파리 확장이 대신 세요.' : "'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요."}</Text>
-      </Card>
+      <View>
+        <Text v="caption" c={color.inkFaint}>{iosScreenTime ? '영상을 계속 넘기는 건 iPhone 앱 안에서는 알 수 없어요. 사파리로 보면 사파리 확장이 대신 세요.' : "'실험' 항목은 그 앱 화면에서 쇼츠·회차 화면인지만 확인해요. 본 내용은 저장하지도, 보내지도 않아요."}</Text>
+      </View>
       <View style={{ gap: space.s }}>
-        <Text v="heading">하루 한마디 알림</Text>
+        <Text v="caption" c={color.inkFaint}>하루 한마디 알림</Text>
         <Card style={{ gap: space.l }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
             <View style={{ flex: 1, gap: 2 }}>

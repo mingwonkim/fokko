@@ -10,7 +10,6 @@ import { FokkoSafari } from '../../modules/fokko-safari';
 const STEPS = [
   ['설정 › 앱 › Safari', '앱 목록 아래쪽에 있어요'],
   ['확장 프로그램 › Fokko 켜기', "아래 '모든 웹사이트'를 허용해요"],
-  ['또는 Safari 주소창 왼쪽 메뉴', '확장 프로그램 관리 › Fokko'],
 ];
 
 /** 확장이 페이지에서 마지막으로 돈 시각(초, 공유 키체인). 0 이면 아직 한 번도 안 돎. */
@@ -41,11 +40,11 @@ export function SafariSteps() {
     <Card style={{ gap: space.l }}>
       {STEPS.map(([t, s], i) => (
         <View key={t} style={{ flexDirection: 'row', gap: space.m }}>
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' }}><Text v="caption" c={color.bg}>{i + 1}</Text></View>
+          <View style={{ width: 24, height: 24, borderRadius: 12, marginTop: 1, backgroundColor: color.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}><Text v="caption" c={color.ink} style={{ fontWeight: '700' }}>{i + 1}</Text></View>
           <View style={{ flex: 1, gap: 2 }}><Text v="bodyStrong">{t}</Text><Text v="label" c={color.inkSub}>{s}</Text></View>
         </View>
       ))}
-      <Text v="caption" c={color.inkFaint}>{"'설정 앱 열기'를 누르면 설정의 Fokko 화면이 열려요. 왼쪽 위 ‹ 앱 을 눌러 Safari로 가요."}</Text>
+      <Text v="caption" c={color.inkSub}>{"다른 방법: Safari 주소창 왼쪽 메뉴 › 확장 프로그램 관리 › Fokko"}</Text>
     </Card>
   );
 }
@@ -53,9 +52,9 @@ export function SafariSteps() {
 export function SafariStatus({ lastSeen }: { lastSeen: number }) {
   if (!FokkoSafari) return null;
   return (
-    <Card tone="muted" style={{ gap: 4 }}>
+    <Card style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        {lastSeen ? <CheckCircle2 size={18} color={color.good} /> : null}
+        {lastSeen ? <CheckCircle2 size={18} color={color.ink} /> : null}
         <Text v="bodyStrong">{lastSeen ? 'Safari 확장 연결됨' : 'Safari 확장 아직 연결 안 됨'}</Text>
       </View>
       <Text v="label" c={color.inkSub}>{lastSeen ? `유튜브·웹툰 페이지에서 마지막으로 동작: ${ago(lastSeen)}` : '확장을 켜고 Safari로 유튜브를 한 번 열면 여기 표시돼요.'}</Text>

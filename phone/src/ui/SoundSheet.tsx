@@ -1,15 +1,15 @@
-// 집중 소리 고르기 — 지금 장면의 소리 · 집중 소음 · 끄기 + 볼륨(기존 앱 소리 시트와 같은 구성).
+// 집중 장면·소리 고르기 — 장면 · 지금 장면의 소리 · 집중 소음 · 끄기 + 볼륨(기존 앱 소리 시트와 같은 구성).
 import type { ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { Press, Text } from '@/ui/kit';
 import { color, radius, space } from '@/ui/tokens';
-import { LABEL, NOISES, SCENE_SOUNDS, resolveSound, setSoundPrefs, useSoundPrefs, type SoundId } from '@/audio/ambient';
+import { LABEL, NOISES, SCENES, SCENE_SOUNDS, resolveSound, setSoundPrefs, useSoundPrefs, type SoundId } from '@/audio/ambient';
 
 const VOLUMES = [0.2, 0.4, 0.6, 0.8, 1];
 
 function Pill({ text, on, onPress }: { text: string; on: boolean; onPress: () => void }) {
   return (
-    <Press label={text} onPress={onPress} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? color.ink : color.bg }}>
+    <Press label={text} onPress={onPress} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? color.ink : color.surfaceMuted }}>
       <Text v="label" c={on ? color.bg : color.ink}>{text}</Text>
     </Press>
   );
@@ -33,7 +33,13 @@ export function SoundSheet({ open, onClose }: { open: boolean; onClose: () => vo
       <View style={{ flex: 1, backgroundColor: color.scrim }}>
       <Pressable accessibilityLabel="닫기" onPress={onClose} style={{ flex: 1 }} />
       <View style={{ backgroundColor: color.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.gutter, paddingBottom: space.xxxl + space.l, gap: space.l }}>
-        <Text v="heading">집중 소리</Text>
+        <Text v="heading">장면과 소리</Text>
+        <View style={{ gap: space.s }}>
+          <Text v="caption" c={color.inkSub}>장면</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+            {SCENES.map((x) => <Pill key={x} text={x} on={p.scene === x} onPress={() => setSoundPrefs({ scene: x })} />)}
+          </View>
+        </View>
         {group(`${p.scene}의 소리`, SCENE_SOUNDS[p.scene])}
         {group('집중 소음', NOISES, <Pill text="끄기" on={p.sound === 'off'} onPress={() => setSoundPrefs({ sound: 'off' })} />)}
         <View style={{ gap: space.s }}>
@@ -43,7 +49,7 @@ export function SoundSheet({ open, onClose }: { open: boolean; onClose: () => vo
               <View key={v} style={{ flex: 1 }}>
                 <Press label={`볼륨 ${Math.round(v * 100)}%`} disabled={p.sound === 'off'} onPress={() => setSoundPrefs({ volume: v })}
                   style={{ height: 32, justifyContent: 'center' }}>
-                  <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: p.sound !== 'off' && v <= p.volume + 0.001 ? color.good : color.surfaceMuted }} />
+                  <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: p.sound !== 'off' && v <= p.volume + 0.001 ? color.ink : color.surfaceMuted }} />
                 </Press>
               </View>
             ))}

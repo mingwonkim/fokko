@@ -26,7 +26,7 @@ export function SleepWeek() {
             {nights.map((n, i) => (
               <View key={i} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <Text v="caption" num c={n.min ? color.ink : color.inkFaint}>{n.min ? n.min : '0'}</Text>
-                <View style={{ width: '100%', height: Math.max(4, (n.min / max) * 56), borderRadius: 6, backgroundColor: n.min ? color.warn : color.goodSoft }} />
+                <View style={{ width: '100%', height: Math.max(4, (n.min / max) * 56), borderRadius: 6, backgroundColor: n.min ? color.ink : color.track }} />
                 <Text v="caption" c={color.inkFaint}>{n.label}</Text>
               </View>
             ))}
@@ -36,15 +36,15 @@ export function SleepWeek() {
         )}
       </View>
 
-      <View style={{ height: 1, backgroundColor: color.line }} />
+      <View style={{ height: 1, backgroundColor: color.hair }} />
 
       <View style={{ gap: space.m }}>
         <Text v="label" c={color.inkSub}>일어난 시각 · 목표 {fmtTime(sleep.wakeMin)} ±{WAKE_OK_MIN}분</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           {wake.days.map((d, i) => (
             <View key={i} style={{ alignItems: 'center', gap: 6, width: 40 }}>
-              <View style={{ width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: d.ok ? color.good : d.min != null ? color.warnSoft : color.surfaceMuted }}>
-                {d.ok ? <Text v="caption" c={color.onAccent}>✓</Text> : null}
+              <View style={{ width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: d.ok ? color.ink : color.track }}>
+                {d.ok ? <Text v="caption" c={color.bg}>✓</Text> : null}
               </View>
               <Text v="caption" num c={d.min != null ? color.ink : color.inkFaint}>{d.min != null ? fmtTime(d.min) : d.label}</Text>
             </View>

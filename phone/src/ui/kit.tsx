@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,19 +22,26 @@ export function Text({ v = 'body', c = color.ink, style, children, center, num, 
 }
 
 export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 120, footer }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode }) {
-  const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.l }]}>{children}</View>;
+  const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.xxl }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
-      <Backdrop />
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
-      {footer ? <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: space.s, gap: space.s, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair, backgroundColor: bg }}>{footer}</SafeAreaView> : null}
+      {footer ? (
+        <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: space.l, gap: space.xs, backgroundColor: bg }}>
+          <Svg pointerEvents="none" width="100%" height={16} style={{ position: 'absolute', top: -16, left: 0, right: 0 }}>
+            <Defs><LinearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={bg} stopOpacity={0} /><Stop offset="1" stopColor={bg} stopOpacity={1} /></LinearGradient></Defs>
+            <Rect width="100%" height={16} fill="url(#ff)" />
+          </Svg>
+          {footer}
+        </SafeAreaView>
+      ) : null}
     </SafeAreaView>
   );
 }
 
 export function Card({ children, style, tone = 'surface' }: { children: ReactNode; style?: ViewStyle; tone?: 'surface' | 'muted' | 'dark' | 'accent' }) {
   const bg = { surface: color.surface, muted: color.surfaceMuted, dark: color.dark, accent: color.accentSoft }[tone];
-  return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl }, style]}>{children}</View>;
 }
 
 export function Press({ onPress, children, style, disabled, label }: { onPress?: () => void; children: ReactNode; style?: ViewStyle | ViewStyle[]; disabled?: boolean; label?: string }) {
@@ -58,15 +65,14 @@ export function Button({ title, onPress, kind = 'primary', icon, style, disabled
   const k = {
     primary: { bg: color.accent, fg: color.onAccent }, // 집중 시작 전용(빨강)
     dark: { bg: color.ink, fg: color.bg }, // 일반 주 버튼: 밝은 면 + 남색 글자
-
-    soft: { bg: color.surfaceMuted, fg: color.ink },
+    soft: { bg: color.surfaceMuted, fg: color.ink }, // 보조: 어두운 채움
     light: { bg: color.surface, fg: color.ink },
-    ghost: { bg: 'transparent', fg: color.inkSub },
-  }[kind];
+    ghost: { bg: 'transparent', fg: color.inkFaint },
+  }[kind] as { bg: string; fg: string; border?: string };
   return (
-    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, style ?? {}]}>
+    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, kind === 'ghost' ? st.ghost : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: 1, borderColor: k.border } : {}, style ?? {}]}>
       {icon}
-      <Text v="bodyStrong" c={disabled ? color.inkFaint : k.fg}>{title}</Text>
+      <Text v={kind === 'ghost' ? 'label' : 'bodyStrong'} c={disabled ? color.inkSub : k.fg} style={kind === 'ghost' ? undefined : { fontWeight: '700' }}>{title}</Text>
     </Press>
   );
 }
@@ -87,7 +93,7 @@ export function Chip({ text, tone = 'muted', icon }: { text: string; tone?: 'mut
   );
 }
 
-export function Bar({ ratio, fill = color.ink, track = color.surfaceMuted, h = 10 }: { ratio: number; fill?: string; track?: string; h?: number }) {
+export function Bar({ ratio, fill = color.ink, track = color.track, h = 4 }: { ratio: number; fill?: string; track?: string; h?: number }) {
   const w = useSharedValue(0);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -120,7 +126,7 @@ export function Section({ title, action, children }: { title: string; action?: R
   return (
     <View style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text v="heading">{title}</Text>
+        <Text v="caption" c={color.inkFaint}>{title}</Text>
         {action}
       </View>
       {children}
@@ -136,7 +142,7 @@ export function AppIcon({ glyph, bg, s = 36 }: { glyph: string; bg: string; s?: 
   );
 }
 
-export function IconButton({ children, onPress, label, bg = color.surface }: { children: ReactNode; onPress?: () => void; label: string; bg?: string }) {
+export function IconButton({ children, onPress, label, bg = 'transparent' }: { children: ReactNode; onPress?: () => void; label: string; bg?: string }) {
   return (
     <Press onPress={onPress} label={label} style={{ width: size.touch, height: size.touch, borderRadius: size.touch, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
       {children}
@@ -145,7 +151,8 @@ export function IconButton({ children, onPress, label, bg = color.surface }: { c
 }
 
 const st = StyleSheet.create({
-  button: { height: size.button, borderRadius: radius.s, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
+  ghost: { height: size.touch },
+  button: { height: size.button, borderRadius: radius.btn, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 10, height: 26, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, paddingVertical: space.m },
   rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.hair },
@@ -161,10 +168,10 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
   );
 }
 
-/** 켜기/끄기: 빨강을 쓰지 않는 스위치(켜짐 = 푸른 트랙 + 흰 손잡이, 꺼짐 = 어두운 트랙 + 회색 손잡이) */
+/** 켜기/끄기: 빨강을 쓰지 않는 스위치(켜짐 = 밝은 회청 트랙 + 흰 손잡이, 꺼짐 = 어두운 트랙 + 회색 손잡이) */
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
-    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.surfaceMuted }} thumbColor={value ? color.onAccent : color.line} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.onAccent } as object)} />
+    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.surfaceMuted }} thumbColor={value ? color.onAccent : color.inkFaint} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.onAccent } as object)} />
   );
 }
 
@@ -204,16 +211,14 @@ export function Aura({ size: s, strength = 0.22, tint = color.aura }: { size: nu
   );
 }
 
-/** 하루 한마디: 문장마다 줄을 바꿔 끊어 읽게(1~3문장 기준). 위 작은 라벨 + 짧은 밝은 선. */
+/** 하루 한마디: 문장마다 줄을 바꿔 끊어 읽게(1~3문장 기준). 위 작은 라벨. */
 export function Quote({ line, label = '오늘의 한마디', v = 'quote', c = color.ink }: { line: string; label?: string; v?: keyof typeof T; c?: string }) {
   const text = line.split(/(?<=[.!?])\s+/).join('\n');
   return (
     <View style={{ gap: space.m }} accessible accessibilityLabel={`${label}. ${line}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <View style={{ width: 16, height: 2, borderRadius: 1, backgroundColor: color.inkFaint }} />
-        <Text v="caption" c={color.inkFaint}>{label}</Text>
-      </View>
+      <Text v="micro" c={color.inkFaint}>{label}</Text>
       <Text v={v} c={c}>{text}</Text>
     </View>
   );
 }
+

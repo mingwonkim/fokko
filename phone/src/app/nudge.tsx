@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BackHandler, Platform, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown, ZoomIn } from 'react-native-reanimated';
-import { Button, Text, Quote } from '@/ui/kit';
+import { Button, Text } from '@/ui/kit';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nudges } from '@/data/fake';
@@ -48,24 +49,26 @@ export default function Nudge() {
   // iOS 는 다른 앱으로 되돌려 보낼 수 없다 → 카드만 닫는다(왼쪽 위 '◀ 앱 이름'으로 돌아감)
   const keepGoing = () => (live && Platform.OS === 'android' ? BackHandler.exitApp() : router.back());
   const stop = () => (live ? router.replace('/') : router.back());
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     // 8초 아무 동작 없으면 스스로 내려감(미리보기에서는 끔)
   }, []);
   return (
     <View style={{ flex: 1 }}>
       {live ? <View style={{ flex: 1, backgroundColor: color.bg }} /> : <FakeApp kind={kind} safari={safari === '1'} />}
-      <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.25)' }} />
-      <Animated.View entering={SlideInDown.springify().damping(20)} exiting={SlideOutDown} style={{ position: 'absolute', left: 12, right: 12, bottom: 28 }}>
-        <Animated.View entering={ZoomIn.springify().damping(10).delay(120)} style={{ position: 'absolute', top: -82, left: 24, zIndex: 1 }}><Mascot mood="worry" size={96} /></Animated.View>
-        <View style={{ backgroundColor: color.surface, borderRadius: radius.l, borderWidth: 1, borderColor: color.hair, padding: space.xl, paddingTop: space.xxl, gap: space.l }}>
-          <View style={{ gap: 4 }}>
-            <Text v="caption" c={color.inkSub}>Fokko · {n.app}</Text>
-            <Text v="heading">{n.line}</Text>
+      <View style={{ position: 'absolute', inset: 0, backgroundColor: color.scrim }} />
+      {/* 바닥에 붙은 시트(위만 둥글게) + 시트 윗변에 올라선 토끼 */}
+      <Animated.View entering={SlideInDown.springify().damping(20)} exiting={SlideOutDown} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+        <Animated.View entering={ZoomIn.springify().damping(10).delay(120)} style={{ position: 'absolute', top: -78, left: space.xxl, zIndex: 1 }}><Mascot mood="worry" size={88} /></Animated.View>
+        <View style={{ backgroundColor: color.surface, borderTopLeftRadius: radius.m, borderTopRightRadius: radius.m, padding: space.xxl, paddingTop: space.xxxl, paddingBottom: insets.bottom + space.l, gap: space.xxl }}>
+          <View style={{ gap: space.m }}>
+            <Text v="caption" c={color.inkFaint}>Fokko · {n.app}</Text>
+            <Text v="heading" style={{ fontSize: 22, lineHeight: 30 }}>{n.line}</Text>
+            <Text v="label" c={color.inkSub}>{lineOf(kind === 'afterLimit' ? 'limit' : 'beforeFocus')}</Text>
           </View>
-          <Quote line={lineOf(kind === 'afterLimit' ? 'limit' : 'beforeFocus')} label="한마디" v="label" c={color.inkSub} />
-          <View style={{ flexDirection: 'row', gap: space.s }}>
-            <View style={{ flex: 1 }}><Button kind="soft" title="계속 볼래" onPress={keepGoing} /></View>
-            <View style={{ flex: 1 }}><Button kind="dark" title="그만할래" onPress={stop} /></View>
+          <View style={{ gap: space.xs }}>
+            <Button kind="dark" title="그만할래" onPress={stop} />
+            <Button kind="ghost" title="계속 볼래" onPress={keepGoing} />
           </View>
         </View>
       </Animated.View>
