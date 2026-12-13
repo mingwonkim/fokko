@@ -73,6 +73,10 @@ export function iosNudgeCaps(shortsOn: boolean, webtoonOn: boolean, max: number)
 export type OwnedPurchase = { productId: string; state: 'pending' | 'purchased' | 'unknown' };
 export type PlusStatus = { plus: boolean; plan: Plan | null };
 
+/** 개발판(APP_VARIANT=dev 번들 com.olvis.fokko.dev)만 결제 없이 플러스를 연다(주인님 폰 시험용, 12/13). 출시 번들은 늘 false */
+export const DEV_APP_ID = 'com.olvis.fokko.dev';
+export const devPlus = (appId: string | null | undefined) => appId === DEV_APP_ID;
+
 /** 가진 구매에서 플러스 여부. 결제 대기(pending)는 아직 아님. 여러 개면 평생 > 연 > 월 */
 export function plusFromPurchases(owned: OwnedPurchase[]): PlusStatus {
   const has = (p: Plan) => owned.some((o) => o.state === 'purchased' && o.productId === PLUS_PRODUCTS[p]);

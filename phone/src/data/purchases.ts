@@ -2,7 +2,8 @@
 // 결과는 이벤트로 오므로 buy() 가 리스너를 잠깐 걸고 결과 하나를 기다린다. 무료/유료 경계는 domain/plus.
 import { Platform } from 'react-native';
 import * as IAP from 'expo-iap';
-import { pickOffer, PLUS_PRODUCTS, plusFromPurchases, type Plan, type PlusStatus } from '@/domain/plus';
+import Constants from 'expo-constants';
+import { devPlus, pickOffer, PLUS_PRODUCTS, plusFromPurchases, type Plan, type PlusStatus } from '@/domain/plus';
 
 export type PlanPrice = { label: string; amount: number | null; trial: boolean };
 export type Prices = { plans: Partial<Record<Plan, PlanPrice>>; krw: boolean };
@@ -78,6 +79,8 @@ export async function buy(plan: Plan): Promise<BuyResult> {
 
 /** 지금 가진 권한. 확인 못 하면 null(마지막 값 유지). 확인하면서 끝내지 않은 거래를 마무리한다(Android 3일 안 미확인 시 환불) */
 export async function checkPlus(): Promise<PlusStatus | null> {
+  const appId = Platform.OS === 'ios' ? Constants.expoConfig?.ios?.bundleIdentifier : Constants.expoConfig?.android?.package;
+  if (devPlus(appId)) return { plus: true, plan: 'lifetime' };
   if (!(await connect())) return null;
   try {
     const owned = await IAP.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });

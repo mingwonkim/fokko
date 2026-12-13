@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyFreeLimits, canUse, dayKey, fallbackKrw, iosNudgeCaps, launchSale, LAUNCH_SALE, lockLimit, nudgeAllowed, perMonth, pickOffer, PLUS_PRODUCTS, plusFromPurchases, yearlySavingPct } from './plus.ts';
+import { applyFreeLimits, canUse, dayKey, devPlus, fallbackKrw, iosNudgeCaps, launchSale, LAUNCH_SALE, lockLimit, nudgeAllowed, perMonth, pickOffer, PLUS_PRODUCTS, plusFromPurchases, yearlySavingPct } from './plus.ts';
 
 const nudges = { appHopping: true, videoSkipping: true, shortsReels: true, webtoon: true, level: 1 };
 
@@ -85,4 +85,12 @@ test('연 구독이 가장 이득: 월 3,900 × 12 대비 % 와 한 달 값', ()
   assert.equal(yearlySavingPct(3900, 50000), null);
   assert.equal(perMonth(24000, true), 2000);
   assert.equal(perMonth(19.99, false), 1.66);
+});
+
+test('플러스 무료 개방은 개발판 번들만, 출시 번들은 결제로만', () => {
+  assert.equal(devPlus('com.olvis.fokko.dev'), true);
+  assert.equal(devPlus('com.looinlabs.focusone'), false); // iOS 출시
+  assert.equal(devPlus('com.looinlabs.fokko'), false); // Android 출시
+  assert.equal(devPlus(undefined), false);
+  assert.equal(devPlus(null), false);
 });
