@@ -1,5 +1,5 @@
 // Play 그래픽 이미지(1024×500) 시안. 실행: node docs/v4/release/feature-graphic/make.mjs
-// 그림은 기존 자산만 쓴다: 토끼 = docs/v4/rabbit/rabbit-main.png(6차 1번 원본, 배경만 지움), 마당 = phone/src/ui/Yard.tsx 낮 장면.
+// 그림은 기존 자산만 쓴다: 토끼 = docs/v4/rabbit/states/rabbit-focus.png(확정 상태 '집중' — 다리 바퀴 달리기), 마당 = phone/src/ui/Yard.tsx 낮 장면.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'fg-'));
 
 // 토끼: 투명 여백만 잘라 낸다(키우지 않음, 원본 1080px).
 const trimmed = join(tmp, 'rabbit.png');
-execFileSync('magick', [join(root, 'docs/v4/rabbit/rabbit-main.png'), '-trim', '+repage', trimmed]);
+execFileSync('magick', [join(root, 'docs/v4/rabbit/states/rabbit-focus.png'), '-trim', '+repage', trimmed]);
 const [rw, rh] = execFileSync('magick', ['identify', '-format', '%w %h', trimmed]).toString().split(' ').map(Number);
 const rabbitURI = 'data:image/png;base64,' + readFileSync(trimmed).toString('base64');
 /** 발바닥 가운데(cx, footY) 기준으로 높이 h 토끼 */
@@ -44,7 +44,7 @@ const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
   <path d="M-30 30 v170" stroke="${OL}" stroke-width="${16 + SW}" stroke-linecap="round"/><path d="M-30 30 v170" stroke="${D.trunk}" stroke-width="11"/>
   <circle cx="0" cy="0" r="62" fill="${D.tree}" stroke="${OL}" stroke-width="${SW / s}"/><circle cx="-64" cy="46" r="34" fill="${D.tree}" stroke="${OL}" stroke-width="${SW / s}"/></g>`;
 /** 발밑 그림자: 토끼 발 가운데(cx는 rabbit()과 같은 기준) */
-const shadow = (cx, y, fill = '#7FA872') => `<ellipse cx="${cx - 20}" cy="${y}" rx="105" ry="13" fill="${fill}"/>`;
+const shadow = (cx, y, fill = '#7FA872') => `<ellipse cx="${cx - 40}" cy="${y}" rx="95" ry="13" fill="${fill}"/>`;
 
 // A · 마당 파노라마: 앱 홈 낮 마당을 가로로 펼침, 왼쪽 하늘에 이름.
 const A = `
@@ -52,11 +52,11 @@ const A = `
   <circle cx="850" cy="85" r="32" fill="${D.sun}" stroke="${OL}" stroke-width="${SW}"/>
   <path d="M0 360 Q220 318 470 350 T1024 336 V${H} H0Z" fill="${D.far}" stroke="${OL}" stroke-width="${SW}"/>
   ${tree(950, 278, 0.9)}
-  ${fence(765, 410, 5, 1.35)}
+  ${fence(300, 404, 3, 1.35)}
   <path d="M0 410 Q260 388 520 406 T1024 400 V${H} H0Z" fill="${D.grass}" stroke="${OL}" stroke-width="${SW}"/>
-  ${shadow(660, 462)}
-  ${tuft(70, 472)}${flower(300, 456, RED)}${flower(905, 466, RED)}
-  ${rabbit(660, 470, 400)}
+  ${shadow(645, 462)}
+  ${tuft(70, 472)}${flower(250, 458, RED)}${flower(905, 466, RED)}
+  ${rabbit(645, 470, 390)}
   <text x="88" y="252" ${FONT} font-size="122" fill="${NAVY}" letter-spacing="-2.5">Fokko</text>`;
 
 // B · 파스텔 칸(FILL): 마당 하늘 위 분홍 칸 하나, 토끼가 칸 위로 솟음.
@@ -64,8 +64,8 @@ const B = `
   <rect width="${W}" height="${H}" fill="${D.sky}"/>
   <rect x="64" y="174" width="896" height="264" rx="40" fill="${pastel.blushEdge}"/>
   <rect x="64" y="170" width="896" height="264" rx="40" fill="${pastel.blush}"/>
-  ${shadow(760, 402, pastel.blushEdge)}
-  ${rabbit(760, 410, 380)}
+  ${shadow(720, 402, pastel.blushEdge)}
+  ${rabbit(720, 410, 380)}
   <text x="120" y="334" ${FONT} font-size="120" fill="${NAVY}" letter-spacing="-2.5">Fokko</text>
   <rect x="126" y="360" width="90" height="10" rx="5" fill="${RED}"/>`;
 
@@ -81,11 +81,10 @@ const C = `
   ${pin(150, 88)}${pin(438, 84)}
   <path d="M0 382 Q260 344 520 372 T1024 358 V${H} H0Z" fill="${D.far}" stroke="${OL}" stroke-width="${SW}"/>
   ${tree(130, 348, 0.8)}
-  ${fence(820, 428, 5, 1.35)}
   <path d="M0 428 Q300 410 560 424 T1024 418 V${H} H0Z" fill="${D.grass}" stroke="${OL}" stroke-width="${SW}"/>
-  ${shadow(700, 466)}
+  ${shadow(705, 466)}
   ${tuft(330, 474)}${flower(200, 462)}${flower(945, 470)}
-  ${rabbit(700, 474, 430)}`;
+  ${rabbit(705, 474, 365)}`;
 
 for (const [name, body] of Object.entries({ A, B, C })) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
