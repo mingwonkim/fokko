@@ -58,11 +58,11 @@ function PermStep({ Icon, title, body, done, note }: { Icon: typeof Smartphone; 
 }
 const ANSWERS = [120, 180, 240, 300, 360, 480];
 
-export default function Onboarding() {
-  const params = useLocalSearchParams<{ step?: string }>();
 // 단계마다 주제 색 바탕(시작·한계=하늘, 권한·잠글 앱=보라, 공부 앱=민트, 말려 주기=노랑)
 const STEP_BG: Record<number, string> = { 1: pastel.sky.bg, 3: pastel.sky.bg, 4: pastel.lilac.bg, 5: pastel.lilac.bg, 6: pastel.lilac.bg, 7: pastel.mint.bg, 8: pastel.butter.bg };
 
+export default function Onboarding() {
+  const params = useLocalSearchParams<{ step?: string }>();
   const [step, setStep] = useState(Number(params.step ?? 1));
   const [answer, setAnswer] = useState(240);
   const [perm, recheck] = usePermissions();
@@ -162,7 +162,7 @@ const STEP_BG: Record<number, string> = { 1: pastel.sky.bg, 3: pastel.sky.bg, 4:
         {step === 4 && iosScreenTime && <PermStep Icon={Smartphone} title={'시간을 재고 잠그려면\n스크린 타임이 필요해요'} body="뜨는 창에서 '계속'을 누르고 Face ID 또는 암호로 확인해요. 어떤 앱을 얼마나 썼는지는 이 폰 안에서만 보여요." done={perm.usage} note="iPhone 숫자는 15~30분 단위 어림값이에요. 허용 안 하면 시간도 못 재고 잠그지도 못해요." />}
         {step === 4 && !iosScreenTime && <PermStep Icon={Smartphone} title={'화면 시간을 재려면\n사용 정보 접근이 필요해요'} body="열리는 설정 화면에서 Fokko를 찾아 허용하고 돌아오면 돼요. 어떤 앱을 몇 분 썼는지만 세요." done={perm.usage} note="허용 안 해도 쓸 수 있지만, 사용 시간이 0으로 보이고 하루 한계로는 잠기지 않아요. 기록은 이 폰 안에만 있어요." />}
         {step === 5 && iosScreenTime && <PermStep Icon={ShieldCheck} title={'측정할 앱으로\n‘모든 앱’을 골라요'} body="하루 화면 시간과 한계를 이 범위로 재요. 다음 화면 맨 위 '모든 앱 및 카테고리'를 체크해 주세요." done={perm.a11y} note={perm.usage ? '나중에 홈에서도 고를 수 있어요.' : '스크린 타임을 허용하지 않아서 이 단계는 건너뛰어요.'} />}
-        {step === 5 && !iosScreenTime && <PermStep Icon={ShieldCheck} title={'앱을 잠그려면\n‘Fokko 앱 잠금’을 켜 주세요'} body="설정 › 접근성 › 설치된 앱 › Fokko 앱 잠금. 잠긴 앱이 열리면 Fokko가 앞에 나와요." done={perm.a11y} note={Platform.OS === 'ios' ? "iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요." : '앞에 뜬 앱 이름을 봐요. 허용 안 하면 시간은 재지만 잠그지는 못해요.'} />}
+        {step === 5 && !iosScreenTime && <PermStep Icon={ShieldCheck} title={'앱을 잠그려면\n‘Fokko 앱 잠금’을 켜 주세요'} body="잠긴 앱이 열리면 Fokko가 앞에 나와요. 그러려고 접근성 서비스로 지금 열린 앱 이름을 확인하고, 말려 주기를 켜면 유튜브·인스타·웹툰 화면이 쇼츠·릴스·회차 화면인지 화면 내용 일부를 읽어요." done={perm.a11y} note={Platform.OS === 'ios' ? "iPhone은 이 단계 대신 '측정할 앱: 모든 앱'을 골라요." : '읽은 내용은 저장하거나 폰 밖으로 보내지 않아요. 설정 › 접근성 › 설치된 앱 › Fokko 앱 잠금에서 켜요. 허용 안 하면 시간은 재지만 잠그지는 못해요.'} />}
         {step === 6 && (
           <>
             <Text v="title">자꾸 손이 가는 앱을{'\n'}골라요</Text>
@@ -221,7 +221,7 @@ const STEP_BG: Record<number, string> = { 1: pastel.sky.bg, 3: pastel.sky.bg, 4:
           </>
         ) : permStep && !permStep.done ? (
           <>
-            <Button kind="dark" title="허용하러 가기" onPress={permStep.go} />
+            <Button kind="dark" title={step === 5 && !iosScreenTime ? '동의하고 켜러 가기' : '허용하러 가기'} onPress={permStep.go} />
             <Button kind="ghost" title="나중에 할게요" onPress={next} />
           </>
         ) : (
