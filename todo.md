@@ -440,3 +440,7 @@
 - [x] 앱 색 추가(파스텔) — 주인님 '비교 없이 출시본으로' → Fable FILL 채택·6개 지적 반영, 역할 색 5가지(하늘·분홍·민트·노랑·보라)를 홈·잠금·기록·도감·집중·말리는 카드·한도·온보딩·잠금 시간·가림막·Safari 카드에 적용, 탭 첫 화면 위 하늘빛, 토글 라일락, 칸 사이 20pt. tsc·lint(0 errors)·test 37 통과. 시트 docs/v4/design/round8/screens-pastel.png
 - [x] A3 전체 화면 캡처 시트 — docs/v4/design/round7/screens-all.png(21장)·home-tall·safari-card
 - [ ] A2 확정 후 전체 화면 적용(집중·잠금·기록·도감·온보딩·말리는 카드·한도·설정·숨 고르기·사파리 안내·가림막·Safari 카드), 설치 금지
+- [ ] Play 정식 출시 준비(기존 Fokko 업데이트) — 완료 조건: 출시 빌드가 focusone 키로 서명(keytool SHA256 일치), versionCode 20·2.0.0·iOS 빌드 20, 권한 차이표·신고 문구·기존 사용자 영향·iOS 필요 목록 docs/v4/release/play-update.md, 빌드 산출물 삭제
+- [ ] Play 프로덕션 액세스 신청 설문 — 답 초안 docs/v4/release/production-access.md(사실대로) → Console 제출·캡처
+- [ ] 파스텔 확정 커밋 오면 focusone 키 AAB(2.0.0, 20) → 서명 확인 → 비공개 테스트(Alpha) 업로드·검토 전송. 새 권한 신고 양식 작성(영상 새로 필요하면 보고하고 멈춤). 프로덕션 올리기는 8a25 보고 후
+- [ ] App Store 2.0.0 업데이트 제출(ASC 6821653231, com.looinlabs.focusone) — 완료 조건: 확장 번들·Family Controls 배포 확인, 프로파일, 파스텔·결제 커밋 포함 빌드 업로드, 버전 2.0.0 메타·스크린샷·인앱 첨부·개인정보 점검, 심사 제출(승인 후 자동 출시)
