@@ -19,7 +19,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // App Group 은 개발자 사이트 등록이 필요해 팀 기본 프로필로도 되는 키체인 공유를 쓴다.
       entitlements: { ...config.ios?.entitlements, 'keychain-access-groups': [`$(AppIdentifierPrefix)${iosId}`] },
     },
-    // 출시 빌드는 기존 Flutter Fokko 업로드 키(focusone)로, 시험 빌드는 dev 업로드 키로 서명.
+    // 시험 빌드만 dev 업로드 키로 서명(Play 내부 테스트용). 출시 패키지 서명은 따로 정한다.
     // react-native-device-activity 가 targets/ 의 확장을 모두 붙인다(사파리 확장 포함, @kingstinct/expo-apple-targets).
     plugins: [
       ...(config.plugins ?? []),
@@ -27,7 +27,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       './plugins/withAppIntent',
       './plugins/withNoGwpAsan',
       ...(dev ? [] : ['./plugins/withNoPush']),
-      ['./plugins/withReleaseSigning', { keyDir: dev ? 'fokko-dev' : 'focusone' }],
+      ...(dev ? ['./plugins/withDevReleaseSigning'] : []),
     ],
   };
 };
