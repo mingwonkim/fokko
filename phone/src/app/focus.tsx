@@ -5,7 +5,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, IconButton, Quote, Text } from '@/ui/kit';
-import { color, space } from '@/ui/tokens';
+import { color, space, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
@@ -57,7 +57,7 @@ export default function Focus() {
   const nLocked = iosScreenTime ? (isAuthorized() ? iosPicked.locked ?? 0 : 0) : new Set(locked.map((p) => lockedNames[p] ?? p)).size;
   if (doneMin != null) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
         <View style={{ flex: 1, justifyContent: 'center', gap: space.xxl }}>
           <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignItems: 'center' }}>
             <Mascot mood="praise" size={140} />
@@ -73,7 +73,7 @@ export default function Focus() {
     );
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: pastel.blush.bg, padding: space.gutter }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           {nLocked > 0 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Lock size={14} color={color.inkFaint} strokeWidth={1.75} /><Text v="caption" c={color.inkFaint}>앱 {nLocked}개 잠금 중</Text></View> : null}
@@ -88,8 +88,8 @@ export default function Focus() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxxl, paddingBottom: space.xxxl }}>
         <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
           <Svg width={D} height={D} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-            <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.track} strokeWidth={SW} fill="none" />
-            <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.accent} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * p} />
+            <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.surface} strokeWidth={SW} fill="none" />
+            <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.blush.strong} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * p} />
           </Svg>
           <Mascot mood="focus" size={160} />
         </View>

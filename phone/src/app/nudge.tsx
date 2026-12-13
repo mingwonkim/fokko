@@ -6,7 +6,7 @@ import { BackHandler, Platform, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown, ZoomIn } from 'react-native-reanimated';
 import { Button, Text } from '@/ui/kit';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, radius, space } from '@/ui/tokens';
+import { color, radius, space, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nudges } from '@/data/fake';
 import { NUDGE_LEVELS, useSettings } from '@/data/settings';
@@ -60,9 +60,9 @@ export default function Nudge() {
       {/* 바닥에 붙은 시트(위만 둥글게) + 시트 윗변에 올라선 토끼 */}
       <Animated.View entering={SlideInDown.springify().damping(20)} exiting={SlideOutDown} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
         <Animated.View entering={ZoomIn.springify().damping(10).delay(120)} style={{ position: 'absolute', top: -78, left: space.xxl, zIndex: 1 }}><Mascot mood="worry" size={88} /></Animated.View>
-        <View style={{ backgroundColor: color.surface, borderTopLeftRadius: radius.m, borderTopRightRadius: radius.m, padding: space.xxl, paddingTop: space.xxxl, paddingBottom: insets.bottom + space.l, gap: space.xxl }}>
+        <View style={{ backgroundColor: pastel.sky.bg, borderTopLeftRadius: radius.m, borderTopRightRadius: radius.m, padding: space.xxl, paddingTop: space.xxxl, paddingBottom: insets.bottom + space.l, gap: space.xxl }}>
           <View style={{ gap: space.m }}>
-            <Text v="caption" c={color.inkFaint}>Fokko · {n.app}</Text>
+            <Text v="caption" c={pastel.sky.ink} style={{ fontWeight: '700' }}>Fokko · {n.app}</Text>
             <Text v="heading" style={{ fontSize: 22, lineHeight: 30 }}>{n.line}</Text>
             <Text v="label" c={color.inkSub}>{lineOf(kind === 'afterLimit' ? 'limit' : 'beforeFocus')}</Text>
           </View>

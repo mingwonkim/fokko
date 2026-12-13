@@ -1,15 +1,15 @@
-/* Safari 웹페이지 위 Fokko 카드(스크린 타임 잠금 화면 아님). 색은 phone/src/ui/tokens.ts 라이트(톤 B: 슬레이트 글자·흰 칸·연한 슬레이트 버튼)와 같게. */
+/* Safari 웹페이지 위 Fokko 카드(스크린 타임 잠금 화면 아님). 색은 phone/src/ui/tokens.ts 파스텔(잠금 = 연보라 pastel.lilac: 연보라 칸·보라 버튼)과 같게. */
 #fokko-card { position: fixed; inset: 0; z-index: 2147483647; font-family: -apple-system, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; touch-action: none; }
 #fokko-card .fokko-dim { position: absolute; inset: 0; background: rgba(59, 70, 96, 0.45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-#fokko-card .fokko-sheet { position: relative; box-sizing: border-box; width: min(calc(100vw - 32px), 360px); max-height: 92vh; overflow: auto; background: #FFFFFF; border: 1.5px solid #E3E6EF; border-bottom: 4px solid #DDE1EC; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; box-shadow: 0 18px 40px rgba(59, 70, 96, 0.22); animation: fokko-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+#fokko-card .fokko-sheet { position: relative; box-sizing: border-box; width: min(calc(100vw - 32px), 360px); max-height: 92vh; overflow: auto; background: #F2EEFB; border: 1px solid #DCD3F3; border-bottom: 3px solid #DCD3F3; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; box-shadow: 0 18px 40px rgba(59, 70, 96, 0.22); animation: fokko-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 #fokko-card .fokko-mascot { width: 120px; height: auto; aspect-ratio: 1; }
 #fokko-card .fokko-text { display: flex; flex-direction: column; gap: 8px; }
-#fokko-card .fokko-app { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #667085; }
+#fokko-card .fokko-app { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #5B4A9E; }
 #fokko-card .fokko-line { font-size: 21px; line-height: 30px; font-weight: 800; color: #2E3850; word-break: keep-all; }
 #fokko-card .fokko-col { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 #fokko-card button { width: 100%; height: 52px; border: 0; border-radius: 18px; font-size: 17px; font-weight: 700; font-family: inherit; }
-#fokko-card .fokko-dark { background: #DDE2EE; color: #2E3850; border-bottom: 4px solid #C9D0E0; }
-#fokko-card .fokko-soft { background: transparent; color: #667085; height: 44px; font-size: 15px; font-weight: 500; }
+#fokko-card .fokko-dark { background: #DCD3F3; color: #5B4A9E; border-bottom: 3px solid #BDB1E6; }
+#fokko-card .fokko-soft { background: transparent; color: #525B72; height: 44px; font-size: 15px; font-weight: 500; }
 /* 가로(낮은 화면): 그림 왼쪽, 글·버튼 오른쪽 */
 @media (max-height: 520px) {
   #fokko-card .fokko-sheet { width: min(85vw, 640px); flex-direction: row; flex-wrap: wrap; text-align: left; padding: 20px 24px; gap: 16px; }

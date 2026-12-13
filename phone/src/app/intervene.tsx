@@ -4,7 +4,7 @@ import { TextInput, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Text } from '@/ui/kit';
-import { color, radius, space, stateTint, type } from '@/ui/tokens';
+import { color, radius, space, type, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { PEEKS_PER_DAY } from '@/domain/rules';
 import { peeksUsed } from '@/data/fake';
@@ -31,7 +31,7 @@ export default function Intervene() {
   const left = PEEKS_PER_DAY - peeksUsed;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.wobbly, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: pastel.lilac.bg, padding: space.gutter }}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingTop: space.xxxl }}>
         {/* 숨 원(.82↔1, 4초씩): 얇은 흰 테두리만. 빨강·후광은 쓰지 않는다 */}
         <View style={{ width: 280, height: 280, alignItems: 'center', justifyContent: 'center' }}>

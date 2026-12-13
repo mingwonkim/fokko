@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Hourglass, Leaf, Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
 import { Bar, Button, Card, Chip, IconButton, IconBadge, NoteCard, Press, StatCell, Text } from '@/ui/kit';
 import { Clothesline, sceneAt, Yard } from '@/ui/Yard';
-import { color, radius, space, type } from '@/ui/tokens';
+import { color, pastel, radius, space, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, nowTask } from '@/data/fake';
@@ -24,16 +24,16 @@ const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천�
 function MissionStrip({ focus, used }: { focus: number; used: number }) {
   const done = missionDone(focus, used);
   return (
-    <Card style={{ gap: space.m }}>
+    <Card tint="butter" style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>오늘의 미션</Text>
+        <Text v="caption" c={pastel.butter.ink} style={{ fontWeight: '700' }}>오늘의 미션</Text>
         {done ? <Animated.View entering={ZoomIn.springify().damping(12)}><Chip tone="good" text="완료!" /></Animated.View> : null}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Text v="bodyStrong" num>집중 {formatMinutes(focus)}<Text v="label" c={color.inkFaint}>{`  /  폰 ${formatMinutes(used)}`}</Text></Text>
         {done ? null : <Text v="caption" c={color.inkSub}>{formatMinutes(used - focus)} 더</Text>}
       </View>
-      <Bar ratio={used ? focus / used : 1} fill={color.accent} h={8} />
+      <Bar ratio={used ? focus / used : 1} fill={pastel.butter.strong} track={color.surface} h={8} />
       {done ? <Text v="label" c={color.inkSub}>{lineOf('mission')}</Text> : null}
     </Card>
   );
@@ -45,9 +45,9 @@ function WakeCard() {
   const lastNight = useMemo(() => (sleep.on ? readNights(sleep, 1)?.[0] : undefined), [sleep]); // 잠 지키기를 켠 직후에도 보이게
   if (!sleep.on || !canLogWake(wakeLog, sleep.wakeMin)) return null;
   return (
-    <Card style={{ gap: space.m }}>
+    <Card tint="butter" style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <IconBadge bg={color.warnSoft}><Sunrise size={20} color={color.warn} strokeWidth={2.2} /></IconBadge>
+        <IconBadge bg={color.surface}><Sunrise size={20} color={color.warn} strokeWidth={2.2} /></IconBadge>
         <View style={{ flex: 1, gap: 2 }}>
           <Text v="bodyStrong">좋은 아침이에요</Text>
           <Text v="label" c={color.inkSub}>{lastNight ? (lastNight.min ? `어젯밤 ${fmtTime(sleep.bedMin)} 뒤에 폰 ${formatMinutes(lastNight.min)}` : `어젯밤 ${fmtTime(sleep.bedMin)} 뒤엔 폰을 안 썼어요`) : '일어난 시각을 한 번만 남겨요'}</Text>
@@ -101,8 +101,8 @@ export default function Today() {
           <View style={{ gap: space.l }}>
             <Text v="bodyStrong" c={color.inkSub} center>{line}</Text>
             <View style={{ flexDirection: 'row', gap: space.l }}>
-              <StatCell icon={<Hourglass size={20} color={color.accentInk} strokeWidth={2.2} />} badge={color.accentSoft} label="남은 시간" value={`${about}${formatMinutes(left)}`} />
-              <StatCell icon={<Leaf size={20} color={color.good} strokeWidth={2.2} />} badge={color.goodSoft} label="오늘 집중" value={formatMinutes(focus)} />
+              <StatCell tint="sky" icon={<Hourglass size={20} color={pastel.sky.ink} strokeWidth={2.2} />} label="남은 시간" value={`${about}${formatMinutes(left)}`} />
+              <StatCell tint="blush" icon={<Leaf size={20} color={pastel.blush.ink} strokeWidth={2.2} />} label="오늘 집중" value={formatMinutes(focus)} />
             </View>
             <Text v="caption" c={color.inkSub} center>하루 한계 {formatMinutes(limitMin)}{approx ? ' · iPhone은 15~30분 단위로 어림해요' : ''}</Text>
             <Button
@@ -136,13 +136,13 @@ export default function Today() {
           <MissionStrip focus={focus} used={used} />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 56, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line }}>
-            <Pencil size={18} color={color.inkSub} strokeWidth={2} />
+            <Pencil size={18} color={pastel.lilac.strong} strokeWidth={2} />
             <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkSub} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
           </View>
 
           {next ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-              <Moon size={18} color={color.inkSub} strokeWidth={2} />
+              <Moon size={18} color={pastel.lilac.strong} strokeWidth={2} />
               <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{fmtTime(next.startMin)}부터 {next.name} 잠금 · 공부 앱은 열려요</Text>
             </View>
           ) : null}

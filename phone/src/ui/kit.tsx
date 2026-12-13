@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, use
 import { useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
-import { color, motion, radius, size, space, type as T } from './tokens';
+import { color, motion, pastel, radius, size, space, type as T, type Tint } from './tokens';
 
 // 웹: 한글을 단어 단위로 줄바꿈(iOS는 hangul-word)
 const KEEP_ALL = { wordBreak: 'keep-all' } as unknown as TextStyle;
@@ -21,10 +21,17 @@ export function Text({ v = 'body', c = color.ink, style, children, center, num, 
   );
 }
 
-export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 140, footer }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode }) {
+export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 140, footer, sky }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode; sky?: string }) {
   const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.section }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
+      {/* 화면 위 색 번짐(탭 첫 화면은 마당 하늘 pastel.sky.edge, 집중은 분홍): 위에서 바탕으로 사라짐. 시트·모달엔 안 씀 */}
+      {sky ? (
+        <Svg pointerEvents="none" width="100%" height={280} style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+          <Defs><LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={sky} stopOpacity={1} /><Stop offset="1" stopColor={bg} stopOpacity={0} /></LinearGradient></Defs>
+          <Rect width="100%" height={280} fill="url(#sky)" />
+        </Svg>
+      ) : null}
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
       {footer ? (
         <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: space.l, gap: space.xs, backgroundColor: bg }}>
@@ -39,10 +46,16 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
   );
 }
 
-export function Card({ children, style, tone = 'surface' }: { children: ReactNode; style?: ViewStyle; tone?: 'surface' | 'muted' | 'dark' | 'accent' }) {
+/** 역할 파스텔 칸: 연한 색 면 + 같은 계열 테두리·얇은 아래 두께 */
+export function tintStyle(tint: Tint): ViewStyle {
+  const p = pastel[tint];
+  return { backgroundColor: p.bg, borderWidth: 1, borderColor: p.edge, borderBottomWidth: 3, borderBottomColor: p.edge };
+}
+
+export function Card({ children, style, tone = 'surface', tint }: { children: ReactNode; style?: ViewStyle; tone?: 'surface' | 'muted' | 'dark' | 'accent'; tint?: Tint }) {
   const bg = { surface: color.surface, muted: color.surfaceMuted, dark: color.dark, accent: color.accentSoft }[tone];
-  // 흰 칸: 옅은 테두리 + 아래 두께(살짝 도톰). 다른 톤은 면만.
-  const edge = tone === 'surface' ? st.cardEdge : null;
+  // 흰 칸: 옅은 테두리 + 아래 두께(살짝 도톰). 다른 톤은 면만. tint 를 주면 역할 파스텔.
+  const edge = tint ? tintStyle(tint) : tone === 'surface' ? st.cardEdge : null;
   return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl }, edge, style]}>{children}</View>;
 }
 
@@ -80,7 +93,7 @@ export function Button({ title, onPress, kind = 'primary', icon, style, disabled
   );
 }
 
-export function Chip({ text, tone = 'muted', icon }: { text: string; tone?: 'muted' | 'good' | 'accent' | 'warn' | 'dark'; icon?: ReactNode }) {
+export function Chip({ text, tone = 'muted', icon, bg }: { text: string; tone?: 'muted' | 'good' | 'accent' | 'warn' | 'dark'; icon?: ReactNode; bg?: string }) {
   const t = {
     muted: [color.surfaceMuted, color.inkSub],
     good: [color.goodSoft, color.good],
@@ -89,7 +102,7 @@ export function Chip({ text, tone = 'muted', icon }: { text: string; tone?: 'mut
     dark: [color.dark, color.onDark],
   }[tone];
   return (
-    <View style={[st.chip, { backgroundColor: t[0] }]}>
+    <View style={[st.chip, { backgroundColor: bg ?? t[0] }]}>
       {icon}
       <Text v="caption" c={t[1]}>{text}</Text>
     </View>
@@ -127,12 +140,12 @@ export function Row({ left, title, sub, right, onPress, last }: { left?: ReactNo
 
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <View style={{ gap: space.l }}>
+    <View style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{title}</Text>
         {action}
       </View>
-      {children}
+      <View style={{ gap: space.xl }}>{children}</View>
     </View>
   );
 }
@@ -233,12 +246,13 @@ export function IconBadge({ children, bg = color.calmSoft, s = 40 }: { children:
 }
 
 /** 큰 숫자 칸: 아이콘 동그라미 + 작은 이름 + 큰 숫자(단위는 작게). */
-export function StatCell({ icon, badge, label, value, unit, style }: { icon: ReactNode; badge?: string; label: string; value: string; unit?: string; style?: ViewStyle }) {
+export function StatCell({ icon, badge, label, value, unit, style, tint }: { icon: ReactNode; badge?: string; label: string; value: string; unit?: string; style?: ViewStyle; tint?: Tint }) {
+  const b = tint ? color.surface : badge;
   return (
-    <View style={[st2.cell, st.cardEdge, style]} accessible accessibilityLabel={`${label} ${value}${unit ?? ''}`}>
-      <IconBadge bg={badge}>{icon}</IconBadge>
+    <View style={[st2.cell, tint ? tintStyle(tint) : st.cardEdge, style]} accessible accessibilityLabel={`${label} ${value}${unit ?? ''}`}>
+      <IconBadge bg={b}>{icon}</IconBadge>
       <View style={{ flex: 1 }}>
-        <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{label}</Text>
+        <Text v="caption" c={tint ? pastel[tint].ink : color.inkSub} style={{ fontWeight: '700' }}>{label}</Text>
         <Text v="num" c={color.inkStrong} num lines={1}>{value}{unit ? <Text v="label" c={color.inkStrong} style={{ fontWeight: '800' }}>{unit}</Text> : null}</Text>
       </View>
     </View>

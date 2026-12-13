@@ -5,7 +5,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, CheckCircle2, ChevronLeft, EyeOff, ScanEye, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { Bar, Button, Card, Chip, IconButton, Press, Text } from '@/ui/kit';
-import { color, radius, space, stateTint } from '@/ui/tokens';
+import { color, radius, space, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
 import { accessibilityState, ESSENTIAL, getSettings, openAccessibilitySettings, updateSettings, useSettings } from '@/data/settings';
@@ -58,6 +58,9 @@ const ANSWERS = [120, 180, 240, 300, 360, 480];
 
 export default function Onboarding() {
   const params = useLocalSearchParams<{ step?: string }>();
+// 단계마다 주제 색 바탕(시작·한계=하늘, 권한·잠글 앱=보라, 공부 앱=민트, 말려 주기=노랑)
+const STEP_BG: Record<number, string> = { 1: pastel.sky.bg, 3: pastel.sky.bg, 4: pastel.lilac.bg, 5: pastel.lilac.bg, 6: pastel.lilac.bg, 7: pastel.mint.bg, 8: pastel.butter.bg };
+
   const [step, setStep] = useState(Number(params.step ?? 1));
   const [answer, setAnswer] = useState(240);
   const [perm, recheck] = usePermissions();
@@ -103,7 +106,7 @@ export default function Onboarding() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: step === 1 ? stateTint.clear : color.bg, paddingHorizontal: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: STEP_BG[step] ?? color.bg, paddingHorizontal: space.gutter }}>
       {step > 1 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 52 }}>
           <IconButton label="뒤로" onPress={() => setStep(step - 1)}><ChevronLeft size={22} color={color.ink} /></IconButton>

@@ -40,7 +40,7 @@ export default function SleepScreen() {
         </View>
       </View>
 
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+      <Card tint="lilac" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text v="bodyStrong">잠 준비 잠금</Text>
           <Text v="label" c={color.inkSub}>잠들기 {WIND_DOWN_MIN}분 전부터 아침까지 고른 앱을 잠가요</Text>

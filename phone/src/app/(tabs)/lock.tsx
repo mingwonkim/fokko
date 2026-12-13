@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { BookOpen, ChevronRight, Hourglass, Moon, Plus } from 'lucide-react-native';
 import { Card, Chip, Press, Row, Screen, Section, Text, Toggle } from '@/ui/kit';
-import { color, radius, space } from '@/ui/tokens';
+import { color, pastel, radius, space } from '@/ui/tokens';
 import { formatMinutes } from '@/domain/rules';
 import { iosScreenTime } from '@/data/screentime';
 import { fmtTime, SLEEP_ID, updateSettings, updateSleep, useSettings } from '@/data/settings';
@@ -15,8 +15,8 @@ function DayStrip({ start, end }: { start: number; end: number }) {
   const s = start / 60, e = end / 60;
   const segs = s < e ? [[s, e]] : [[s, 24], [0, e]];
   return (
-    <View style={{ height: 4, borderRadius: 2, backgroundColor: color.track, overflow: 'hidden' }}>
-      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: color.inkSub }} />)}
+    <View style={{ height: 4, borderRadius: 2, backgroundColor: color.surface, overflow: 'hidden' }}>
+      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: pastel.lilac.strong }} />)}
     </View>
   );
 }
@@ -27,15 +27,15 @@ export default function LockTab() {
   const iosLocked = iosPicked.locked ?? 0; // iOS 는 고른 개수만 안다(앱 이름은 시스템만)
   const iosStudy = iosPicked.study ?? 0;
   return (
-    <Screen>
+    <Screen sky={pastel.sky.edge}>
       <Text v="title" style={{ paddingTop: space.l }}>잠금</Text>
 
       <AccessibilityCard />
 
-      <Card style={{ paddingVertical: space.xs }}>
+      <Card tint="sky" style={{ paddingVertical: space.xs }}>
         <Press onPress={() => router.push('/limit')} label="하루 한계 바꾸기">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 72, borderBottomWidth: 1, borderBottomColor: color.hair }}>
-            <Hourglass size={20} color={color.iconDim} strokeWidth={1.75} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 72, borderBottomWidth: 1.5, borderBottomColor: pastel.sky.edge }}>
+            <Hourglass size={20} color={pastel.sky.ink} strokeWidth={1.75} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text v="caption" c={color.inkSub}>하루 한계</Text>
               <Text v="title" num>{formatMinutes(limitMin)}</Text>
@@ -45,7 +45,7 @@ export default function LockTab() {
         </Press>
         <Press onPress={() => router.push('/sleep')} label="잠 지키기">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64 }}>
-            <Moon size={20} color={sleep.on ? color.ink : color.iconDim} strokeWidth={1.75} />
+            <Moon size={20} color={pastel.lilac.ink} strokeWidth={1.75} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text v="bodyStrong">잠 지키기{sleep.on ? '' : ' · 꺼짐'}</Text>
               <Text v="caption" num c={color.inkSub}>{sleep.on ? `${fmtTime(sleep.bedMin)} 취침 · ${fmtTime(sleep.wakeMin)} 기상 · 1시간 전부터 잠금` : '자기 전 한 시간, 폰 내려놓기'}</Text>
@@ -59,7 +59,7 @@ export default function LockTab() {
       <Section title="잠금 시간">
         {schedules.map((s) => (
           <Press key={s.id} onPress={() => (s.id === SLEEP_ID && sleep.on ? router.push('/sleep') : router.push({ pathname: '/schedule', params: { id: s.id } }))} label={s.name}>
-            <Card style={{ gap: space.m }}>
+            <Card tint={s.on ? 'lilac' : undefined} style={{ gap: space.m }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text v="bodyStrong" c={s.on ? color.ink : color.inkFaint}>{s.name}{s.on ? '' : ' · 꺼짐'}</Text>
@@ -71,7 +71,7 @@ export default function LockTab() {
                 <DayStrip start={s.startMin} end={s.endMin} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {DAYS.map((d, i) => (
-                    <View key={d} style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? color.line : 'transparent' }}>
+                    <View key={d} style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: s.days.includes(i) ? pastel.lilac.mid : 'transparent' }}>
                       <Text v="caption" c={s.days.includes(i) ? color.ink : color.inkFaint} style={s.days.includes(i) ? { fontWeight: '700' } : undefined}>{d}</Text>
                     </View>
                   ))}
@@ -89,7 +89,7 @@ export default function LockTab() {
       </Section>
 
       <Section title="잠글 앱">
-        <Card style={{ paddingVertical: space.s }}>
+        <Card tint="lilac" style={{ paddingVertical: space.s }}>
           {iosScreenTime ? (
             <Row title={iosLocked ? `${iosLocked}개` : '아직 없어요'} sub={iosLocked ? '앱·카테고리 합친 개수' : '눌러서 골라요'} onPress={() => router.push({ pathname: '/ios-pick', params: { id: 'locked' } })} right={<ChevronRight size={18} color={color.inkFaint} />} last />
           ) : (
@@ -100,15 +100,15 @@ export default function LockTab() {
 
       <Section title="공부 앱">
         <Press onPress={() => (iosScreenTime ? router.push({ pathname: '/ios-pick', params: { id: 'study' } }) : router.push('/study-apps'))} label="공부 앱 고르기">
-          <Card style={{ gap: space.m }}>
+          <Card tint="mint" style={{ gap: space.m }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-              <BookOpen size={18} color={color.iconDim} strokeWidth={1.75} />
+              <BookOpen size={18} color={pastel.mint.ink} strokeWidth={1.75} />
               <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{iosScreenTime ? '잠그지 않아요' : '시간도 안 세고, 잠그지도 않아요'}</Text>
               <ChevronRight size={18} color={color.inkFaint} />
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {iosScreenTime ? (iosStudy ? <Chip text={`${iosStudy}개`} tone="good" /> : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>)
-                : study.length ? study.map((id) => <Chip key={id} text={studyNames[id] ?? id} tone="good" />) : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>}
+              {iosScreenTime ? (iosStudy ? <Chip text={`${iosStudy}개`} tone="good" bg={color.surface} /> : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>)
+                : study.length ? study.map((id) => <Chip key={id} text={studyNames[id] ?? id} tone="good" bg={color.surface} />) : <Text v="label" c={color.inkFaint}>아직 없어요. 눌러서 골라요</Text>}
             </View>
           </Card>
         </Press>

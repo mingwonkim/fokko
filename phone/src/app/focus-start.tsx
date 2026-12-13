@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { AppState, Platform, TextInput, View } from 'react-native';
 import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
 import { Button, Card, Press, Quote, Screen, Text, Toggle, TopBar } from '@/ui/kit';
-import { color, radius, size, space, type } from '@/ui/tokens';
+import { color, radius, size, space, type, pastel } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
 import { canHoldNotifications, openHoldSettings, startFocus, updateSettings, useSettings } from '@/data/settings';
 import { nativeUsage } from '@/data/usage';
@@ -25,7 +25,7 @@ function Field({ label, value, onChange, placeholder, examples, prefix }: { labe
       </View>
       {examples.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>
         {examples.map((e) => (
-          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.calm : color.surfaceMuted }}>
+          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? pastel.blush.edge : color.surfaceMuted }}>
             <Text v="caption" c={value === e ? color.inkStrong : color.ink} style={value === e ? { fontWeight: '700' } : undefined}>{e}</Text>
           </Press>
         ))}
@@ -76,7 +76,7 @@ export default function FocusStart() {
   };
 
   return (
-    <Screen bottomInset={24} footer={<>
+    <Screen sky={pastel.blush.edge} bottomInset={24} footer={<>
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <View style={{ flex: 2 }}><Button kind="primary" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · ${s.focusLen}분`} icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />} onPress={() => go(false)} /></View>
         <View style={{ flex: 1 }}><Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} /></View>
@@ -119,7 +119,7 @@ export default function FocusStart() {
               <Text v="bodyStrong">폰은 다른 방이나 가방에</Text>
               <Text v="caption" c={color.inkSub}>시작을 누른 뒤 손 닿지 않게 둬요</Text>
             </View>
-            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.calm : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
+            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? pastel.blush.edge : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
               {away ? <Check size={18} color={color.inkStrong} strokeWidth={2.5} /> : null}
             </View>
           </View>

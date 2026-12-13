@@ -11,8 +11,8 @@ export const color = {
   surfaceMuted: '#EEF0F5',
   ink: '#3B4660',
   inkStrong: '#2E3850', // 선택된 탭·큰 숫자
-  inkSub: '#667085',
-  inkFaint: '#667085',
+  inkSub: '#525B72', // 파스텔 칸 위에서도 4.5:1 넘게(Fable 12/13)
+  inkFaint: '#525B72',
   iconDim: '#8E97B3',
   line: '#E3E6EF', // 칸 테두리
   noteLine: '#C9CFDC', // 한마디 쪽지 테두리
@@ -38,9 +38,22 @@ export const color = {
   scrim: '#3B466047', // 28% 슬레이트(진한 가림막 금지)
   aura: '#C9707A', // 집중 무대 뒤 오라에만
   bokeh: '#C9D2F0',
-  on: '#C9707A', // 스위치 켜짐 트랙
-  off: '#B4BBCF', // 스위치 꺼짐 트랙
+  on: '#8B78D0', // 스위치 켜짐 트랙(진한 라일락 — 분홍은 오류처럼 보여서)
+  off: '#CFCBE0', // 스위치 꺼짐 트랙
+  over: '#E8877C', // 한계 넘음 경고 전용(막대·배지)
 } as const;
+
+// 파스텔(주인님 12/13 '색이 너무 없음 → 파스텔 톤으로'): 역할마다 한 색 고정. 넓은 면은 bg(아주 연하게), 진한 색은 ink(글자·아이콘)·mid(막대·점)만.
+// 하늘=시간·폰 사용, 분홍=집중, 민트=쉼·완료·공부, 노랑=미션·목표, 보라=잠·잠금 시간. ink 는 각 bg 위 4.5:1 이상.
+export const pastel = {
+  sky: { bg: '#EAF4FC', edge: '#CFE2F3', ink: '#2F5F8A', mid: '#9CC3E6', strong: '#5F93C4' },
+  blush: { bg: '#FDEEF1', edge: '#F3D3DA', ink: '#9A3B50', mid: '#E8AEB7', strong: '#D98A98' },
+  mint: { bg: '#EAF6EE', edge: '#CBE7D6', ink: '#2C6B47', mid: '#94D0B2', strong: '#4FA57F' },
+  butter: { bg: '#FFF6DC', edge: '#F1E1B0', ink: '#7A5500', mid: '#E6C766', strong: '#D9A200' },
+  lilac: { bg: '#F2EEFB', edge: '#DCD3F3', ink: '#5B4A9E', mid: '#BDB1E6', strong: '#8B78D0' },
+} as const;
+export type Tint = keyof typeof pastel;
+// 칸 채움 방식(fill)으로 확정(주인님 12/13 '파스텔 버전 출시', Fable 비교 docs/v4/design/round8). 한 화면에 채움색 3종까지, 진한 색은 1~2곳.
 
 // 배경은 한 색으로 통일. 상태는 토끼 그림·문구로 전한다. 키는 화면 코드 호환용.
 export const stateTint: Record<MascotState, string> = {

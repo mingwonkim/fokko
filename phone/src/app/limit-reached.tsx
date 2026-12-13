@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookOpen, ChevronRight } from 'lucide-react-native';
 import { Button, Card, Press, Text } from '@/ui/kit';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { color, radius, space, stateTint, type } from '@/ui/tokens';
+import { color, radius, space, type, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes } from '@/domain/rules';
 import { fmtTime, useSettings } from '@/data/settings';
@@ -19,7 +19,7 @@ export default function LimitReached() {
   const now = new Date().getHours() * 60 + new Date().getMinutes();
   const active = schedules.find((s) => s.on && (s.startMin < s.endMin ? now >= s.startMin && now < s.endMin : now >= s.startMin || now < s.endMin));
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.reeling, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: pastel.lilac.bg, padding: space.gutter }}>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.xxl }}>
         <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignItems: 'center' }}>
           <Mascot mood="reeling" size={160} />
@@ -32,8 +32,8 @@ export default function LimitReached() {
       </View>
       <View style={{ gap: space.m }}>
         <Press label="공부 앱 보기" onPress={() => router.replace('/study-apps')}>
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.l, borderRadius: radius.btn }}>
-            <BookOpen size={20} color={color.iconDim} strokeWidth={1.75} />
+          <Card tint="mint" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.l, borderRadius: radius.btn }}>
+            <BookOpen size={20} color={pastel.mint.ink} strokeWidth={1.75} />
             <Text v="label" style={{ flex: 1 }}>{study.length ? `공부 앱 ${study.length}개는 그대로 열려 있어요` : '공부 앱을 고르면 잠금 중에도 열려요'}</Text>
             <ChevronRight size={18} color={color.iconDim} />
           </Card>

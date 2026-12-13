@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { Button, Chip, Press, Text } from '@/ui/kit';
-import { color, radius, space } from '@/ui/tokens';
+import { color, radius, space, pastel } from '@/ui/tokens';
 import { formatMinutes, LIMIT_LADDER } from '@/domain/rules';
 import { updateSettings, useSettings } from '@/data/settings';
 
@@ -23,10 +23,10 @@ export default function LimitSheet() {
           {LIMIT_LADDER.map((m) => {
             const on = m === v;
             return (
-              <Press key={m} onPress={() => setV(m)} label={formatMinutes(m)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: on ? color.calm : 'transparent', gap: space.m }}>
+              <Press key={m} onPress={() => setV(m)} label={formatMinutes(m)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: on ? pastel.sky.bg : 'transparent', gap: space.m }}>
                 <Text v="bodyStrong" num c={on ? color.inkStrong : color.ink} style={{ flex: 1 }}>{formatMinutes(m)}</Text>
                 {m === 180 ? <View><Chip text="추천" /></View> : null}
-                <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: on ? color.inkStrong : color.line, backgroundColor: color.surface }} />
+                <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: on ? pastel.sky.strong : color.line, backgroundColor: color.surface }} />
               </Press>
             );
           })}

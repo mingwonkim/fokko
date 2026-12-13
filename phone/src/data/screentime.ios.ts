@@ -62,9 +62,9 @@ const rgb = (hex: string) => ({ red: parseInt(hex.slice(1, 3), 16), green: parse
 // 앱 테마(ui/tokens 라이트·톤 B)와 같게: 밝은 바탕 + 슬레이트 글자 + 연한 슬레이트 버튼. 흐림을 밝게 고정해야 시스템 다크 모드에서도 글자가 묻히지 않는다.
 const SHIELD_COLORS = {
   backgroundBlurStyle: DA.UIBlurEffectStyle.systemThickMaterialLight,
-  backgroundColor: rgb('#F6F7FB'), titleColor: rgb('#2E3850'), subtitleColor: rgb('#5B6378'),
-  // 장밋빛은 집중 시작·진행에만(앱 공통 규칙) → 주 버튼은 연한 슬레이트 면 + 진한 슬레이트 글자
-  primaryButtonBackgroundColor: rgb('#DDE2EE'), primaryButtonLabelColor: rgb('#2E3850'), secondaryButtonLabelColor: rgb('#5B6378'),
+  backgroundColor: rgb('#F2EEFB'), titleColor: rgb('#2E3850'), subtitleColor: rgb('#525B72'),
+  // 파스텔(12/13): 잠금 = 연보라(pastel.lilac). 주 버튼은 보라 테두리색 면 + 진한 보라 글자
+  primaryButtonBackgroundColor: rgb('#DCD3F3'), primaryButtonLabelColor: rgb('#5B4A9E'), secondaryButtonLabelColor: rgb('#525B72'),
 };
 let iconPath: string | undefined;
 
@@ -72,7 +72,7 @@ let iconPath: string | undefined;
 export async function prepareShieldIcon() {
   if (!iosScreenTime || iconPath) return;
   try {
-    const a = Asset.fromModule(require('../../assets/shield/rabbit-worry-bust.png') /* 머리(귀 끝까지)를 남색 원판에 넣어 얼굴이 크게 보이게 */);
+    const a = Asset.fromModule(require('../../assets/shield/rabbit-worry-bust.png') /* 머리(귀 끝까지)를 연보라 원판에 넣어 얼굴이 크게 보이게 */);
     await a.downloadAsync();
     const dir = DA.getAppGroupFileDirectory();
     if (a.localUri && dir) { DA.copyFile(a.localUri, `${dir.replace(/\/$/, '')}/${ICON}`, true); iconPath = ICON; }
