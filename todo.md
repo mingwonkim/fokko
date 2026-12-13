@@ -446,3 +446,4 @@
 - [ ] App Store 2.0.0 업데이트 제출(ASC 6821653231, com.looinlabs.focusone) — 완료 조건: 확장 번들·Family Controls 배포 확인, 프로파일, 파스텔·결제 커밋 포함 빌드 업로드, 버전 2.0.0 메타·스크린샷·인앱 첨부·개인정보 점검, 심사 제출(승인 후 자동 출시)
   - [x] 번들·권한·프로파일: 감시 확장=기존 FocusMonitor 재사용, 새 ID 4개(ShieldAction·ShieldConfiguration·ActivityReport·safari) API 생성 + Family Controls(배포)·App Group 포털에서 켬(팀 승인돼 대기 없음), App Store 프로파일 6개 'Fokko2 … AppStore'(CFCB75UTZP), 출시 빌드 푸시 권한 뺌, ASC 버전 2.0.0 생성(승인 후 자동 출시)
   - [x] ASC 2.0.0 한국어 설명·새 소식·키워드·홍보 문구·부제를 새 앱 내용으로 바꿈
+  - [ ] 결제 일꾼 커밋·ASC 상품 ID 받기 대기 → 받으면 빌드·업로드·스크린샷·인앱 첨부·개인정보 라벨·심사 제출
