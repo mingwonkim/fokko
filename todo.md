@@ -444,7 +444,7 @@
 - [x] Play 정식 출시 준비(기존 Fokko 업데이트) — focusone 키 서명 SHA256 일치(시험 AAB), 2.0.0·versionCode 20·iOS 빌드 20, 오버레이 권한 뺌, docs/v4/release/play-update.md(권한 차이·신고 초안·사용자 영향·iOS 목록), 빌드 폴더 삭제. 완료 조건: 출시 빌드가 focusone 키로 서명(keytool SHA256 일치), versionCode 20·2.0.0·iOS 빌드 20, 권한 차이표·신고 문구·기존 사용자 영향·iOS 필요 목록 docs/v4/release/play-update.md, 빌드 산출물 삭제
 - [x] Play 프로덕션 액세스 신청 설문 — 이미 부여돼 있음(대시보드 확인, docs/v4/release/production-access-granted.jpg), 제출할 것 없음. 원래: 답 초안 docs/v4/release/production-access.md(사실대로) → Console 제출·캡처
 - [ ] (12/13 확정: 무료 확대+출시 2주 평생권 19,900원 → Play lifetime 19,900원 등록, 2주 뒤 39,000원 복구. 결제 일꾼 새 커밋 HEAD로 다시 빌드, Console 권한은 주인님 답 대기) (2.0.0(20) AAB 빌드·서명 일치 확인됨 1794409+aed025d, 파일은 세션 임시 폴더. Console '새 버전 만들기' 클릭이 자동 권한 검사에 막힘 → 보고) 파스텔(f6d2d81 받음)+결제 커밋+한마디 8개 커밋 둘 다 오면 최신 HEAD로 focusone 키 AAB(2.0.0, 20) → 서명 확인 → **프로덕션** 트랙 업로드·검토 전송(주인님 12/13 결정, 결제 상품 활성 확인 후). 접근성·포그라운드 서비스 신고 영상 새로 필요 → 보고하고 멈춤. 새 권한 신고 양식 작성(영상 새로 필요하면 보고하고 멈춤). 프로덕션 올리기는 8a25 보고 후
-- [ ] App Store 2.0.0 업데이트 제출(ASC 6821653231, com.looinlabs.focusone) — 완료 조건: 확장 번들·Family Controls 배포 확인, 프로파일, 파스텔·결제 커밋 포함 빌드 업로드, 버전 2.0.0 메타·스크린샷·인앱 첨부·개인정보 점검, 심사 제출(승인 후 자동 출시)
+- [x] App Store 2.0.0 업데이트 제출(ASC 6821653231, com.looinlabs.focusone) — 12/13 16:26 심사 제출, 버전·구독 2개·평생권·구독 그룹 모두 WAITING_FOR_REVIEW, 승인 후 자동 출시 — 완료 조건: 확장 번들·Family Controls 배포 확인, 프로파일, 파스텔·결제 커밋 포함 빌드 업로드, 버전 2.0.0 메타·스크린샷·인앱 첨부·개인정보 점검, 심사 제출(승인 후 자동 출시)
   - [x] 번들·권한·프로파일: 감시 확장=기존 FocusMonitor 재사용, 새 ID 4개(ShieldAction·ShieldConfiguration·ActivityReport·safari) API 생성 + Family Controls(배포)·App Group 포털에서 켬(팀 승인돼 대기 없음), App Store 프로파일 6개 'Fokko2 … AppStore'(CFCB75UTZP), 출시 빌드 푸시 권한 뺌, ASC 버전 2.0.0 생성(승인 후 자동 출시)
   - [x] ASC 2.0.0 한국어 설명·새 소식·키워드·홍보 문구·부제를 새 앱 내용으로 바꿈
   - [x] 아이패드 지원 켬(이전 출시본이 지원해 빼면 업로드 거절)·prebuild 때 확장 설정 덮어쓰기 막음(297b9c4·e70fdf3)
@@ -454,8 +454,8 @@
   - [x] 2.0.0(20) 출시 빌드 19ff613(앱 코드=2ea4ed0) 아카이브·내보내기·업로드 성공(Delivery 7ad32126), family-controls·app group 확인, 빌드 폴더 삭제
   - [x] 온보딩 고지 커밋 a71438a 확인 — Android 분기(!iosScreenTime)만 바뀌어 아이폰 화면 동일 → 빌드 20 그대로 제출
   - [x] 빌드 20 처리 끝(VALID) → 2.0.0에 첨부, 암호화 false. 인앱 3개 심사 메모를 무료 3개 기준(4번째 앱)으로 고침
-  - [ ] 인앱 3개 버전에 첨부(웹)·심사 제출·인앱 3개 첨부·개인정보 라벨 확인·심사 제출
-  - [ ] 결제 일꾼 커밋·ASC 상품 ID + 한마디 8개 추가 커밋(aed025d 받음) 받기 대기(둘 다 든 최신 HEAD로 빌드) → 받으면 빌드·업로드·스크린샷·인앱 첨부·개인정보 라벨·심사 제출
+  - [x] 인앱 3개 버전에 첨부·심사 제출 — 구독 MISSING_METADATA 원인은 중국 가격 누락(채움+체험), 구독 그룹까지 웹에서 '심사에 추가', 심사 메모 새 앱 내용으로 새로 씀, 연령 등급 새 질문(데이팅·위치 공유) '아니오'·인앱 3개 첨부·개인정보 라벨 확인·심사 제출
+  - [x] 결제 일꾼 커밋·ASC 상품 ID + 한마디 8개 추가 커밋(aed025d 받음) 받기 대기 — 2ea4ed0·1ff7984 받아 빌드 20에 포함(둘 다 든 최신 HEAD로 빌드) → 받으면 빌드·업로드·스크린샷·인앱 첨부·개인정보 라벨·심사 제출
 - [x] 개발판에서만 플러스 항상 열림(주인님 12/13) — devPlus(번들 com.olvis.fokko.dev만 true)·출시 번들 false 시험, a0bfb9c 개발판 주인님 아이폰 설치·실행 확인, 빌드 폴더 삭제, 안드로이드 출시 일꾼에 영향 없음 알림
 - [x] 주인님 아이폰에 파스텔 최신판 개발판 설치(8a25 12/13) — 2ea4ed0(파스텔+결제 범위+한마디 색) 설치됨(폰 잠겨 자동 실행만 못 함), 빌드 폴더 삭제 — 완료 조건: 커밋된 origin/fokko-new HEAD로 com.olvis.fokko.dev 빌드→CE6BBF1B 설치·실행, 빌드 폴더 삭제, 해시 보고
 - [x] Play 신고 영상 2개 — 접근성(a71438a 고지 보강판) drive 16qcPsfvGHR8jqu9_3NPELXcrKsdAj9FD, 포그라운드 소리 14-owyt6zSO8BcCZqMfFg0UQ2Rk7Cd7Yy, 둘 다 '링크가 있는 모든 사용자 뷰어'. 원래:(접근성 공개·포그라운드 소리 재생) 녹화 → Drive '링크가 있는 사람 보기' → Play 신고에 링크(에뮬레이터 1개, 끝나면 끄기, 개인정보 안 나오게)
