@@ -9,7 +9,7 @@ import { color, radius, space, stateTint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { formatMinutes, LIMIT_LADDER, recommendLimit } from '@/domain/rules';
 import { accessibilityState, ESSENTIAL, getSettings, openAccessibilitySettings, updateSettings, useSettings } from '@/data/settings';
-import { iosScreenTime, isAuthorized, requestAuth, SEL } from '@/data/screentime';
+import { iosScreenTime, isAuthorized, onAuthChange, requestAuth, SEL } from '@/data/screentime';
 import { OpenSettingsButton, SafariStatus, SafariSteps, useSafariLastSeen } from '@/ui/SafariSetup';
 import { openUsageAccessSettings } from '@/data/usage';
 import { FokkoUsage } from '../../modules/fokko-usage';
@@ -28,7 +28,8 @@ function usePermissions() {
   const [p, setP] = useState(read);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setP(read()); });
-    return () => sub.remove();
+    const off = onAuthChange(() => setP(read()));
+    return () => { sub.remove(); off(); };
   }, []);
   useFocusEffect(useCallback(() => setP(read()), [])); // iOS 앱 고르기 화면에서 돌아올 때
   return [p, () => setP(read())] as const;
@@ -86,10 +87,11 @@ export default function Onboarding() {
     6: () => updateSettings({ locked: lockedSel, lockedNames: { ...getSettings().lockedNames, ...namesOf(lockItems, lockedSel) } }),
     7: () => updateSettings({ study, studyNames: { ...getSettings().studyNames, ...namesOf(studyItems, study) } }),
   };
-  const next = () => { leave[step]?.(); if (step < STEPS) setStep(step + 1); else finish(false); };
+  // 아이폰 스크린 타임이 이미 허용돼 있으면 그 단계(4)는 건너뛴다
+  const next = () => { leave[step]?.(); if (step >= STEPS) return finish(false); setStep(iosScreenTime && step === 3 && isAuthorized() ? 5 : step + 1); };
   // 권한 단계: 아직이면 설정으로 보내고, 돌아오면 확인. 거부해도 '나중에'로 계속 간다.
   const permStep = iosScreenTime
-    ? { 4: { done: perm.usage, go: () => { requestAuth().then(recheck); } }, 5: { done: perm.a11y || !perm.usage, go: () => router.push({ pathname: '/ios-pick', params: { id: SEL.measure } }) } }[step]
+    ? { 4: { done: perm.usage, go: () => { requestAuth().then((ok) => { recheck(); if (ok) setStep(5); }); } }, 5: { done: perm.a11y || !perm.usage, go: () => router.push({ pathname: '/ios-pick', params: { id: SEL.measure } }) } }[step]
     : { 4: { done: perm.usage, go: openUsageAccessSettings }, 5: { done: perm.a11y, go: openAccessibilitySettings } }[step];
   const iosPick = (id: 'locked' | 'study') => (
     <Card style={{ gap: space.m }}>

@@ -30,8 +30,12 @@ export const isAuthorized = () => iosScreenTime && DA.getAuthorizationStatus() =
 export async function requestAuth(): Promise<boolean> {
   if (!iosScreenTime) return false;
   try { await DA.requestAuthorization('individual'); } catch { /* 거부 */ }
+  // 허용 창이 닫힌 직후엔 상태가 아직 옛값일 수 있어 잠깐 다시 읽는다(실기기: 허용했는데 다음으로 안 넘어감)
+  for (let i = 0; i < 20 && !isAuthorized(); i++) await new Promise((r) => setTimeout(r, 250));
   return isAuthorized();
 }
+/** 허용 상태가 바뀌면 알려 준다 */
+export const onAuthChange = (cb: () => void) => { const sub = DA.onAuthorizationStatusChange(cb); return () => sub.remove(); };
 
 const token = (id: SelId) => (iosScreenTime ? DA.getFamilyActivitySelectionId(id) ?? null : null);
 export const hasSelection = (id: SelId) => !!token(id);

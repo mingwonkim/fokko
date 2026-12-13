@@ -17,6 +17,7 @@ export const loadConfig = (): string | null => null;
 export const saveConfig = (_json: string) => {};
 export const isAuthorized = () => false;
 export const requestAuth = async () => false;
+export const onAuthChange = (_cb: () => void) => () => {};
 export const hasSelection = (_id: SelId) => false;
 export const screenMinOn = (_daysAgo: number): number | null => null;
 export const prepareShieldIcon = async () => {};
