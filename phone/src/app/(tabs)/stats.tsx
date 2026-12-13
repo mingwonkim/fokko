@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { CalendarDays, Check, ChevronRight, Minus, Moon, Plus } from 'lucide-react-native';
-import { Button, Card, Press, Screen, Text } from '@/ui/kit';
+import { Button, Card, Chip, Press, Screen, Text } from '@/ui/kit';
 import { color, pastel, radius, space } from '@/ui/tokens';
 import { formatMinutes, keptDay, missionDone } from '@/domain/rules';
 import { focusWeekDots, GOAL_MAX, GOAL_MIN } from '@/domain/habits';
@@ -11,6 +11,7 @@ import { SleepWeek } from '@/ui/SleepWeek';
 import { readWeek, useToday } from '@/data/usage';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
 import { UsageReport } from '@/ui/UsageReport';
+import { withPlus } from '@/data/plus';
 
 function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
   return (
@@ -81,7 +82,7 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
 export default function Stats() {
   const { empty } = useLocalSearchParams<{ empty?: string }>();
   const [tab, setTab] = useState<0 | 1>(0);
-  const { limitMin, goal, focusLog, sleep } = useSettings();
+  const { limitMin, goal, focusLog, sleep, plus } = useSettings();
   const [{ week, lastWeekAvgMin }] = useState(() => readWeek(limitMin));
   useEffect(() => settleWeeklyGoal(), []);
   const missions = week.filter((d) => d.focusMin > 0 && missionDone(d.focusMin, d.usedMin)).length;
@@ -123,6 +124,15 @@ export default function Stats() {
       </Card>
 
       <GoalCard target={goal.target} lowered={goal.lowered} dots={focusWeekDots(focusLog)} sub={`한계 지킨 날 ${kept.filter(Boolean).length}일 · 미션 ${missions}번 완료`} />
+
+      <Press onPress={() => withPlus('history', () => router.push('/history'))} label="지난 기록 전체 보기">
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+          <CalendarDays size={20} color={color.inkSub} strokeWidth={1.75} />
+          <Text v="bodyStrong" style={{ flex: 1 }}>지난 기록 전체</Text>
+          {plus ? null : <Chip text="플러스" tone="accent" />}
+          <ChevronRight size={18} color={color.inkFaint} />
+        </Card>
+      </Press>
 
       {sleep.on ? (
         <View style={{ gap: space.m }}>

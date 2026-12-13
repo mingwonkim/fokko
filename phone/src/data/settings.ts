@@ -8,6 +8,8 @@ import * as fake from '@/data/fake';
 import { settleGoal, sleepLockWindow, type WeeklyGoal } from '@/domain/habits';
 import type { MotivNotif } from '@/domain/motivation';
 import { iosScreenTime, loadConfig, resyncLocks, saveConfig, syncLocks, type SelId } from '@/data/screentime';
+import { applyFreeLimits, type Plan, type PlusStatus } from '@/domain/plus';
+import { FokkoSafari } from '../../modules/fokko-safari';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
 export const LOCKED_PACKAGES: Record<string, string[]> = {
@@ -36,7 +38,7 @@ export type Settings = {
   nudges: Nudges;
   task: string; // 지금 할 일(홈에서 적음)
   focus: { startedAt: number; plannedMin: number; task: string; firstAction?: string; ifThen?: string; trial?: boolean } | null; // 진행 중 집중
-  focusLog: { start: number; end: number }[]; // 끝난 집중(최근 14일)
+  focusLog: { start: number; end: number }[]; // 끝난 집중(전부 — 지난 기록은 플러스로 본다)
   focusLen: number; // 집중 길이(10/25/50)
   firstAction: string; // 첫 걸음 카드: 첫 행동 하나
   ifThen: string; // "폰을 집고 싶으면 → ○○"
@@ -46,6 +48,8 @@ export type Settings = {
   goal: WeeklyGoal; // 주 N회 집중
   motivNotif: MotivNotif; // 하루 한마디 알림(기본 하루 1회 아침 8시, 켤 때 권한 요청)
   iosPicked: Partial<Record<SelId, number>>; // iOS 시스템 고르기 화면에서 고른 개수(앱 이름은 시스템만 앎)
+  plus: boolean; // Fokko 플러스(마지막으로 스토어에서 확인한 값)
+  plusPlan: Plan | null;
 };
 
 export type Sleep = { on: boolean; bedMin: number; wakeMin: number };
@@ -77,6 +81,8 @@ const DEFAULTS: Settings = {
   goal: { target: 3, week: 0, lowered: false },
   motivNotif: { on: false, count: 1, atMin: 8 * 60 },
   iosPicked: {},
+  plus: false,
+  plusPlan: null,
 };
 
 function load(): Settings {
@@ -93,12 +99,13 @@ function load(): Settings {
 
 /** 네이티브 BlockStore 가 읽는 모양: 요일은 0=일(Calendar 기준) */
 function toNative(s: Settings) {
+  const free = applyFreeLimits(s, s.plus); // 무료면 잠금 2개·쇼츠/웹툰 말리기 끔. 화면용 원본(app)은 그대로
   return {
     limitMin: s.limitMin,
-    locked: s.locked,
+    locked: free.locked,
     study: s.study,
     peekUntil: s.peekUntil,
-    nudges: s.nudges,
+    nudges: free.nudges,
     focusUntil: s.focus ? s.focus.startedAt + s.focus.plannedMin * 60_000 : 0,
     schedules: s.schedules.map((x) => ({ startMin: x.startMin, endMin: x.endMin, enabled: x.on, days: x.days.map((d) => (d + 1) % 7) })),
     app: s,
@@ -115,7 +122,7 @@ function iosInput(s: Settings) {
   const n = toNative(s);
   return {
     limitMin: n.limitMin, schedules: n.schedules, focusUntil: n.focusUntil, peekUntil: n.peekUntil,
-    nudges: { shortsReels: s.nudges.shortsReels, webtoon: s.nudges.webtoon, appHopping: s.nudges.appHopping, level: s.nudges.level, webtoonEps: s.nudges.webtoonEps },
+    nudges: { shortsReels: n.nudges.shortsReels, webtoon: n.nudges.webtoon, appHopping: n.nudges.appHopping, level: n.nudges.level, webtoonEps: n.nudges.webtoonEps },
     hopsPerMin: NUDGE_LEVELS.hops[s.nudges.level],
   };
 }
@@ -132,6 +139,13 @@ export function updateSettings(patch: Partial<Settings>) {
 export function syncIosLocks(force = false) {
   if (!iosScreenTime) return;
   (force ? resyncLocks : syncLocks)(iosInput(state));
+}
+
+/** 스토어에서 확인한 플러스 상태를 저장하고 네이티브·Safari 확장에 알린다. 확인 못 했으면(null) 그대로 둔다 */
+export function setPlus(st: PlusStatus | null) {
+  if (!st) return;
+  FokkoSafari?.setPlus(st.plus);
+  if (st.plus !== state.plus || st.plan !== state.plusPlan) updateSettings({ plus: st.plus, plusPlan: st.plan });
 }
 
 export function useSettings(): Settings {
@@ -214,7 +228,7 @@ export function endFocus(now = Date.now()) {
   const f = state.focus;
   if (!f) return;
   const end = Math.min(now, f.startedAt + f.plannedMin * 60_000);
-  const log = [...state.focusLog, { start: f.startedAt, end }].filter((x) => x.end > now - 14 * DAY_MS);
+  const log = [...state.focusLog, { start: f.startedAt, end }].slice(-5000); // 지난 기록 전체(하루 몇 번이면 수년치)
   updateSettings({ focus: null, focusLog: end - f.startedAt >= 60_000 ? log : state.focusLog });
   holdNotifications(false);
 }

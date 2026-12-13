@@ -15,6 +15,8 @@ import { openUsageAccessSettings } from '@/data/usage';
 import { FokkoUsage } from '../../modules/fokko-usage';
 import { allApps, lockedApps } from '@/data/fake';
 import { AppPicker, namesOf, useInstalledApps } from '@/ui/AppPicker';
+import { canUse, lockLimit } from '@/domain/plus';
+import { openPaywall } from '@/data/plus';
 
 const WATCH_STEP = 8;
 const SAFARI_STEP = 9; // 아이폰만: Safari 확장 켜기 안내(켜기 안내만, 실험 기능 켜짐과 무관)
@@ -71,11 +73,14 @@ const STEP_BG: Record<number, string> = { 1: pastel.sky.bg, 3: pastel.sky.bg, 4:
   const lockItems = useInstalledApps([...ESSENTIAL], fakeLocked); // 필수 앱은 잠글 앱 후보에서 뺀다
   const studyItems = useInstalledApps(locked, fakeStudy);
   // 기본 잠글 앱 중 이 폰에 깔린 것만 센다
-  const lockedSel = FokkoUsage && lockItems ? locked.filter((p) => lockItems.some((a) => a.id === p)) : locked;
+  const lockMax = lockLimit(useSettings().plus); // 무료는 2개(플러스 무제한)
+  const lockedSel = (FokkoUsage && lockItems ? locked.filter((p) => lockItems.some((a) => a.id === p)) : locked).slice(0, lockMax);
   const finish = (watch: boolean) => {
     const s = getSettings();
     updateSettings({ onboarded: true, ...(watch ? { nudges: { ...s.nudges, shortsReels: true, videoSkipping: true, webtoon: true } } : {}) });
     router.replace('/');
+    // 쇼츠·웹툰 말려 주기를 골랐는데 플러스가 아니면 바로 체험 안내(기존 사용자도 같은 길)
+    if (getSettings().nudges.shortsReels && !canUse('contentNudge', getSettings().plus)) openPaywall('contentNudge');
   };
   // 말려 주기 고른 뒤: 아이폰은 Safari 확장 단계로, 안드로이드는 끝
   const chooseWatch = (watch: boolean) => {
@@ -164,7 +169,7 @@ const STEP_BG: Record<number, string> = { 1: pastel.sky.bg, 3: pastel.sky.bg, 4:
           <>
             <Text v="title">자꾸 손이 가는 앱을{'\n'}골라요</Text>
             <Text v="body" c={color.inkSub}>한계를 넘거나 잠금 시간·집중 중이면 이 앱들이 잠겨요.</Text>
-            {iosScreenTime ? iosPick('locked') : <AppPicker items={lockItems} sel={lockedSel} onChange={setLocked} />}
+            {iosScreenTime ? iosPick('locked') : <AppPicker items={lockItems} sel={lockedSel} onChange={setLocked} max={lockMax} onLimit={() => openPaywall('unlimitedLocks')} />}
           </>
         )}
         {step === 7 && (

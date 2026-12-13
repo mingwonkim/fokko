@@ -3,6 +3,7 @@ import { Award, BookMarked, ChevronRight } from 'lucide-react-native';
 import { Bar, Card, Row, Screen, Text } from '@/ui/kit';
 import { color, pastel, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
+import { RabbitDex } from '@/ui/RabbitDex';
 
 const EARNED = [pastel.butter, pastel.mint, pastel.sky] as const; // 모은 칭호 칸 색(돌려 씀)
 
@@ -34,6 +35,7 @@ export default function Friends() {
           ))}
         </View>
       </View>
+      <RabbitDex />
       <Card tint="lilac" style={{ paddingVertical: space.xs }}>
         <Row left={<BookMarked size={22} color={pastel.lilac.ink} strokeWidth={1.75} />} title="예전 Fokko 친구들" sub="기존 친구들은 도감에 남아 있어요" right={<ChevronRight size={18} color={color.iconDim} />} last />
       </Card>

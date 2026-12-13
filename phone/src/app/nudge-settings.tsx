@@ -8,6 +8,8 @@ import { setMotivNotif } from '@/data/notify';
 import { Minus, Plus } from 'lucide-react-native';
 import { iosScreenTime } from '@/data/screentime';
 import { IOS_NUDGE_EVERY, webtoonEvery } from '@/domain/iosPlan';
+import { canUse, isPlusNudge } from '@/domain/plus';
+import { openPaywall } from '@/data/plus';
 
 type Key = 'appHopping' | 'videoSkipping' | 'shortsReels' | 'webtoon';
 type Item = { id: Key; title: string; sub: string; lab?: boolean; pick?: 'shorts' | 'webtoon'; guide?: boolean };
@@ -39,8 +41,11 @@ function Pills<T extends number>({ values, value, fmt, onChange }: { values: rea
 }
 
 export default function NudgeSettings() {
-  const { nudges: n, motivNotif: mn, iosPicked } = useSettings();
+  const { nudges: n, motivNotif: mn, iosPicked, plus } = useSettings();
   const set = (patch: Partial<Nudges>) => updateSettings({ nudges: { ...n, ...patch } });
+  const locked = (k: Key) => isPlusNudge(k) && !canUse('contentNudge', plus); // 쇼츠·웹툰·영상 넘김은 플러스
+  const on = (k: Key) => n[k] && !locked(k);
+  const toggle = (k: Key, v: boolean) => (v && locked(k) ? openPaywall('contentNudge') : set({ [k]: v }));
   const ITEMS = items(n);
   return (
     <Screen bottomInset={40}>
@@ -59,21 +64,22 @@ export default function NudgeSettings() {
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
                 <Text v="bodyStrong">{i.title}</Text>
+                {locked(i.id) ? <View style={{ height: 20, paddingHorizontal: 6, borderRadius: 6, backgroundColor: color.accentSoft, justifyContent: 'center' }}><Text v="micro" c={color.accentInk} style={{ letterSpacing: 0 }}>플러스</Text></View> : null}
                 {i.lab ? <View style={{ height: 20, paddingHorizontal: 6, borderRadius: 6, backgroundColor: color.surfaceMuted, justifyContent: 'center' }}><Text v="micro" c={color.inkSub} style={{ letterSpacing: 0 }}>실험</Text></View> : null}
               </View>
               <Text v="caption" c={color.inkSub}>{i.sub}</Text>
-              {i.pick && n[i.id] ? (
+              {i.pick && on(i.id) ? (
                 <Press label="앱 고르기" onPress={() => router.push({ pathname: '/ios-pick', params: { id: i.pick } })}>
                   <Text v="label" c={color.ink}>{iosPicked[i.pick] ? `${iosPicked[i.pick]}개 골랐어요 · 바꾸기 →` : '앱 고르기 →'}</Text>
                 </Press>
               ) : null}
-              {i.guide && n[i.id] ? (
+              {i.guide && on(i.id) ? (
                 <Press label="단축어 자동화 만드는 법" onPress={() => router.push('/shortcuts-guide')}>
                   <Text v="label" c={color.ink}>단축어 자동화 만드는 법 →</Text>
                 </Press>
               ) : null}
             </View>
-            <Toggle value={n[i.id]} onChange={(v) => set({ [i.id]: v })} />
+            <Toggle value={on(i.id)} onChange={(v) => toggle(i.id, v)} />
           </View>
         ))}
       </Card>
@@ -81,7 +87,7 @@ export default function NudgeSettings() {
         <Text v="caption" c={color.inkSub}>얼마나 자주</Text>
         <Pills values={[0, 1, 2] as const} value={n.level} fmt={(v) => ['느슨하게', '보통', '엄격하게'][v]} onChange={(level) => set({ level })} />
       </View>
-      {n.webtoon ? (
+      {on('webtoon') ? (
         <View style={{ gap: space.s }}>
           <Text v="label" c={color.inkSub}>웹툰: 몇 화 연속이면</Text>
           <Pills values={[2, 3, 4, 5, 6]} value={n.webtoonEps} fmt={(v) => `${v}화`} onChange={(webtoonEps) => set({ webtoonEps })} />

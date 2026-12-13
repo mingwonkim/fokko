@@ -16,3 +16,8 @@ browser.storage.local.get('fokkoLast').then(({ fokkoLast: l }) => {
   const what = l.kind === 'shorts' ? `쇼츠·릴스 ${l.shortsSec}초째` : l.kind === 'episode' ? `웹툰 ${l.episodes}화째` : l.kind === 'video' ? '유튜브 영상' : '세지 않는 화면';
   now.textContent = `마지막 확인 ${ago}초 전 · ${what}${l.fired ? ' · 카드 띄움' : ''}`;
 });
+
+// Safari 말려 주기는 Fokko 플러스 — 아니면 카드가 안 뜨는 이유를 알린다
+browser.storage.local.get('fokkoPlus').then(({ fokkoPlus }) => {
+  if (!fokkoPlus) document.getElementById('plus').textContent = 'Safari에서 말려 주기는 Fokko 플러스예요. Fokko 앱에서 7일 무료로 켜 보세요.';
+});

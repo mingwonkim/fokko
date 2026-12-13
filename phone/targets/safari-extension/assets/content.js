@@ -9,14 +9,14 @@
     const page = R.classify(location.href);
     if (location.href === lastHref && !(page && page.kind === 'shorts')) return; // 쇼츠는 머문 시간을 세야 해서 매번
     lastHref = location.href;
-    const got = await store.get([KEY, 'fokkoQuick']);
+    const got = await store.get([KEY, 'fokkoQuick', 'fokkoPlus']);
     const quick = !!got.fokkoQuick;
     const s = { ...R.fresh(), ...(got[KEY] || {}) };
     const fire = R.step(s, page, Date.now(), quick);
     // 팝업의 '지금 세는 것' 표시용(주소는 안 남기고 종류·횟수만)
     const last = { kind: page ? page.kind : null, at: Date.now(), shortsSec: s.shortsSince != null ? Math.round((Date.now() - s.shortsSince) / 1000) : 0, episodes: s.episodes, fired: fire };
     await store.set({ [KEY]: s, fokkoLast: last });
-    if (fire) show(page ? page.app : 'Fokko', R.line(fire, quick), fire);
+    if (fire && got.fokkoPlus) show(page ? page.app : 'Fokko', R.line(fire, quick), fire); // Safari 말려 주기는 Fokko 플러스
   }
 
   // 화면 가운데 큰 카드. 떠 있는 동안 영상은 멈추고 페이지 스크롤도 막는다('계속 볼래'면 다시 재생).

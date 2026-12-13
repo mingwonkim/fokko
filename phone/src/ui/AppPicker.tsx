@@ -21,7 +21,8 @@ export function useInstalledApps(exclude: string[], fallback: PickItem[]): PickI
 }
 
 /** 검색 + 고른 앱 먼저 + 나머지. 가짜 목록은 group 별로 묶는다. */
-export function AppPicker({ items, sel, onChange }: { items: PickItem[] | null; sel: string[]; onChange: (sel: string[]) => void }) {
+/** max 를 넘겨 고르려 하면 onLimit(무료 잠금 한도 → 결제 화면) */
+export function AppPicker({ items, sel, onChange, max = Infinity, onLimit }: { items: PickItem[] | null; sel: string[]; onChange: (sel: string[]) => void; max?: number; onLimit?: () => void }) {
   const [q, setQ] = useState('');
   const shown = (items ?? []).filter((a) => a.name.toLowerCase().includes(q.trim().toLowerCase()));
   const grouped = shown.some((a) => a.group);
@@ -42,7 +43,7 @@ export function AppPicker({ items, sel, onChange }: { items: PickItem[] | null; 
             {list.map((a, i) => {
               const on = sel.includes(a.id);
               return (
-                <Press key={a.id} label={a.name} onPress={() => onChange(on ? sel.filter((x) => x !== a.id) : [...sel, a.id])} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 58, borderBottomWidth: i < list.length - 1 ? 1 : 0, borderBottomColor: color.hair }}>
+                <Press key={a.id} label={a.name} onPress={() => (on ? onChange(sel.filter((x) => x !== a.id)) : sel.length >= max ? onLimit?.() : onChange([...sel, a.id]))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 58, borderBottomWidth: i < list.length - 1 ? 1 : 0, borderBottomColor: color.hair }}>
                   {a.icon ? <Image source={{ uri: `data:image/png;base64,${a.icon}` }} style={{ width: 36, height: 36 }} /> : <AppIcon glyph={a.glyph ?? a.name[0]} bg={a.color ?? color.inkFaint} />}
                   <Text v="bodyStrong" style={{ flex: 1 }}>{a.name}</Text>
                   <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.good : 'transparent', borderWidth: on ? 0 : 2, borderColor: color.line }}>
