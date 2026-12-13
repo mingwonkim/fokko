@@ -1,6 +1,7 @@
 // Fokko 플러스: 무료/유료 경계를 여기 한 곳에 모은다(주인님 12/13 결정). 경계를 바꿀 땐 이 파일만 고친다.
-// 무료: 집중 타이머 · 앱 2개 잠금 · 하루 한마디 · 기본 토끼 (+ 잠금 시간·하루 한계·잠 지키기·빠른 앱 전환 말리기)
-// 플러스: 쇼츠·릴스·웹툰·영상 넘김 말리기 · Safari 확장 말리기 · 잠글 앱 무제한 · 지난 기록 전체 · 토끼 도감 전부
+// 무료: 집중 타이머 · 앱 3개 잠금 · 쇼츠·릴스·웹툰·영상 넘김 말리기 하루 3번 · 하루 한마디 · 기본 토끼
+//       (+ 잠금 시간·하루 한계·잠 지키기·빠른 앱 전환 말리기는 횟수 제한 없음)
+// 플러스: 말리기 무제한 · Safari 확장 말리기 · 잠글 앱 무제한 · 지난 기록 전체 · 토끼 도감 전부 (주인님 12/13 확정)
 
 /** 스토어 상품 ID (App Store Connect · Play Console 과 같아야 한다) */
 export const PLUS_PRODUCTS = {
@@ -12,10 +13,23 @@ export type Plan = keyof typeof PLUS_PRODUCTS;
 export const SUB_PLANS = ['yearly', 'monthly'] as const satisfies readonly Plan[];
 export const isSub = (p: Plan) => p !== 'lifetime';
 
-/** 스토어 가격을 못 받을 때 보여 주는 정가(원화). 다른 나라는 스토어가 환산한 값이 들어온다. */
+/** 정가(원화). 다른 나라는 스토어가 환산한 값이 들어온다. */
 export const LIST_PRICE_KRW: Record<Plan, number> = { monthly: 3900, yearly: 24000, lifetime: 39000 };
 export const TRIAL_DAYS = 7;
-export const FREE_LOCKED_APPS = 2;
+export const FREE_LOCKED_APPS = 3;
+/** 무료로 하루에 받는 쇼츠·릴스·웹툰·영상 넘김 말리기 횟수(세 종류 합). 기기 시간 자정(00:00)에 0으로 돌아간다. */
+export const FREE_NUDGES_PER_DAY = 3;
+
+// ── 출시 기념 평생권 할인(2주) ── 끝나는 날은 이 상수 하나. 출시일이 정해지면 여기만 바꾼다(JS 라 OTA 로도 바뀜).
+// 스토어 가격도 같은 날 되돌려야 한다: ASC 는 가격 일정 예약(scripts/asc-plus-create.mjs), Play 는 손으로.
+export const LAUNCH_SALE = { lifetimeKrw: 19900, endsAt: '2026-12-28T23:59:59+09:00' } as const;
+export function launchSale(now = Date.now()): { on: boolean; until: string } {
+  const end = new Date(LAUNCH_SALE.endsAt);
+  const kst = new Date(end.getTime() + 9 * 3_600_000); // 표시는 한국 날짜 기준
+  return { on: now <= end.getTime(), until: `${kst.getUTCMonth() + 1}/${kst.getUTCDate()}` };
+}
+/** 스토어 가격을 못 받을 때 보여 줄 원화 가격(할인 중이면 평생권은 할인가) */
+export const fallbackKrw = (p: Plan, now = Date.now()) => (p === 'lifetime' && launchSale(now).on ? LAUNCH_SALE.lifetimeKrw : LIST_PRICE_KRW[p]);
 
 export type PlusFeature = 'contentNudge' | 'safari' | 'unlimitedLocks' | 'history' | 'allRabbits';
 
@@ -25,19 +39,35 @@ export function canUse(feature: PlusFeature, plus: boolean): boolean {
 }
 const FREE_FEATURES = new Set<PlusFeature>([]); // 한때 무료로 풀고 싶으면 여기에 넣는다
 
-/** 말려 주기 중 플러스인 것(빠른 앱 전환은 무료) */
+/** 하루 횟수가 정해진 말려 주기(빠른 앱 전환은 제한 없음) */
 export const PLUS_NUDGES = ['shortsReels', 'webtoon', 'videoSkipping'] as const;
 export type PlusNudge = (typeof PLUS_NUDGES)[number];
 export const isPlusNudge = (k: string): k is PlusNudge => (PLUS_NUDGES as readonly string[]).includes(k);
 
 export const lockLimit = (plus: boolean) => (canUse('unlimitedLocks', plus) ? Infinity : FREE_LOCKED_APPS);
 
+/** 하루 말려 주기 한도. 0 = 제한 없음(네이티브와 같은 약속) */
+export const nudgeDailyMax = (plus: boolean) => (canUse('contentNudge', plus) ? 0 : FREE_NUDGES_PER_DAY);
+
+/** 하루를 가르는 열쇠(기기 시간 기준 날짜). 이 값이 바뀌면 오늘 센 횟수는 0부터 */
+export const dayKey = (now = Date.now()) => { const d = new Date(now); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+
+/** 오늘 이미 띄운 횟수(countDay 날의 count)로 한 번 더 띄워도 되는지 */
+export function nudgeAllowed(count: number, countDay: number, plus: boolean, now = Date.now()): boolean {
+  const max = nudgeDailyMax(plus);
+  return max === 0 || (countDay === dayKey(now) ? count : 0) < max;
+}
+
 /** 네이티브(잠금·말려 주기)에 넘길 때 무료 한도를 적용. 화면용 원본 설정은 그대로 둬서 플러스가 되면 바로 돌아온다. */
-export function applyFreeLimits<T extends { locked: string[]; nudges: Record<PlusNudge, boolean> }>(s: T, plus: boolean): T {
-  if (plus) return s;
-  const nudges = { ...s.nudges };
-  for (const k of PLUS_NUDGES) if (!canUse('contentNudge', plus)) nudges[k] = false;
-  return { ...s, locked: s.locked.slice(0, lockLimit(plus)), nudges };
+export function applyFreeLimits<T extends { locked: string[]; nudges: object }>(s: T, plus: boolean): T & { nudges: { contentDailyMax: number } } {
+  return { ...s, locked: s.locked.slice(0, lockLimit(plus)), nudges: { ...s.nudges, contentDailyMax: nudgeDailyMax(plus) } };
+}
+
+/** 아이폰: 쇼츠·웹툰 앱을 쓴 시간 문턱이 따로 걸려 순서를 알 수 없다 → 무료면 하루 3번을 미리 나눈다(둘 다 켜면 쇼츠 2·웹툰 1) */
+export function iosNudgeCaps(shortsOn: boolean, webtoonOn: boolean, max: number): { shorts: number; webtoon: number } {
+  if (max === 0) return { shorts: Infinity, webtoon: Infinity };
+  if (shortsOn && webtoonOn) return { shorts: Math.ceil(max / 2), webtoon: Math.floor(max / 2) };
+  return { shorts: shortsOn ? max : 0, webtoon: webtoonOn ? max : 0 };
 }
 
 export type OwnedPurchase = { productId: string; state: 'pending' | 'purchased' | 'unknown' };

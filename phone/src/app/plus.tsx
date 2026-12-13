@@ -8,14 +8,14 @@ import { color, pastel, radius, space, type Tint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { buy, loadPrices, manageSubscription, restore, type Prices } from '@/data/purchases';
 import { setPlus, useSettings } from '@/data/settings';
-import { FREE_LOCKED_APPS, isSub, LIST_PRICE_KRW, perMonth, TRIAL_DAYS, yearlySavingPct, type Plan, type PlusFeature } from '@/domain/plus';
+import { fallbackKrw, FREE_LOCKED_APPS, FREE_NUDGES_PER_DAY, isSub, launchSale, LIST_PRICE_KRW, perMonth, TRIAL_DAYS, yearlySavingPct, type Plan, type PlusFeature } from '@/domain/plus';
 
 const TERMS_URL = 'https://olv.is/fokko/terms';
 const PRIVACY_URL = 'https://olv.is/fokko/privacy';
 const won = (n: number) => `₩${n.toLocaleString('ko-KR')}`;
 
 const HEAD: Record<PlusFeature | 'default', string> = {
-  contentNudge: '쇼츠·릴스·웹툰도\n토끼가 말려 줄게요',
+  contentNudge: '쇼츠·릴스·웹툰,\n횟수 없이 말려 줄게요',
   safari: 'Safari에서도\n토끼가 말려 줄게요',
   unlimitedLocks: '잠글 앱을\n마음껏 고르세요',
   history: '지난 기록을\n전부 펼쳐 봐요',
@@ -25,8 +25,8 @@ const HEAD: Record<PlusFeature | 'default', string> = {
 
 const PERKS: { tint: Tint; Icon: typeof Lock; title: string }[] = [
   Platform.OS === 'ios'
-    ? { tint: 'blush', Icon: Clapperboard, title: 'Safari 쇼츠·웹툰\n말려 주기' }
-    : { tint: 'blush', Icon: Clapperboard, title: '쇼츠·릴스·웹툰\n말려 주기' },
+    ? { tint: 'blush', Icon: Clapperboard, title: `말려 주기 무제한·Safari\n(무료는 하루 ${FREE_NUDGES_PER_DAY}번)` }
+    : { tint: 'blush', Icon: Clapperboard, title: `말려 주기 무제한\n(무료는 하루 ${FREE_NUDGES_PER_DAY}번)` },
   { tint: 'lilac', Icon: Lock, title: `잠글 앱 무제한\n(무료는 ${FREE_LOCKED_APPS}개)` },
   { tint: 'sky', Icon: CalendarDays, title: '지난 기록 전체' },
   { tint: 'mint', Icon: BookHeart, title: '토끼 도감 전부' },
@@ -51,8 +51,12 @@ export default function Paywall() {
   const usable = state === 'ok' || preview;
 
   const p = (x: Plan) => prices.plans[x];
-  const label = (x: Plan) => p(x)?.label ?? won(LIST_PRICE_KRW[x]);
-  const amount = (x: Plan) => (p(x) ? p(x)!.amount : LIST_PRICE_KRW[x]);
+  // 스토어 가격을 못 받으면 앱에서 가격을 지어내지 않는다(웹 시안만 원화 정가로 미리 보기)
+  const label = (x: Plan) => p(x)?.label ?? (preview ? won(fallbackKrw(x)) : '—');
+  const amount = (x: Plan) => (p(x) ? p(x)!.amount : preview ? fallbackKrw(x) : null);
+  // 출시 기념 평생권: 기간 안이고 실제 가격이 정가보다 낮을 때만 배지·취소선(원화일 때만 원가를 안다)
+  const sale = launchSale();
+  const lifeOff = usable && sale.on && prices.krw && (amount('lifetime') ?? Infinity) < LIST_PRICE_KRW.lifetime;
   const trial = (x: Plan) => isSub(x) && (p(x) ? p(x)!.trial : preview); // 체험 표시는 스토어가 자격 있다고 할 때만
   const saving = yearlySavingPct(amount('monthly'), amount('yearly'));
   const yearly = amount('yearly');
@@ -144,24 +148,25 @@ export default function Paywall() {
 
       {plus ? null : (
         <View style={{ gap: space.l, marginTop: space.s }} accessibilityRole="radiogroup">
-          <PlanCard on={plan === 'yearly'} onPress={() => setPlan('yearly')} badge={saving ? `월 구독보다 ${saving}% 할인` : '가장 인기'} title="연 구독" price={label('yearly')} unit="/년" note={yearlyNote} />
+          <PlanCard on={plan === 'yearly'} onPress={() => setPlan('yearly')} badge={saving ? `월 구독보다 ${saving}% 저렴` : '가장 인기'} title="연 구독" price={label('yearly')} unit="/년" note={yearlyNote} />
           <PlanCard on={plan === 'monthly'} onPress={() => setPlan('monthly')} title="월 구독" price={label('monthly')} unit="/월" note={trial('monthly') ? `${TRIAL_DAYS}일 무료` : '언제든 해지'} />
-          <PlanCard on={plan === 'lifetime'} onPress={() => setPlan('lifetime')} title="평생 이용권" price={label('lifetime')} note="구독 없이 한 번만 결제" />
+          <PlanCard on={plan === 'lifetime'} onPress={() => setPlan('lifetime')} badge={lifeOff ? `출시 기념 · ${sale.until}까지` : undefined} badgeTint="butter" title="평생 이용권" price={label('lifetime')} was={lifeOff ? won(LIST_PRICE_KRW.lifetime) : undefined} note="구독 없이 한 번만 결제" />
         </View>
       )}
     </Screen>
   );
 }
 
-function PlanCard({ on, onPress, badge, title, price, unit, note }: { on: boolean; onPress: () => void; badge?: string; title: string; price: string; unit?: string; note: string }) {
+function PlanCard({ on, onPress, badge, badgeTint, title, price, was, unit, note }: { on: boolean; onPress: () => void; badge?: string; badgeTint?: Tint; title: string; price: string; was?: string; unit?: string; note: string }) {
+  const bt = badgeTint ? { bg: pastel[badgeTint].mid, fg: pastel[badgeTint].ink, edge: pastel[badgeTint].strong } : { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge };
   const tone = on
     ? { backgroundColor: pastel.blush.bg, borderColor: pastel.blush.strong, borderBottomColor: pastel.blush.strong }
     : { backgroundColor: color.surface, borderColor: color.line, borderBottomColor: color.edge };
   return (
-    <Press onPress={onPress} label={`${title} ${price}${unit ?? ''} ${note}`} style={[{ minHeight: 64, borderRadius: radius.m, borderWidth: 2, borderBottomWidth: 4, paddingHorizontal: space.l, paddingVertical: space.m, paddingTop: badge ? space.l : space.m, flexDirection: 'row', alignItems: 'center', gap: space.m }, tone]}>
+    <Press onPress={onPress} label={`${title} ${was ? `정가 ${was}에서 ` : ''}${price}${unit ?? ''} ${badge ?? ''} ${note}`} style={[{ minHeight: 64, borderRadius: radius.m, borderWidth: 2, borderBottomWidth: 4, paddingHorizontal: space.l, paddingVertical: space.m, paddingTop: badge ? space.l : space.m, flexDirection: 'row', alignItems: 'center', gap: space.m }, tone]}>
       {badge ? (
-        <View style={{ position: 'absolute', top: -13, left: space.l, backgroundColor: color.accentFill, borderRadius: radius.pill, paddingHorizontal: space.m, height: 24, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: color.accentEdge }}>
-          <Text v="caption" c={color.onAccent} style={{ fontWeight: '800' }}>{badge}</Text>
+        <View style={{ position: 'absolute', top: -13, left: space.l, backgroundColor: bt.bg, borderRadius: radius.pill, paddingHorizontal: space.m, height: 24, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: bt.edge }}>
+          <Text v="caption" c={bt.fg} style={{ fontWeight: '800' }}>{badge}</Text>
         </View>
       ) : null}
       <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? pastel.blush.strong : color.off, alignItems: 'center', justifyContent: 'center' }}>
@@ -171,7 +176,10 @@ function PlanCard({ on, onPress, badge, title, price, unit, note }: { on: boolea
         <Text v="bodyStrong" style={{ fontWeight: '800' }}>{title}</Text>
         {note ? <Text v="caption" c={on ? pastel.blush.ink : color.inkSub} style={{ fontWeight: '700' }}>{note}</Text> : null}
       </View>
-      <Text v="heading" c={color.inkStrong} num>{price}<Text v="label" c={color.inkSub}>{unit ?? ''}</Text></Text>
+      <View style={{ alignItems: 'flex-end' }}>
+        {was ? <Text v="caption" c={color.inkSub} num>정가 <Text v="caption" c={color.inkSub} num style={{ textDecorationLine: 'line-through' }}>{was}</Text></Text> : null}
+        <Text v="heading" c={color.inkStrong} num>{price}<Text v="label" c={color.inkSub}>{unit ?? ''}</Text></Text>
+      </View>
     </Press>
   );
 }

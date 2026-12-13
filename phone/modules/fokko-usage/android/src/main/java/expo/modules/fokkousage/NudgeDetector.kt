@@ -47,14 +47,14 @@ object NudgeDetector {
     val level = n.optInt("level", 1)
     if (n.optBoolean("appHopping") && switches.map { it.second }.zipWithNext().count { (a, b) -> a != b } >= intArrayOf(7, 5, 4)[level]) {
       switches.clear()
-      return fire(c, "appHopping")
+      return fire(c, "appHopping", n)
     }
     if (n.optBoolean("webtoon") && pkg in WEBTOON && cls != null && cls.contains("viewer", ignoreCase = true)) {
       // 회차 뷰어 화면이 새로 열릴 때마다 한 화로 센다(간격이 길면 처음부터)
       val gap = n.optInt("webtoonGapMin", 10) * 60_000L
       episodes = if (now - lastEpisodeAt <= gap) episodes + 1 else 1
       lastEpisodeAt = now
-      if (episodes >= n.optInt("webtoonEps", 3)) { episodes = 0; return fire(c, "webtoon") }
+      if (episodes >= n.optInt("webtoonEps", 3)) { episodes = 0; return fire(c, "webtoon", n) }
     }
     return null
   }
@@ -72,7 +72,7 @@ object NudgeDetector {
       val inShorts = SHORTS_IDS[pkg]!!.any { root.findAccessibilityNodeInfosByViewId("$pkg:id/$it").isNotEmpty() }
       if (!inShorts) shortsSince = 0L
       else if (shortsSince == 0L) shortsSince = now
-      else if (now - shortsSince >= intArrayOf(5, 3, 2)[level] * 60_000L) { shortsSince = 0L; return fire(c, "shortsReels") }
+      else if (now - shortsSince >= intArrayOf(5, 3, 2)[level] * 60_000L) { shortsSince = 0L; return fire(c, "shortsReels", n) }
     }
     if (n.optBoolean("videoSkipping") && pkg == YT) {
       // 2026-12 유튜브는 제목에 ID가 없다: 재생 화면 목록(watch_list)의 첫 글자 칸이 제목. 옛 ID도 먼저 본다.
@@ -88,7 +88,7 @@ object NudgeDetector {
         videoTitle = title
         videoStarts.addLast(now)
         while (videoStarts.isNotEmpty() && now - videoStarts.first() > 10 * 60_000) videoStarts.removeFirst()
-        if (videoStarts.size >= intArrayOf(8, 6, 4)[level]) { videoStarts.clear(); return fire(c, "videoSkipping") }
+        if (videoStarts.size >= intArrayOf(8, 6, 4)[level]) { videoStarts.clear(); return fire(c, "videoSkipping", n) }
       }
     }
     return null
@@ -109,15 +109,26 @@ object NudgeDetector {
     return maxOf(0L, shortsSince + intArrayOf(5, 3, 2)[level] * 60_000L - System.currentTimeMillis())
   }
 
-  /** 쉬는 시간·하루 최대 횟수를 지키면 kind, 아니면 null */
-  private fun fire(c: Context, kind: String): String? {
+  /** 무료 하루 횟수가 있는 종류(domain/plus PLUS_NUDGES 와 같음) */
+  private val COUNTED = setOf("shortsReels", "webtoon", "videoSkipping")
+
+  /** 오늘(기기 시간 자정 기준) 날짜 열쇠 — domain/plus dayKey 와 같은 값 */
+  private fun dayKey(): Int { val k = Calendar.getInstance(); return k.get(Calendar.YEAR) * 10000 + (k.get(Calendar.MONTH) + 1) * 100 + k.get(Calendar.DAY_OF_MONTH) }
+
+  /** 쉬는 시간·하루 최대 횟수·무료 하루 한도(nudges.contentDailyMax, 0 = 플러스 무제한)를 지키면 kind, 아니면 null */
+  private fun fire(c: Context, kind: String, n: JSONObject): String? {
     val p = c.getSharedPreferences("fokko_nudge", Context.MODE_PRIVATE)
     val now = System.currentTimeMillis()
-    val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+    val day = dayKey()
     val count = if (p.getInt("day", -1) == day) p.getInt("count", 0) else 0
     if (count >= DAILY_MAX) return null
+    val freeMax = n.optInt("contentDailyMax", 0)
+    val counted = if (p.getInt("cday", -1) == day) p.getInt("ccount", 0) else 0
+    if (kind in COUNTED && freeMax > 0 && counted >= freeMax) return null
     if (now - p.getLong("at_$kind", 0L) < COOLDOWN_MIN[kind]!! * 60_000L) return null
-    p.edit().putInt("day", day).putInt("count", count + 1).putLong("at_$kind", now).apply()
+    val e = p.edit().putInt("day", day).putInt("count", count + 1).putLong("at_$kind", now)
+    if (kind in COUNTED) e.putInt("cday", day).putInt("ccount", counted + 1)
+    e.apply()
     return kind
   }
 

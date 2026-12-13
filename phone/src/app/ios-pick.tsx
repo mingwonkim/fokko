@@ -23,7 +23,7 @@ export default function IosPick() {
   const id = (Object.values(SEL) as string[]).includes(raw ?? '') ? (raw as SelId) : SEL.locked;
   const { iosPicked, plus } = useSettings();
   const n = iosPicked[id] ?? 0;
-  const over = id === SEL.locked && n > lockLimit(plus); // 무료는 잠글 앱 2개(앱·카테고리 합친 개수)
+  const over = id === SEL.locked && n > lockLimit(plus); // 무료는 잠글 앱 3개(앱·카테고리 합친 개수)
   const copy = PICK_COPY[id];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} edges={['top', 'bottom']}>

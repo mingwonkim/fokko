@@ -99,7 +99,7 @@ function load(): Settings {
 
 /** 네이티브 BlockStore 가 읽는 모양: 요일은 0=일(Calendar 기준) */
 function toNative(s: Settings) {
-  const free = applyFreeLimits(s, s.plus); // 무료면 잠금 2개·쇼츠/웹툰 말리기 끔. 화면용 원본(app)은 그대로
+  const free = applyFreeLimits(s, s.plus); // 무료면 잠금 3개·쇼츠/웹툰 말리기 하루 3번. 화면용 원본(app)은 그대로
   return {
     limitMin: s.limitMin,
     locked: free.locked,
@@ -122,7 +122,7 @@ function iosInput(s: Settings) {
   const n = toNative(s);
   return {
     limitMin: n.limitMin, schedules: n.schedules, focusUntil: n.focusUntil, peekUntil: n.peekUntil,
-    nudges: { shortsReels: n.nudges.shortsReels, webtoon: n.nudges.webtoon, appHopping: n.nudges.appHopping, level: n.nudges.level, webtoonEps: n.nudges.webtoonEps },
+    nudges: { shortsReels: n.nudges.shortsReels, webtoon: n.nudges.webtoon, appHopping: n.nudges.appHopping, level: n.nudges.level, webtoonEps: n.nudges.webtoonEps, contentDailyMax: n.nudges.contentDailyMax },
     hopsPerMin: NUDGE_LEVELS.hops[s.nudges.level],
   };
 }

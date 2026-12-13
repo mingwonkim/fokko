@@ -6,6 +6,7 @@ import * as DA from 'react-native-device-activity';
 import {
   eventName, IOS_NUDGE_EVERY, lockNow, scheduleActive, MAX_MONITORS, minInterval, nudgeSteps, planSchedules, reachedOn, thresholds, webtoonEvery, type Sched,
 } from '@/domain/iosPlan';
+import { iosNudgeCaps } from '@/domain/plus';
 
 export const iosScreenTime = DA.isAvailable();
 
@@ -107,7 +108,7 @@ export type IosLockInput = {
   schedules: Sched[]; // 요일 0=일
   focusUntil: number;
   peekUntil: number;
-  nudges: { shortsReels: boolean; webtoon: boolean; appHopping: boolean; level: 0 | 1 | 2; webtoonEps: number };
+  nudges: { shortsReels: boolean; webtoon: boolean; appHopping: boolean; level: 0 | 1 | 2; webtoonEps: number; contentDailyMax: number }; // contentDailyMax: 무료 하루 횟수(0 = 플러스 무제한)
   hopsPerMin: number;
 };
 
@@ -174,9 +175,11 @@ async function apply(c: IosLockInput) {
     events.push({ eventName: name, familyActivitySelection: measure!, threshold: hm(m), includesPastActivity: true });
     DA.configureActions({ activityName: 'daily', callbackName: 'eventDidReachThreshold', eventName: name, actions: c.limitMin > 0 && m >= c.limitMin ? limitBlock : [] });
   }
-  const nudgeOn = (on: boolean, tok: string | null, prefix: 's' | 'w', id: SelId, every: number) => {
+  // 무료는 하루 3번(쇼츠·웹툰 합). 문턱은 'daily' 감시(자정 시작)라 자정에 다시 센다.
+  const caps = iosNudgeCaps(c.nudges.shortsReels && !!shorts, c.nudges.webtoon && !!webtoon, c.nudges.contentDailyMax);
+  const nudgeOn = (on: boolean, tok: string | null, prefix: 's' | 'w', id: SelId, every: number, cap: number) => {
     if (!on || !tok) return;
-    for (const m of nudgeSteps(every)) {
+    for (const m of nudgeSteps(every).slice(0, cap)) {
       const name = eventName(prefix, m);
       // 앞서 '계속 볼래'로 풀어 둔 앱도 다음 간격에 다시 묻는다. 앱을 다시 걸면 그때부터 센다(지난 시간 안 셈).
       events.push({ eventName: name, familyActivitySelection: tok, threshold: hm(m), includesPastActivity: false });
@@ -186,8 +189,8 @@ async function apply(c: IosLockInput) {
       });
     }
   };
-  nudgeOn(c.nudges.shortsReels, shorts, 's', SEL.shorts, IOS_NUDGE_EVERY.shorts[c.nudges.level]);
-  nudgeOn(c.nudges.webtoon, webtoon, 'w', SEL.webtoon, webtoonEvery(c.nudges.webtoonEps));
+  nudgeOn(c.nudges.shortsReels, shorts, 's', SEL.shorts, IOS_NUDGE_EVERY.shorts[c.nudges.level], caps.shorts);
+  nudgeOn(c.nudges.webtoon, webtoon, 'w', SEL.webtoon, webtoonEvery(c.nudges.webtoonEps), caps.webtoon);
   const midnight: DA.Action[] = [
     ...(plan.dailyReset ? unblock : []),
     ...(shorts ? [{ type: 'unblockSelection', familyActivitySelectionId: SEL.shorts } as DA.Action] : []),
