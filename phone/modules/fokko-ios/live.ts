@@ -5,4 +5,6 @@ import { requireOptionalNativeModule } from 'expo';
 export const FokkoIosLive = requireOptionalNativeModule<{
   liveStart(phase: string, title: string, startedAt: number, endsAt: number): void;
   liveEnd(): void;
+  liveEnabled(): boolean;
+  headphones(): boolean;
 }>('FokkoIos');

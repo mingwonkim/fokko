@@ -112,6 +112,17 @@ class FokkoUsageModule : Module() {
     Function("focusNotice") { head: String, title: String, endsAt: Double -> FocusNotice.show(context, head, title, endsAt.toLong()) }
     Function("focusNoticeEnd") { FocusNotice.cancel(context) }
 
+    /** 이어폰(유선·블루투스·USB)이 붙어 있는지 */
+    Function("headphones") {
+      val am = context.getSystemService(android.media.AudioManager::class.java)
+      val kinds = setOf(
+        android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        android.media.AudioDeviceInfo.TYPE_USB_HEADSET, 26 /* TYPE_BLE_HEADSET */
+      )
+      am?.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type in kinds } ?: false
+    }
+
     /** 실행 가능한 앱 목록(아이콘 base64 PNG) — 공부 앱 고르기용 */
     AsyncFunction("getLaunchableApps") {
       val pm = context.packageManager

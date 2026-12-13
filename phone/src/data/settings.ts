@@ -11,6 +11,7 @@ import { iosScreenTime, loadConfig, resyncLocks, saveConfig, syncLocks, type Sel
 import { applyFreeLimits, type Plan, type PlusStatus } from '@/domain/plus';
 import { FokkoSafari } from '../../modules/fokko-safari';
 import { endLive, showLive } from '@/data/live';
+import { DEFAULT_GOALS, NEW_FREEZE, settleFreeze, type Freeze, type Goals, type Session } from '@/domain/records';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
 export const LOCKED_PACKAGES: Record<string, string[]> = {
@@ -38,9 +39,16 @@ export type Settings = {
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
   nudges: Nudges;
   task: string; // 지금 할 일(홈에서 적음)
-  focus: { startedAt: number; plannedMin: number; task: string; firstAction?: string; ifThen?: string; trial?: boolean } | null; // 진행 중 집중
-  focusLog: { start: number; end: number }[]; // 끝난 집중(전부 — 지난 기록은 플러스로 본다)
-  focusLen: number; // 집중 길이(10/25/50)
+  focus: { startedAt: number; plannedMin: number; task: string; taskId?: string; tag?: string; firstAction?: string; ifThen?: string; trial?: boolean } | null; // 진행 중 집중
+  focusLog: Session[]; // 끝난 집중(전부 — 지난 기간은 플러스로 본다)
+  focusLen: number; // 집중 길이(10~180분, 5분 단위)
+  rest: { startedAt: number; min: number } | null; // 진행 중 휴식
+  restLen: number; // 휴식 길이(분)
+  tasks: Task[]; // 할 일 목록
+  tags: Tag[];
+  tagId: string | null; // 다음 집중에 붙일 태그
+  goals: Goals; // 하루·주 목표(분)
+  freeze: Freeze; // 연속 집중 프리즈
   firstAction: string; // 첫 걸음 카드: 첫 행동 하나
   ifThen: string; // "폰을 집고 싶으면 → ○○"
   dnd: boolean; // 집중 중 알림 보류(권한 있을 때)
@@ -55,6 +63,8 @@ export type Settings = {
 };
 
 export type Memo = { at: number; text: string; task: string };
+export type Task = { id: string; title: string; tag?: string; doneAt?: number; created: number };
+export type Tag = { id: string; name: string };
 
 export type Sleep = { on: boolean; bedMin: number; wakeMin: number };
 
@@ -88,6 +98,13 @@ const DEFAULTS: Settings = {
   plus: false,
   plusPlan: null,
   memos: [],
+  rest: null,
+  restLen: 5,
+  tasks: [],
+  tags: [],
+  tagId: null,
+  goals: DEFAULT_GOALS,
+  freeze: NEW_FREEZE,
 };
 
 function load(): Settings {
@@ -184,18 +201,40 @@ export function openAccessibilitySettings() {
 // ── 집중 타이머 ──
 const DAY_MS = 86_400_000;
 
-export function startFocus(plannedMin: number, task: string, now = Date.now(), extra: { trial?: boolean } = {}) {
-  updateSettings({ focus: { startedAt: now, plannedMin, task, firstAction: state.firstAction, ifThen: state.ifThen, ...extra } });
+export function startFocus(plannedMin: number, task: string, now = Date.now(), extra: { trial?: boolean; taskId?: string } = {}) {
+  const tag = (extra.taskId ? state.tasks.find((t) => t.id === extra.taskId)?.tag : undefined) ?? state.tagId ?? undefined;
+  updateSettings({ rest: null, focus: { startedAt: now, plannedMin, task, firstAction: state.firstAction, ifThen: state.ifThen, ...(tag ? { tag } : {}), ...extra } });
   holdNotifications(true);
   syncLive();
 }
 
-/** 잠금 화면 남은 시간을 지금 집중에 맞춘다(없거나 끝났으면 내림) */
+/** 시작 10초 안: 기록 없이 없던 일로(옛 규칙) */
+export function cancelFocus() {
+  if (!state.focus) return;
+  updateSettings({ focus: null });
+  holdNotifications(false);
+  endLive();
+}
+
+/** 잠금 화면 남은 시간·끝 알림을 지금 집중·휴식에 맞춘다(없거나 끝났으면 내림) */
 function syncLive(now = Date.now()) {
-  const f = state.focus;
+  const f = state.focus, r = state.rest;
   const endsAt = f ? f.startedAt + f.plannedMin * 60_000 : 0;
+  const restEnds = r ? r.startedAt + r.min * 60_000 : 0;
   if (f && endsAt > now) showLive('focus', f.task, f.startedAt, endsAt);
+  else if (r && restEnds > now) showLive('rest', '', r.startedAt, restEnds);
   else endLive();
+}
+
+// ── 휴식(옛 Fokko: 집중을 끝낸 뒤 고르면 시작) ──
+export function startRest(min = state.restLen, now = Date.now()) {
+  updateSettings({ rest: { startedAt: now, min }, restLen: min });
+  syncLive(now);
+}
+export function endRest() {
+  if (!state.rest) return;
+  updateSettings({ rest: null });
+  endLive();
 }
 syncLive(); // 앱이 꺼진 사이 남은 표시 정리·진행 중이면 다시 띄움
 
@@ -243,9 +282,12 @@ export function settleWeeklyGoal(now = Date.now()) {
 export function endFocus(now = Date.now()) {
   const f = state.focus;
   if (!f) return;
-  const end = Math.min(now, f.startedAt + f.plannedMin * 60_000);
-  const log = [...state.focusLog, { start: f.startedAt, end }].slice(-5000); // 지난 기록 전체(하루 몇 번이면 수년치)
-  updateSettings({ focus: null, focusLog: end - f.startedAt >= 60_000 ? log : state.focusLog });
+  const planned = f.startedAt + f.plannedMin * 60_000;
+  const end = Math.min(now, planned);
+  const entry: Session = { start: f.startedAt, end, done: end >= planned, ...(f.task ? { task: f.task } : {}), ...(f.tag ? { tag: f.tag } : {}) };
+  const log = [...state.focusLog, entry].slice(-5000); // 지난 기록 전체(하루 몇 번이면 수년치)
+  const focusLog = end - f.startedAt >= 60_000 ? log : state.focusLog;
+  updateSettings({ focus: null, focusLog, freeze: settleFreeze(state.freeze, focusLog, state.goals, now) });
   holdNotifications(false);
   endLive();
 }
@@ -268,6 +310,58 @@ export function focusRangesToday(s: Settings, now = Date.now()): [number, number
   const from = new Date(now); from.setHours(0, 0, 0, 0);
   const all = [...s.focusLog, ...(s.focus ? [{ start: s.focus.startedAt, end: Math.min(now, s.focus.startedAt + s.focus.plannedMin * 60_000) }] : [])];
   return all.filter((x) => x.end > from.getTime()).map((x) => [Math.max(from.getTime(), x.start), x.end]);
+}
+
+/** 프리즈: 빠진 날 메우기·주 목표 채운 주에 받기. 앱을 켤 때·기록 탭을 열 때 */
+export function settleStreak(now = Date.now()) {
+  const freeze = settleFreeze(state.freeze, state.focusLog, state.goals, now);
+  if (freeze !== state.freeze) updateSettings({ freeze });
+}
+
+export function setGoals(patch: Partial<Goals>) {
+  updateSettings({ goals: { ...state.goals, ...patch } });
+}
+
+// ── 할 일·태그(옛 Fokko 할 일 탭) ──
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+export function addTask(title: string, tag = state.tagId ?? undefined) {
+  const t = title.trim();
+  if (!t) return;
+  updateSettings({ tasks: [...state.tasks, { id: newId(), title: t, created: Date.now(), ...(tag ? { tag } : {}) }] });
+}
+export function updateTask(id: string, patch: Partial<Omit<Task, 'id'>>) {
+  updateSettings({ tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
+}
+export const toggleTask = (id: string) => updateTask(id, { doneAt: state.tasks.find((t) => t.id === id)?.doneAt ? undefined : Date.now() });
+export function deleteTask(id: string) {
+  updateSettings({ tasks: state.tasks.filter((t) => t.id !== id) });
+}
+/** 지금 할 일로 고르기(집중 준비·홈에 이 제목이 들어간다) */
+export function pickTask(id: string) {
+  const t = state.tasks.find((x) => x.id === id);
+  if (t) updateSettings({ task: t.title, tagId: t.tag ?? null });
+}
+export function addTag(name: string) {
+  const n = name.trim();
+  if (!n) return;
+  updateSettings({ tags: [...state.tags, { id: newId(), name: n }] });
+}
+export function renameTag(id: string, name: string) {
+  if (name.trim()) updateSettings({ tags: state.tags.map((t) => (t.id === id ? { ...t, name: name.trim() } : t)) });
+}
+/** 태그 지우기: 할 일에서는 떼고, 지난 기록은 그대로 둔다('지운 태그'로 묶임) */
+export function deleteTag(id: string) {
+  updateSettings({
+    tags: state.tags.filter((t) => t.id !== id),
+    tasks: state.tasks.map((t) => (t.tag === id ? { ...t, tag: undefined } : t)),
+    tagId: state.tagId === id ? null : state.tagId,
+  });
+}
+/** 메모를 할 일로 올리기 */
+export function promoteMemo(at: number) {
+  const m = state.memos.find((x) => x.at === at);
+  if (!m) return;
+  updateSettings({ tasks: [...state.tasks, { id: newId(), title: m.text, created: Date.now() }], memos: state.memos.filter((x) => x.at !== at) });
 }
 
 // ── 딴생각 메모: 집중 중 떠오른 생각을 적어 두고 다시 집중(옛 Fokko '딴생각 메모') ──

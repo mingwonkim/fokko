@@ -5,6 +5,8 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import { File, Paths } from 'expo-file-system';
 import { AppState, Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
+import { FokkoIosLive } from '../../modules/fokko-ios/live';
+import { FokkoUsage } from '../../modules/fokko-usage';
 
 export const SCENES = ['숲', '밤', '바다', '일상'] as const;
 export type Scene = (typeof SCENES)[number];
@@ -100,11 +102,36 @@ if (Platform.OS !== 'web') {
 
 function stopFade() { if (fade) { clearInterval(fade); fade = null; } }
 
+// ── 이어폰이 빠지면(옛 Fokko 와 같음): 시스템이 재생을 멈추는데, 그대로 두면 화면이 꺼진 채 앱도 잠들어
+// 이어폰을 다시 껴도 안 돌아온다. 그래서 무음으로 계속 틀어 두고, 이어폰이 다시 잡히면 원래 볼륨으로 살린다.
+// 스피커로 크게 나오지 않게 무음이 먼저다. 사용자가 소리·볼륨을 다시 고르면 풀린다.
+const outputs = FokkoIosLive ?? FokkoUsage; // headphones() 가 있는 네이티브 모듈(웹은 null)
+let phonesOn = false; // 마지막으로 본 이어폰 상태
+let muted = false;
+let watch: ReturnType<typeof setInterval> | null = null;
+function watchPhones(on: boolean) {
+  if (!on || !outputs) { if (watch) clearInterval(watch); watch = null; return; }
+  phonesOn = outputs.headphones();
+  watch ??= setInterval(() => {
+    const now = outputs.headphones();
+    if (muted && now && want && player) { muted = false; player.volume = want.volume; if (!player.playing) player.play(); }
+    phonesOn = now;
+  }, 2000);
+}
+function onStatus(playing: boolean) {
+  if (playing || !want || !player || fade || muted || !phonesOn || outputs?.headphones()) return;
+  muted = true; // 방금까지 이어폰이었는데 빠짐 → 무음으로 계속
+  phonesOn = false;
+  player.volume = 0;
+  player.play();
+}
+
 /** 집중 중 재생. 같은 소리면 볼륨만 맞춘다. id 가 null 이면 멈춤. */
 export function playAmbient(id: SoundId | null, volume: number) {
   if (!id) return stopAmbient();
   stopFade();
   want = { id, volume };
+  muted = false;
   const w = want;
   modeReady.then(() => { if (want === w) start(id, volume); });
 }
@@ -114,6 +141,7 @@ function start(id: SoundId, volume: number) {
   if (!player) {
     // 소리 파일이 한 바퀴 돌 때 세션이 잠깐 내려가면 화면이 꺼진 상태에선 다시 못 올린다 → 세션을 계속 붙잡는다
     player = createAudioPlayer(SRC[id], { keepAudioSessionActive: true });
+    player.addListener('playbackStatusUpdate', (st) => onStatus(st.playing));
     player.loop = true;
     loaded = id;
     changed = true;
@@ -123,7 +151,8 @@ function start(id: SoundId, volume: number) {
     loaded = id;
     changed = true; // replace 뒤엔 playing 이 아직 옛 값이라 믿지 않고 다시 재생(Android 에서 멈춘 채 남음)
   }
-  player.volume = volume;
+  player.volume = muted ? 0 : volume;
+  watchPhones(true);
   if (!changed && player.playing) return;
   if (android) player.setActiveForLockScreen(true, { title: LABEL[id], artist: 'Fokko 집중 중' });
   player.play();
@@ -132,6 +161,8 @@ function start(id: SoundId, volume: number) {
 export function stopAmbient() {
   stopFade();
   want = null;
+  muted = false;
+  watchPhones(false);
   if (!player) return;
   player.pause();
   if (android) player.setActiveForLockScreen(false);
@@ -145,6 +176,7 @@ export function fadeOutAmbient(ms = 3000) {
   if (!p || !p.playing) return;
   const from = p.volume, steps = 30;
   let i = 0;
+  watchPhones(false);
   fade = setInterval(() => {
     i += 1;
     p.volume = from * (1 - i / steps);

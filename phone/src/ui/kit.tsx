@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop 
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, Minus, Plus } from 'lucide-react-native';
 import { color, motion, pastel, radius, size, space, type as T, type Tint } from './tokens';
 
 // 웹: 한글을 단어 단위로 줄바꿈(iOS는 hangul-word)
@@ -280,3 +280,35 @@ const st2 = StyleSheet.create({
   },
   pin: { position: 'absolute', top: -16, width: 12, height: 28, borderRadius: 4, backgroundColor: color.accent, borderWidth: 2, borderColor: color.ink },
 });
+
+/** 알약 모양 고르기(한 줄) */
+export function Seg<T extends string | number>({ items, value, onChange }: { items: { v: T; t: string; icon?: ReactNode }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
+      {items.map((i) => (
+        <View key={String(i.v)} style={{ flex: 1 }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.line : 'transparent' }}>
+            {i.icon}
+            <Text v="label" c={value === i.v ? color.ink : color.inkSub} style={value === i.v ? { fontWeight: '600' } : undefined}>{i.t}</Text>
+          </Press>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** − 값 + : 숫자 하나를 단계만큼 올리고 내린다 */
+export function Stepper({ value, onChange, step, min, max, unit = '분', label }: { value: number; onChange: (v: number) => void; step: number; min: number; max: number; unit?: string; label: string }) {
+  const btn = (d: number, off: boolean) => (
+    <Press label={`${label} ${d > 0 ? '늘리기' : '줄이기'}`} disabled={off} onPress={() => onChange(Math.min(max, Math.max(min, value + d)))} style={{ width: size.touch, height: size.touch, borderRadius: size.touch, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, opacity: off ? 0.4 : 1 }}>
+      {d > 0 ? <Plus size={20} color={color.ink} /> : <Minus size={20} color={color.ink} />}
+    </Press>
+  );
+  return (
+    <View accessibilityLabel={`${label} ${value}${unit}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
+      {btn(-step, value <= min)}
+      <Text v="heading" num style={{ minWidth: 72, textAlign: 'center' }}>{value}{unit}</Text>
+      {btn(step, value >= max)}
+    </View>
+  );
+}

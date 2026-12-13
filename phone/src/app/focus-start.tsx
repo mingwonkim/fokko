@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { AppState, Platform, TextInput, View } from 'react-native';
 import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
-import { Button, Card, Press, Quote, Screen, Text, Toggle, TopBar } from '@/ui/kit';
+import { Button, Card, Press, Quote, Screen, Seg, Stepper, Text, Toggle, TopBar } from '@/ui/kit';
 import { color, radius, size, space, type, pastel } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
+import { LEN_MAX, LEN_MIN, LEN_STEP } from '@/domain/records';
 import { canHoldNotifications, openHoldSettings, startFocus, updateSettings, useSettings } from '@/data/settings';
 import { nativeUsage } from '@/data/usage';
 import { lineOf } from '@/domain/motivation';
@@ -34,21 +35,6 @@ function Field({ label, value, onChange, placeholder, examples, prefix }: { labe
   );
 }
 
-function Seg<T extends string | number>({ items, value, onChange }: { items: { v: T; t: string; icon?: React.ReactNode }[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
-      {items.map((i) => (
-        <View key={String(i.v)} style={{ flex: 1 }}>
-          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.line : 'transparent' }}>
-            {i.icon}
-            <Text v="label" c={value === i.v ? color.ink : color.inkSub} style={value === i.v ? { fontWeight: '600' } : undefined}>{i.t}</Text>
-          </Press>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 function useHoldAccess() {
   const [ok, setOk] = useState(canHoldNotifications);
   useEffect(() => {
@@ -61,6 +47,8 @@ function useHoldAccess() {
 export default function FocusStart() {
   const s = useSettings();
   const [task, setTask] = useState(s.task);
+  const [taskId, setTaskId] = useState<string | undefined>(() => s.tasks.find((t) => !t.doneAt && t.title === s.task)?.id);
+  const pending = s.tasks.filter((t) => !t.doneAt).slice(-6).reverse();
   const [action, setAction] = useState(s.firstAction);
   const [ifThen, setIfThen] = useState(s.ifThen);
   const [warm, setWarm] = useState<Warm>('now');
@@ -71,7 +59,7 @@ export default function FocusStart() {
   const go = (trial: boolean) => {
     updateSettings({ task: task.trim() || s.task, firstAction: action.trim(), ifThen: ifThen.trim() });
     if (warm !== 'now') return router.replace({ pathname: '/warmup', params: { mode: warm, trial: trial ? '1' : '' } });
-    startFocus(trial ? TRIAL_MIN : s.focusLen, task.trim() || s.task, Date.now(), { trial });
+    startFocus(trial ? TRIAL_MIN : s.focusLen, task.trim() || s.task, Date.now(), { trial, ...(taskId && pending.some((t) => t.id === taskId && t.title === task.trim()) ? { taskId } : {}) });
     router.replace('/focus');
   };
 
@@ -86,7 +74,28 @@ export default function FocusStart() {
       <Quote line={lineOf('beforeFocus')} label="집중 전" v="label" c={color.inkSub} />
 
       <View style={{ gap: space.xxl }}>
-        <Field label="무엇을" value={task} onChange={setTask} placeholder="과목·과제 하나" examples={[]} />
+        <Field label="무엇을" value={task} onChange={(v) => { setTask(v); setTaskId(undefined); }} placeholder="과목·과제 하나" examples={[]} />
+        {pending.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m, marginTop: -space.m }}>
+            {pending.map((t) => (
+              <Press key={t.id} label={`할 일 고르기: ${t.title}`} onPress={() => { setTask(t.title); setTaskId(t.id); if (t.tag) updateSettings({ tagId: t.tag }); }} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: taskId === t.id ? pastel.blush.edge : color.surfaceMuted }}>
+                <Text v="caption" c={taskId === t.id ? color.inkStrong : color.ink} lines={1} style={taskId === t.id ? { fontWeight: '700', maxWidth: 220 } : { maxWidth: 220 }}>{t.title}</Text>
+              </Press>
+            ))}
+          </View>
+        ) : null}
+        {s.tags.length ? (
+          <View style={{ gap: space.m }}>
+            <Text v="caption" c={color.inkSub}>태그</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>
+              {[{ id: null, name: '없음' }, ...s.tags].map((g) => (
+                <Press key={g.id ?? 'none'} label={`태그 ${g.name}`} onPress={() => updateSettings({ tagId: g.id })} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: s.tagId === g.id ? pastel.lilac.edge : color.surfaceMuted }}>
+                  <Text v="caption" c={s.tagId === g.id ? color.inkStrong : color.ink} style={s.tagId === g.id ? { fontWeight: '700' } : undefined}>{g.name}</Text>
+                </Press>
+              ))}
+            </View>
+          </View>
+        ) : null}
         <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
         {showIf ? <Field label="폰을 집고 싶으면" prefix="→" value={ifThen} onChange={setIfThen} placeholder="대신 할 일 한 가지" examples={IFTHEN_EX} />
           : <Press label="폰을 집고 싶을 때 대신 할 일 정하기" onPress={() => setShowIf(true)} style={{ height: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text v="caption" c={color.inkSub}>+ 폰을 집고 싶을 때 대신 할 일 정하기</Text></Press>}
@@ -94,7 +103,10 @@ export default function FocusStart() {
 
       <View style={{ gap: space.m }}>
         <Text v="caption" c={color.inkSub}>얼마나</Text>
-        <Seg items={FOCUS_LENGTHS.map((m) => ({ v: m, t: `${m}분` }))} value={s.focusLen} onChange={(focusLen) => updateSettings({ focusLen })} />
+        <Seg items={FOCUS_LENGTHS.map((m) => ({ v: m as number, t: `${m}분` }))} value={s.focusLen} onChange={(focusLen) => updateSettings({ focusLen })} />
+        <View style={{ alignItems: 'center' }}>
+          <Stepper label="집중 길이" value={s.focusLen} step={LEN_STEP} min={LEN_MIN} max={LEN_MAX} onChange={(focusLen) => updateSettings({ focusLen })} />
+        </View>
       </View>
 
       <View style={{ gap: space.m }}>

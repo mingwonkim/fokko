@@ -1,4 +1,5 @@
 import ActivityKit
+import AVFoundation
 import DeviceActivity
 import ExpoModulesCore
 import SwiftUI
@@ -76,6 +77,16 @@ public class FokkoIosModule: Module {
     Function("liveStart") { (phase: String, title: String, startedAt: Double, endsAt: Double) in
       guard #available(iOS 16.2, *) else { return }
       FocusLive.start(.init(startedAt: Date(timeIntervalSince1970: startedAt / 1000), endsAt: Date(timeIntervalSince1970: endsAt / 1000), phase: phase, title: String(title.prefix(80))))
+    }
+    /// 설정 › Fokko › 실시간 현황이 켜져 있는지(꺼져 있으면 잠금 화면에 안 뜬다)
+    Function("liveEnabled") { () -> Bool in
+      guard #available(iOS 16.2, *) else { return true }
+      return ActivityAuthorizationInfo().areActivitiesEnabled
+    }
+    /// 이어폰(유선·블루투스·USB)으로 소리가 나가고 있는지 — 이어폰이 빠지면 소리를 죽이고 다시 끼면 살리는 데 쓴다
+    Function("headphones") { () -> Bool in
+      let kinds: Set<AVAudioSession.Port> = [.headphones, .bluetoothA2DP, .bluetoothHFP, .bluetoothLE, .usbAudio]
+      return AVAudioSession.sharedInstance().currentRoute.outputs.contains { kinds.contains($0.portType) }
     }
     Function("liveEnd") {
       guard #available(iOS 16.2, *) else { return }

@@ -7,6 +7,7 @@ import { planNotifications } from '@/domain/motivation';
 import { sleepLockWindow } from '@/domain/habits';
 import { getSettings, updateSettings } from '@/data/settings';
 import type { MotivNotif } from '@/domain/motivation';
+import { PHASE_END_ID } from '@/data/live';
 
 const CHANNEL = 'motivation';
 const native = Platform.OS !== 'web';
@@ -40,7 +41,10 @@ export function rescheduleMotivation(now = Date.now()): Promise<void> {
 async function reschedule(now: number) {
   if (!native) return;
   const s = getSettings();
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  // 집중·휴식 끝 알림(data/live, identifier 'phase-end')은 남기고 하루 한마디만 지운다
+  for (const n of await Notifications.getAllScheduledNotificationsAsync()) {
+    if (n.identifier !== PHASE_END_ID) await Notifications.cancelScheduledNotificationAsync(n.identifier);
+  }
   if (!s.motivNotif.on) return;
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync(CHANNEL, { name: '하루 한마디', importance: AndroidImportance.DEFAULT });
