@@ -9,6 +9,7 @@ import { Button, Press, Text, TopBar } from '@/ui/kit';
 import { color, radius, space, stateTint } from '@/ui/tokens';
 import { TRIAL_MIN, wedgePath } from '@/domain/habits';
 import { getSettings, startFocus } from '@/data/settings';
+import { endLive, showLive } from '@/data/live';
 
 const PLANS = {
   move: { title: '몸 풀고 시작', mins: [3, 5, 10], body: '제자리 걷기, 계단 오르내리기, 팔 벌려 뛰기 중 편한 것으로. 숨이 조금 찰 정도면 돼요.' },
@@ -40,7 +41,7 @@ export default function Warmup() {
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: stateTint.clear, paddingHorizontal: space.gutter }}>
-      <TopBar title={plan.title} onBack={() => router.back()} />
+      <TopBar title={plan.title} onBack={() => { if (startedAt) endLive(); router.back(); }} />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <Svg width={D} height={D}>
           <Circle cx={D / 2} cy={D / 2} r={D / 2} fill={color.surface} />
@@ -63,7 +64,7 @@ export default function Warmup() {
         </View>
       </View>
       <View style={{ gap: space.s, paddingBottom: space.xl }}>
-        {!startedAt ? <Button kind="dark" title={`${min}분 시작`} onPress={() => { setStartedAt(Date.now()); setNow(Date.now()); }} /> : null}
+        {!startedAt ? <Button kind="dark" title={`${min}분 시작`} onPress={() => { const t = Date.now(); setStartedAt(t); setNow(t); showLive('warmup', getSettings().task, t, t + total); }} /> : null}
         <Button kind="ghost" title={startedAt ? '다 했어요, 집중 시작' : '건너뛰고 집중 시작'} onPress={begin} />
       </View>
     </SafeAreaView>

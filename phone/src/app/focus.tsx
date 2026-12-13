@@ -11,16 +11,17 @@ import { nowTask } from '@/data/fake';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
 import { canHoldNotifications, endFocus, extendFocus, getSettings, startFocus, useSettings } from '@/data/settings';
 import { lineOf } from '@/domain/motivation';
-import { Lock, Volume2, VolumeX } from 'lucide-react-native';
+import { Lock, PencilLine, Volume2, VolumeX } from 'lucide-react-native';
 import { fadeOutAmbient, playAmbient, resolveSound, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
+import { MemoSheet } from '@/ui/MemoSheet';
 
 // 2차(Fable): 지름 280 링(선 4, 빨강은 남은 시간만큼), 안에 토끼 140, 아래 64pt 타이머. 장면·소리는 우상단 버튼 하나.
 // 보이는 타이머(evidence 7절): 남은 시간이 빨간 호 길이로 줄어든다.
 const D = 280, SW = 4, R = (D - SW) / 2, CIRC = 2 * Math.PI * R;
 
 export default function Focus() {
-  const { focus, locked, lockedNames, focusLen, dnd, iosPicked } = useSettings();
+  const { focus, locked, lockedNames, focusLen, dnd, iosPicked, memos } = useSettings();
   const [now, setNow] = useState(() => Date.now());
   // 들어오면 진행 중 집중이 없을 때만 새로 시작(고른 길이)
   useEffect(() => {
@@ -43,10 +44,13 @@ export default function Focus() {
   const running = !!focus && left > 0;
   useEffect(() => { if (running) playAmbient(sound, prefs.volume); }, [running, sound, prefs.volume]);
   const [sheet, setSheet] = useState(false);
+  const [memo, setMemo] = useState(false);
   // 끝 화면: 한 만큼(분)과 그날의 '집중 끝' 한마디
   const [doneMin, setDoneMin] = useState<number | null>(null);
+  const [doneFrom, setDoneFrom] = useState(0); // 끝난 집중의 시작 시각 — 그동안 적은 메모를 끝 화면에 보여 준다
   function finish(fade: number) {
     const f = getSettings().focus;
+    setDoneFrom(f?.startedAt ?? 0);
     const m = f ? Math.round((Math.min(Date.now(), f.startedAt + f.plannedMin * 60_000) - f.startedAt) / 60_000) : 0;
     if (m < 1) router.back(); // 바로 그만두면 칭찬 화면 없이 닫는다
     else setDoneMin(m);
@@ -55,6 +59,7 @@ export default function Focus() {
   }
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const nLocked = iosScreenTime ? (isAuthorized() ? iosPicked.locked ?? 0 : 0) : new Set(locked.map((p) => lockedNames[p] ?? p)).size;
+  const sessionMemos = doneMin != null ? memos.filter((m) => m.at >= doneFrom) : [];
   if (doneMin != null) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
@@ -67,6 +72,12 @@ export default function Focus() {
             <Text v="label" c={color.inkSub}>집중했어요</Text>
           </View>
           <Quote line={lineOf('afterFocus')} label="집중 끝" />
+          {sessionMemos.length ? (
+            <Card style={{ gap: space.s }}>
+              <Text v="caption" c={color.inkSub}>집중하며 적은 메모</Text>
+              {sessionMemos.map((m) => <Text key={m.at} v="body">· {m.text}</Text>)}
+            </Card>
+          ) : null}
         </View>
         <Button kind="dark" title="홈으로" onPress={() => router.back()} />
       </SafeAreaView>
@@ -111,9 +122,13 @@ export default function Focus() {
           <Button kind="ghost" title="여기서 끝" onPress={() => finish(0)} />
         </Card>
       ) : (
-        <Button kind="ghost" title="그만하기" onPress={() => finish(800)} />
+        <View style={{ flexDirection: 'row', gap: space.s }}>
+          <View style={{ flex: 1 }}><Button kind="soft" title="딴생각 메모" icon={<PencilLine size={18} color={color.ink} strokeWidth={1.75} />} onPress={() => setMemo(true)} /></View>
+          <View style={{ flex: 1 }}><Button kind="ghost" title="그만하기" onPress={() => finish(800)} /></View>
+        </View>
       )}
       <SoundSheet open={sheet} onClose={() => setSheet(false)} />
+      <MemoSheet open={memo} onClose={() => setMemo(false)} />
     </SafeAreaView>
   );
 }

@@ -22,6 +22,8 @@ type FokkoUsageNative = {
   hasDndAccess(): boolean;
   openDndAccessSettings(): void;
   setFocusDnd(on: boolean): boolean;
+  focusNotice(head: string, title: string, endsAt: number): void;
+  focusNoticeEnd(): void;
 };
 
 /** Android 전용. 웹·iOS·Expo Go 에서는 null → 화면은 가짜 데이터로 떨어진다. */

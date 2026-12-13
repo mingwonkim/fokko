@@ -108,6 +108,10 @@ class FokkoUsageModule : Module() {
     }
     Function("setFocusDnd") { on: Boolean -> if (on) FocusDnd.start(context) else { FocusDnd.stop(context); false } }
 
+    /** 잠금 화면 남은 시간 알림(endsAt ms). 끝/취소면 focusNoticeEnd */
+    Function("focusNotice") { head: String, title: String, endsAt: Double -> FocusNotice.show(context, head, title, endsAt.toLong()) }
+    Function("focusNoticeEnd") { FocusNotice.cancel(context) }
+
     /** 실행 가능한 앱 목록(아이콘 base64 PNG) — 공부 앱 고르기용 */
     AsyncFunction("getLaunchableApps") {
       val pm = context.packageManager

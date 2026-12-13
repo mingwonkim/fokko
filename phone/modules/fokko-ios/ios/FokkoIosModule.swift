@@ -1,3 +1,4 @@
+import ActivityKit
 import DeviceActivity
 import ExpoModulesCore
 import SwiftUI
@@ -71,11 +72,41 @@ class UsageReportView: ExpoView {
 public class FokkoIosModule: Module {
   public func definition() -> ModuleDefinition {
     Name("FokkoIos")
+    /// 잠금 화면·다이나믹 아일랜드 남은 시간. 이미 떠 있으면 내용만 바꾼다(ms 단위 시각)
+    Function("liveStart") { (phase: String, title: String, startedAt: Double, endsAt: Double) in
+      guard #available(iOS 16.2, *) else { return }
+      FocusLive.start(.init(startedAt: Date(timeIntervalSince1970: startedAt / 1000), endsAt: Date(timeIntervalSince1970: endsAt / 1000), phase: phase, title: String(title.prefix(80))))
+    }
+    Function("liveEnd") {
+      guard #available(iOS 16.2, *) else { return }
+      FocusLive.end()
+    }
     View(UsageReportView.self) {
       /// JS 에서 값을 바꾸면 보고서를 다시 요청 (새로고침 버튼)
       Prop("reloadKey") { (view: UsageReportView, _: Double) in
         view.reload()
       }
+    }
+  }
+}
+
+@available(iOS 16.2, *)
+enum FocusLive {
+  static func start(_ state: FocusLiveAttributes.ContentState) {
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+    let content = ActivityContent(state: state, staleDate: state.endsAt)
+    let all = Activity<FocusLiveAttributes>.activities
+    if let a = all.first {
+      Task { await a.update(content) }
+      for extra in all.dropFirst() { Task { await extra.end(nil, dismissalPolicy: .immediate) } }
+      return
+    }
+    _ = try? Activity.request(attributes: FocusLiveAttributes(), content: content)
+  }
+
+  static func end() {
+    for a in Activity<FocusLiveAttributes>.activities {
+      Task { await a.end(nil, dismissalPolicy: .immediate) }
     }
   }
 }

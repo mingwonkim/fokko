@@ -10,6 +10,7 @@ import type { MotivNotif } from '@/domain/motivation';
 import { iosScreenTime, loadConfig, resyncLocks, saveConfig, syncLocks, type SelId } from '@/data/screentime';
 import { applyFreeLimits, type Plan, type PlusStatus } from '@/domain/plus';
 import { FokkoSafari } from '../../modules/fokko-safari';
+import { endLive, showLive } from '@/data/live';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
 export const LOCKED_PACKAGES: Record<string, string[]> = {
@@ -50,7 +51,10 @@ export type Settings = {
   iosPicked: Partial<Record<SelId, number>>; // iOS 시스템 고르기 화면에서 고른 개수(앱 이름은 시스템만 앎)
   plus: boolean; // Fokko 플러스(마지막으로 스토어에서 확인한 값)
   plusPlan: Plan | null;
+  memos: Memo[]; // 집중 중 떠오른 딴생각(최근 200개)
 };
+
+export type Memo = { at: number; text: string; task: string };
 
 export type Sleep = { on: boolean; bedMin: number; wakeMin: number };
 
@@ -83,6 +87,7 @@ const DEFAULTS: Settings = {
   iosPicked: {},
   plus: false,
   plusPlan: null,
+  memos: [],
 };
 
 function load(): Settings {
@@ -182,13 +187,24 @@ const DAY_MS = 86_400_000;
 export function startFocus(plannedMin: number, task: string, now = Date.now(), extra: { trial?: boolean } = {}) {
   updateSettings({ focus: { startedAt: now, plannedMin, task, firstAction: state.firstAction, ifThen: state.ifThen, ...extra } });
   holdNotifications(true);
+  syncLive();
 }
+
+/** 잠금 화면 남은 시간을 지금 집중에 맞춘다(없거나 끝났으면 내림) */
+function syncLive(now = Date.now()) {
+  const f = state.focus;
+  const endsAt = f ? f.startedAt + f.plannedMin * 60_000 : 0;
+  if (f && endsAt > now) showLive('focus', f.task, f.startedAt, endsAt);
+  else endLive();
+}
+syncLive(); // 앱이 꺼진 사이 남은 표시 정리·진행 중이면 다시 띄움
 
 /** '딱 5분만' 뒤 계속: 처음부터 세어 집중 길이까지 늘린다 */
 export function extendFocus(plannedMin: number) {
   if (!state.focus) return;
   updateSettings({ focus: { ...state.focus, plannedMin, trial: false } });
   holdNotifications(true);
+  syncLive();
 }
 
 // ── 알림 보류(안드로이드 방해 금지 권한이 있을 때만) ──
@@ -231,6 +247,7 @@ export function endFocus(now = Date.now()) {
   const log = [...state.focusLog, { start: f.startedAt, end }].slice(-5000); // 지난 기록 전체(하루 몇 번이면 수년치)
   updateSettings({ focus: null, focusLog: end - f.startedAt >= 60_000 ? log : state.focusLog });
   holdNotifications(false);
+  endLive();
 }
 
 /** 집중 구간들(진행 중 포함)을 하루 [from,to) 로 잘라 분으로 더한다. */
@@ -251,6 +268,17 @@ export function focusRangesToday(s: Settings, now = Date.now()): [number, number
   const from = new Date(now); from.setHours(0, 0, 0, 0);
   const all = [...s.focusLog, ...(s.focus ? [{ start: s.focus.startedAt, end: Math.min(now, s.focus.startedAt + s.focus.plannedMin * 60_000) }] : [])];
   return all.filter((x) => x.end > from.getTime()).map((x) => [Math.max(from.getTime(), x.start), x.end]);
+}
+
+// ── 딴생각 메모: 집중 중 떠오른 생각을 적어 두고 다시 집중(옛 Fokko '딴생각 메모') ──
+export function addMemo(text: string, now = Date.now()) {
+  const t = text.trim();
+  if (!t) return;
+  updateSettings({ memos: [...state.memos, { at: now, text: t, task: state.focus?.task ?? '' }].slice(-200) });
+}
+
+export function deleteMemo(at: number) {
+  updateSettings({ memos: state.memos.filter((m) => m.at !== at) });
 }
 
 export function getSettings(): Settings {

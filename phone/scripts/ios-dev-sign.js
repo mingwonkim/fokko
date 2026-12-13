@@ -8,7 +8,7 @@ const xcode = require('xcode');
 const release = process.argv[2] === 'release';
 const app = release ? 'Fokko' : 'FokkoDev';
 const f = `ios/${app}.xcodeproj/project.pbxproj`;
-const NAMES = { [app]: 'app', ActivityMonitorExtension: release ? 'FocusMonitor' : 'ActivityMonitorExtension', ActivityReport: 'ActivityReport', ShieldAction: 'ShieldAction', ShieldConfiguration: 'ShieldConfiguration', FokkoSafari: 'safari' };
+const NAMES = { [app]: 'app', ActivityMonitorExtension: release ? 'FocusMonitor' : 'ActivityMonitorExtension', ActivityReport: 'ActivityReport', ShieldAction: 'ShieldAction', ShieldConfiguration: 'ShieldConfiguration', FokkoSafari: 'safari', FocusActivity: release ? 'BreakActivity' : 'FocusActivity' };
 const profile = (n) => (release ? `"Fokko2 ${n} AppStore"` : `"Fokko Dev ${n} Development"`);
 const identity = release ? '"iPhone Distribution"' : '"Apple Development"';
 const p = xcode.project(f);

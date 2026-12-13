@@ -498,6 +498,6 @@
 - [x] 집중 중 메모 남기기 — 완료 조건: 집중 화면에서 메모 작성·저장, 기록에 보임 → '딴생각 메모' 버튼·시트, 끝 화면에 이번 집중 메모, 기록 탭 메모 카드(지우기). tsc·test 49 통과
 - [x] 화면 꺼져도 배경 소리 계속 — 완료 조건: iOS 오디오 백그라운드, 안드로이드 포그라운드 서비스 → 설정(audio 모드·mediaPlayback 서비스)은 이미 있었음. 오디오 모드를 재생 전에 끝까지 맞추고, 세션 붙잡기(keepAudioSessionActive), 돌아오면 다시 틀기. 실기기에서 화면 끈 채 듣는 확인은 주인님
 - [x] 잠금 화면 타이머 — 완료 조건: iOS Live Activity(잠금 화면+다이나믹 아일랜드), 안드로이드 잠금 화면 진행 알림 → targets/FocusActivity(개발 번들 .FocusActivity, 출시는 옛 .BreakActivity 재사용 — 출시 전 'Fokko2 BreakActivity AppStore' 프로파일 필요), FokkoUsage.focusNotice(줄어드는 시계 알림). 집중·몸 풀기 단계
-- [ ] 개발판(APP_VARIANT=dev) 아이폰 재설치 + 빌드 폴더 삭제
-- [ ] Android 빌드로 새 Kotlin(잠금 화면 시계 알림) 컴파일 확인 + 빌드 폴더 삭제
+- [x] 개발판(APP_VARIANT=dev) 아이폰 재설치 + 빌드 폴더 삭제 → Release 빌드(확장 6개, FocusActivity 포함) devicectl 설치·실행 확인, ios/ 삭제
+- [x] Android 빌드로 새 Kotlin(잠금 화면 시계 알림) 컴파일 확인 + 빌드 폴더 삭제 → :fokko-usage:compileReleaseKotlin 성공, android/·모듈 build 삭제
 - [ ] 주인님 실기기 확인: 집중 중 화면 끄고 소리 계속·잠금 화면/다이나믹 아일랜드 시계·메모

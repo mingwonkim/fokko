@@ -3,7 +3,7 @@
 // 고른 소리·장면·볼륨은 기기 파일에 저장해 다음 집중에도 기억한다.
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
 export const SCENES = ['숲', '밤', '바다', '일상'] as const;
@@ -82,7 +82,21 @@ export function useSoundPrefs(): SoundPrefs {
 let player: AudioPlayer | null = null;
 let loaded: SoundId | null = null;
 let fade: ReturnType<typeof setInterval> | null = null;
+let want: { id: SoundId; volume: number } | null = null; // 지금 나와야 할 소리(멈췄으면 null)
 const android = Platform.OS === 'android';
+
+// 재생 전에 오디오 모드를 끝까지 맞춘다 — 모드가 늦게 붙으면 백그라운드 재생 허용이 빠져
+// 화면이 꺼질 때 플레이어가 멈춘다. iOS: 다른 앱 음악과 섞어 듣기(기존 앱과 같음). Android: 화면이 꺼진 뒤
+// 3분 넘게 이어가려면 잠금 화면 재생 알림(포그라운드 서비스)이 필요하고, 그 알림은 독점 모드에서만 붙는다(expo-audio 문서).
+const modeReady: Promise<unknown> = Platform.OS === 'web' ? Promise.resolve()
+  : setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: android ? 'doNotMix' : 'mixWithOthers' }).catch(() => {});
+
+// 전화·알림 등으로 끊긴 뒤 시스템이 다시 틀어 주지 않은 경우: 앱으로 돌아오면 이어서 튼다
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (st) => {
+    if (st === 'active' && want && player && !player.playing && !fade) start(want.id, want.volume);
+  });
+}
 
 function stopFade() { if (fade) { clearInterval(fade); fade = null; } }
 
@@ -90,12 +104,16 @@ function stopFade() { if (fade) { clearInterval(fade); fade = null; } }
 export function playAmbient(id: SoundId | null, volume: number) {
   if (!id) return stopAmbient();
   stopFade();
+  want = { id, volume };
+  const w = want;
+  modeReady.then(() => { if (want === w) start(id, volume); });
+}
+
+function start(id: SoundId, volume: number) {
   let changed = false;
   if (!player) {
-    // iOS: 다른 앱 음악과 섞어 듣기(기존 앱과 같음). Android: 화면이 꺼진 뒤 3분 넘게 이어가려면
-    // 잠금 화면 재생 알림이 필요하고, 그 알림은 독점 모드에서만 붙는다(expo-audio 문서).
-    setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: android ? 'doNotMix' : 'mixWithOthers' }).catch(() => {});
-    player = createAudioPlayer(SRC[id]);
+    // 소리 파일이 한 바퀴 돌 때 세션이 잠깐 내려가면 화면이 꺼진 상태에선 다시 못 올린다 → 세션을 계속 붙잡는다
+    player = createAudioPlayer(SRC[id], { keepAudioSessionActive: true });
     player.loop = true;
     loaded = id;
     changed = true;
@@ -113,6 +131,7 @@ export function playAmbient(id: SoundId | null, volume: number) {
 
 export function stopAmbient() {
   stopFade();
+  want = null;
   if (!player) return;
   player.pause();
   if (android) player.setActiveForLockScreen(false);
@@ -121,6 +140,7 @@ export function stopAmbient() {
 /** 집중이 끝나면 천천히 줄인 뒤 멈춘다. */
 export function fadeOutAmbient(ms = 3000) {
   stopFade();
+  want = null;
   const p = player;
   if (!p || !p.playing) return;
   const from = p.volume, steps = 30;
