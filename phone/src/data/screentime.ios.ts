@@ -56,9 +56,11 @@ export function screenMinOn(daysAgo: number): number | null {
 
 // ── 잠금 화면(시스템 shield) ──
 const rgb = (hex: string) => ({ red: parseInt(hex.slice(1, 3), 16), green: parseInt(hex.slice(3, 5), 16), blue: parseInt(hex.slice(5, 7), 16) });
+// 앱 테마(ui/tokens)와 같은 남색·차분 빨강. 흐림을 어둡게 고정해야 시스템 다크·라이트에 따라 글자가 묻히지 않는다.
 const SHIELD_COLORS = {
-  backgroundColor: rgb('#F3F8F6'), titleColor: rgb('#1F302B'), subtitleColor: rgb('#52685E'),
-  primaryButtonBackgroundColor: rgb('#1F302B'), primaryButtonLabelColor: rgb('#FFFFFF'), secondaryButtonLabelColor: rgb('#1B4C40'),
+  backgroundBlurStyle: DA.UIBlurEffectStyle.systemThickMaterialDark,
+  backgroundColor: rgb('#141A2E'), titleColor: rgb('#F7F8FC'), subtitleColor: rgb('#C3CADD'),
+  primaryButtonBackgroundColor: rgb('#B22A36'), primaryButtonLabelColor: rgb('#FFFFFF'), secondaryButtonLabelColor: rgb('#9AA3C2'),
 };
 let iconPath: string | undefined;
 
@@ -66,7 +68,7 @@ let iconPath: string | undefined;
 export async function prepareShieldIcon() {
   if (!iosScreenTime || iconPath) return;
   try {
-    const a = Asset.fromModule(require('../../assets/mascot/rabbit-worry.png'));
+    const a = Asset.fromModule(require('../../assets/shield/rabbit-worry-bust.png') /* 상반신을 남색 원판에 넣어 얼굴이 크게 보이게 */);
     await a.downloadAsync();
     const dir = DA.getAppGroupFileDirectory();
     if (a.localUri && dir) { DA.copyFile(a.localUri, `${dir.replace(/\/$/, '')}/${ICON}`, true); iconPath = ICON; }
@@ -77,17 +79,17 @@ const openFokko: DA.Action = { type: 'openApp' }; // device-activity:// 로 앱�
 function shields(level: number, eps: number) {
   const icon = iconPath ? { iconAppGroupRelativePath: iconPath } : { iconSystemName: 'hare.fill' };
   DA.updateShield(
-    { ...SHIELD_COLORS, ...icon, title: '지금은 잠깐 닫아 둘게', subtitle: '이 앱은 나중에 열자. 할 일 하나만 하고 올까?', primaryButtonLabel: '알겠어', secondaryButtonLabel: 'Fokko 열기' },
+    { ...SHIELD_COLORS, ...icon, title: '지금은 닫아 둘게', subtitle: '할 일 하나만 하고 오자.', primaryButtonLabel: '알겠어', secondaryButtonLabel: 'Fokko 열기' },
     { primary: { behavior: 'close' }, secondary: { behavior: 'close', actions: [openFokko] } },
   );
   const keepGoing = { behavior: 'defer' as const, actions: [{ type: 'addCurrentToWhitelist' } as DA.Action] };
   DA.updateShieldWithId(
-    { ...SHIELD_COLORS, ...icon, title: `벌써 ${IOS_NUDGE_EVERY.shorts[level]}분째야`, subtitle: '여기서 잠깐 쉴까?', primaryButtonLabel: '그만할래', secondaryButtonLabel: '계속 볼래' },
+    { ...SHIELD_COLORS, ...icon, title: `벌써 ${IOS_NUDGE_EVERY.shorts[level]}분째야`, subtitle: '여기서 멈추자.', primaryButtonLabel: '그만할래', secondaryButtonLabel: '계속 볼래' },
     { primary: { behavior: 'close' }, secondary: keepGoing },
     'shorts',
   );
   DA.updateShieldWithId(
-    { ...SHIELD_COLORS, ...icon, title: `웹툰 벌써 ${eps}화쯤 봤어`, subtitle: '여기서 쉬어 갈까? 다음 화는 도망 안 가.', primaryButtonLabel: '그만할래', secondaryButtonLabel: '계속 볼래' },
+    { ...SHIELD_COLORS, ...icon, title: `웹툰 벌써 ${eps}화쯤 봤어`, subtitle: '다음 화는 도망 안 가.', primaryButtonLabel: '그만할래', secondaryButtonLabel: '계속 볼래' },
     { primary: { behavior: 'close' }, secondary: keepGoing },
     'webtoon',
   );
