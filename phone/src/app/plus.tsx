@@ -45,7 +45,7 @@ export default function Paywall() {
   const [msg, setMsg] = useState<string | null>(null);
   const fetchPrices = () => loadPrices().then((r) => { setPrices(r); setState(Object.keys(r.plans).length === 3 ? 'ok' : 'fail'); });
   const load = () => { setState('loading'); void fetchPrices(); };
-  useEffect(() => { void fetchPrices(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 처음 한 번
+  useEffect(() => { void fetchPrices(); }, []); // 처음 한 번
   // 스토어 가격을 못 받으면 체험·결제를 약속하지 않는다(웹 시안만 정가로 미리 보기)
   const preview = Platform.OS === 'web';
   const usable = state === 'ok' || preview;
