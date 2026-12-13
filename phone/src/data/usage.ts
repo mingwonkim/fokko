@@ -5,7 +5,7 @@ import { FokkoUsage, type AppMinutes } from '../../modules/fokko-usage';
 import { bestRun, keptDay, type Usage } from '@/domain/rules';
 import * as fake from '@/data/fake';
 import { focusMinutesBetween, focusRangesToday, getSettings, LOCKED_PACKAGES } from '@/data/settings';
-import { iosScreenTime, isAuthorized, screenMinOn } from '@/data/screentime';
+import { iosScreenTime, isAuthorized, onAuthChange, screenMinOn } from '@/data/screentime';
 
 export const nativeUsage = FokkoUsage != null;
 
@@ -57,7 +57,9 @@ export function useToday(): Today & { refresh: () => void } {
     refresh();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refresh(); });
     const timer = setInterval(refresh, 60_000);
-    return () => { sub.remove(); clearInterval(timer); };
+    // 아이폰: 앱이 막 켜졌을 땐 스크린 타임 허용 상태가 아직 옛값일 수 있어, 바뀌면 바로 다시 읽는다
+    const off = onAuthChange(refresh);
+    return () => { sub.remove(); clearInterval(timer); off(); };
   }, [refresh]);
   return { ...today, refresh };
 }

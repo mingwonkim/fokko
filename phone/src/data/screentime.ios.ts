@@ -1,6 +1,7 @@
 // 아이폰 스크린 타임 연결(react-native-device-activity). 안드로이드 BlockStore·접근성 서비스가 하는 일을
 // 감시 확장(앱이 꺼져 있어도 도는 DeviceActivityMonitor)에 미리 걸어 둔다. 계획은 domain/iosPlan.
 import { Asset } from 'expo-asset';
+import * as Notifications from 'expo-notifications';
 import * as DA from 'react-native-device-activity';
 import {
   eventName, IOS_NUDGE_EVERY, lockNow, scheduleActive, MAX_MONITORS, minInterval, nudgeSteps, planSchedules, reachedOn, thresholds, webtoonEvery, type Sched,
@@ -32,6 +33,8 @@ export async function requestAuth(): Promise<boolean> {
   try { await DA.requestAuthorization('individual'); } catch { /* 거부 */ }
   // 허용 창이 닫힌 직후엔 상태가 아직 옛값일 수 있어 잠깐 다시 읽는다(실기기: 허용했는데 다음으로 안 넘어감)
   for (let i = 0; i < 20 && !isAuthorized(); i++) await new Promise((r) => setTimeout(r, 250));
+  // 잠금 화면에서 Fokko로 돌아올 때 알림을 쓴다(아래 shields)
+  if (isAuthorized()) await Notifications.requestPermissionsAsync().catch(() => {});
   return isAuthorized();
 }
 /** 허용 상태가 바뀌면 알려 준다 */
@@ -75,11 +78,13 @@ export async function prepareShieldIcon() {
   } catch { /* 그림 없이 문구만 */ }
 }
 
-const openFokko: DA.Action = { type: 'openApp' }; // device-activity:// 로 앱을 연다 → app/+native-intent 가 홈으로
-function shields(level: number, eps: number) {
+// 잠금 화면 확장은 공개 방법으로 다른 앱을 못 연다(openApp 은 아무 일도 안 하고 닫히기만 함, 실기기 12/13).
+// 그래서 알림을 보내고, 그 알림을 누르면 Fokko가 열린다. 알림 권한이 없으면 두 번째 버튼을 아예 안 보인다.
+const openFokko: DA.Action = { type: 'sendNotification', payload: { title: 'Fokko', body: '눌러서 Fokko 열기 · 할 일 하나 정하고 오자', identifier: 'fokko-open', interruptionLevel: 'active' } };
+function shields(level: number, eps: number, notif: boolean) {
   const icon = iconPath ? { iconAppGroupRelativePath: iconPath } : { iconSystemName: 'hare.fill' };
   DA.updateShield(
-    { ...SHIELD_COLORS, ...icon, title: '지금은 닫아 둘게', subtitle: '할 일 하나만 하고 오자.', primaryButtonLabel: '알겠어', secondaryButtonLabel: 'Fokko 열기' },
+    { ...SHIELD_COLORS, ...icon, title: '지금은 닫아 둘게', subtitle: '할 일 하나만 하고 오자.', primaryButtonLabel: '알겠어', ...(notif ? { secondaryButtonLabel: '알림으로 Fokko 열기' } : {}) },
     { primary: { behavior: 'close' }, secondary: { behavior: 'close', actions: [openFokko] } },
   );
   const keepGoing = { behavior: 'defer' as const, actions: [{ type: 'addCurrentToWhitelist' } as DA.Action] };
@@ -150,7 +155,8 @@ async function apply(c: IosLockInput) {
   const hasStudy = !!token(SEL.study);
   const shorts = token(SEL.shorts);
   const webtoon = token(SEL.webtoon);
-  shields(c.nudges.level, c.nudges.webtoonEps);
+  const notif = await Notifications.getPermissionsAsync().then((p) => p.granted, () => false);
+  shields(c.nudges.level, c.nudges.webtoonEps, notif);
 
   DA.resetBlocks('sync');
   if (hasLocked && lock.block) DA.blockSelection(sel(SEL.locked), 'sync');
