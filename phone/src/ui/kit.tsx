@@ -233,7 +233,7 @@ export function Quote({ line, label = '오늘의 한마디', v = 'quote', c = co
   const text = line.split(/(?<=[.!?])\s+/).join('\n');
   return (
     <View style={{ gap: space.m }} accessible accessibilityLabel={`${label}. ${line}`}>
-      <Text v="micro" c={color.accentInk}>{label}</Text>
+      <Text v="micro" c={color.ink}>{label}</Text>
       <Text v={v} c={c}>{text}</Text>
     </View>
   );
@@ -259,14 +259,14 @@ export function StatCell({ icon, badge, label, value, unit, style, tint }: { ico
   );
 }
 
-/** 오늘의 한마디 쪽지: 빨랫줄에 장밋빛 집게로 걸린 흰 종이(1도 기울임). 문장마다 줄을 바꾼다. */
+/** 오늘의 한마디 쪽지: 빨랫줄에 장밋빛 집게로 걸린 흰 종이(1도 기울임). 문장마다 줄을 바꾼다. 글자는 모두 본문색(주인님 12/13 '빨간 글씨 없애') */
 export function NoteCard({ line, label = '오늘의 한마디' }: { line: string; label?: string }) {
   const text = line.split(/(?<=[.!?])\s+/).join('\n');
   return (
     <View style={st2.note} accessible accessibilityLabel={`${label}. ${line}`}>
       <View style={[st2.pin, { left: 40 }]} />
       <View style={[st2.pin, { right: 40 }]} />
-      <Text v="caption" c={color.accentInk} style={{ fontWeight: '800', marginBottom: space.s }}>{label}</Text>
+      <Text v="caption" c={color.ink} style={{ fontWeight: '800', marginBottom: space.s }}>{label}</Text>
       <Text v="quote" c={color.ink}>{text}</Text>
     </View>
   );
