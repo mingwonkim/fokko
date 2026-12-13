@@ -59,12 +59,12 @@ export function screenMinOn(daysAgo: number): number | null {
 
 // ── 잠금 화면(시스템 shield) ──
 const rgb = (hex: string) => ({ red: parseInt(hex.slice(1, 3), 16), green: parseInt(hex.slice(3, 5), 16), blue: parseInt(hex.slice(5, 7), 16) });
-// 앱 테마(ui/tokens)와 같은 남색·차분 빨강. 흐림을 어둡게 고정해야 시스템 다크·라이트에 따라 글자가 묻히지 않는다.
+// 앱 테마(ui/tokens 라이트·톤 B)와 같게: 밝은 바탕 + 슬레이트 글자 + 연한 슬레이트 버튼. 흐림을 밝게 고정해야 시스템 다크 모드에서도 글자가 묻히지 않는다.
 const SHIELD_COLORS = {
-  backgroundBlurStyle: DA.UIBlurEffectStyle.systemThickMaterialDark,
-  backgroundColor: rgb('#141A2E'), titleColor: rgb('#F4F5FA'), subtitleColor: rgb('#C9CEDD'),
-  // 빨강은 집중 시작·진행에만(앱 공통 규칙) → 주 버튼은 흰 면 + 남색 글자
-  primaryButtonBackgroundColor: rgb('#F4F5FA'), primaryButtonLabelColor: rgb('#141A2E'), secondaryButtonLabelColor: rgb('#9AA1BC'),
+  backgroundBlurStyle: DA.UIBlurEffectStyle.systemThickMaterialLight,
+  backgroundColor: rgb('#F6F7FB'), titleColor: rgb('#2E3850'), subtitleColor: rgb('#5B6378'),
+  // 장밋빛은 집중 시작·진행에만(앱 공통 규칙) → 주 버튼은 연한 슬레이트 면 + 진한 슬레이트 글자
+  primaryButtonBackgroundColor: rgb('#DDE2EE'), primaryButtonLabelColor: rgb('#2E3850'), secondaryButtonLabelColor: rgb('#5B6378'),
 };
 let iconPath: string | undefined;
 

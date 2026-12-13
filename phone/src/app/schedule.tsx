@@ -50,8 +50,8 @@ export default function ScheduleEdit() {
         {DAYS.map((d, i) => {
           const on = draft.days.includes(i);
           return (
-            <Press key={d} label={d} onPress={() => set({ days: on ? draft.days.filter((x) => x !== i) : [...draft.days, i] })} style={{ width: 44, height: 44, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.ink : color.surface }}>
-              <Text v="bodyStrong" c={on ? color.bg : color.inkFaint}>{d}</Text>
+            <Press key={d} label={d} onPress={() => set({ days: on ? draft.days.filter((x) => x !== i) : [...draft.days, i] })} style={{ width: 44, height: 44, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.calm : color.surface, borderWidth: 1.5, borderColor: on ? color.calmEdge : color.line }}>
+              <Text v="bodyStrong" c={on ? color.inkStrong : color.inkSub}>{d}</Text>
             </Press>
           );
         })}

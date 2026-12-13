@@ -25,7 +25,7 @@ export default function Friends() {
         <Text v="caption" c={color.inkFaint}>모은 칭호 3 / {TITLES.length}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>
           {TITLES.map((x) => (
-            <View key={x.t} accessibilityLabel={`${x.t}${x.on ? '' : ' · 아직 잠김'}`} style={{ width: '30.5%', aspectRatio: 1, borderRadius: radius.m, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.s, opacity: x.on ? 1 : 0.35 }}>
+            <View key={x.t} accessibilityLabel={`${x.t}${x.on ? '' : ' · 아직 잠김'}`} style={{ width: '30.5%', aspectRatio: 1, borderRadius: radius.m, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.s, opacity: x.on ? 1 : 0.6 }}>
               <Award size={28} color={x.on ? color.ink : color.iconDim} strokeWidth={1.75} />
               <Text v="caption" c={x.on ? color.ink : color.inkSub} center>{x.t}</Text>
             </View>

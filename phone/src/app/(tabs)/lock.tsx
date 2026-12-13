@@ -67,7 +67,7 @@ export default function LockTab() {
                 </View>
                 <Toggle label={`${s.name} 켜기`} value={s.on} onChange={(on) => (s.id === SLEEP_ID && sleep.on ? updateSleep({ on }) : updateSettings({ schedules: schedules.map((x) => (x.id === s.id ? { ...x, on } : x)) }))} />
               </View>
-              <View style={{ gap: space.m, opacity: s.on ? 1 : 0.4 }}>
+              <View style={{ gap: space.m, opacity: s.on ? 1 : 0.7 }}>
                 <DayStrip start={s.startMin} end={s.endMin} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {DAYS.map((d, i) => (

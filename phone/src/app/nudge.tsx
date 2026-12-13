@@ -18,17 +18,17 @@ const APP_NAMES: Record<string, string> = { 'com.google.android.youtube': 'ìœ íŠ
 function FakeApp({ kind, safari }: { kind: Kind; safari: boolean }) {
   const webtoon = kind === 'webtoon';
   return (
-    <View style={{ flex: 1, backgroundColor: webtoon ? '#F2F2F2' : '#0E0E10' }}>
+    <View style={{ flex: 1, backgroundColor: webtoon ? '#F2F2F2' : '#E4E7EE' }}>
       {safari ? (
-        <View style={{ paddingTop: 54, paddingBottom: 10, alignItems: 'center', backgroundColor: webtoon ? '#fff' : '#1A1A1D' }}>
-          <View style={{ backgroundColor: webtoon ? '#EEE' : '#2A2A2E', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 8 }}>
-            <Text v="caption" c={webtoon ? '#555' : '#BBB'}>{webtoon ? 'comic.naver.com' : 'youtube.com/shorts'}</Text>
+        <View style={{ paddingTop: 54, paddingBottom: 10, alignItems: 'center', backgroundColor: webtoon ? '#fff' : '#F1F2F6' }}>
+          <View style={{ backgroundColor: webtoon ? '#EEE' : '#E4E7EE', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 8 }}>
+            <Text v="caption" c={webtoon ? '#555' : '#667085'}>{webtoon ? 'comic.naver.com' : 'youtube.com/shorts'}</Text>
           </View>
         </View>
       ) : null}
       {webtoon
         ? [0, 1, 2, 3].map((i) => <View key={i} style={{ height: 180, margin: 12, borderRadius: 6, backgroundColor: ['#D9E4EC', '#E8DCCF', '#DCE8DA', '#E6E0EC'][i] }} />)
-        : <View style={{ flex: 1, margin: 14, marginTop: safari ? 8 : 60, borderRadius: 18, backgroundColor: '#2B2B31' }} />}
+        : <View style={{ flex: 1, margin: 14, marginTop: safari ? 8 : 60, borderRadius: 18, backgroundColor: '#D5D9E3' }} />}
     </View>
   );
 }

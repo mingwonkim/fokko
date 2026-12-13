@@ -63,8 +63,8 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {dots.map((on, i) => (
           <View key={i} style={{ alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.ink : 'transparent' }}>
-              {on ? <Check size={16} color={color.bg} strokeWidth={2.5} /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color.line }} />}
+            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.goodSoft : 'transparent' }}>
+              {on ? <Check size={16} color={color.good} strokeWidth={2.5} /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color.line }} />}
             </View>
             <Text v="caption" c={on ? color.ink : color.inkFaint}>{WEEK[i]}</Text>
           </View>
@@ -110,7 +110,7 @@ export default function Stats() {
           {week.map((d, i) => {
             const isToday = i === week.length - 1;
             const over = tab === 0 && !isToday && !kept[i];
-            const fill = tab === 1 || over ? color.ink : color.line;
+            const fill = isToday ? color.accent : tab === 1 || over ? color.barFill : color.track;
             return (
               <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 28, height: Math.max(6, (vals[i] / max) * 128), borderRadius: 6, backgroundColor: fill }} />

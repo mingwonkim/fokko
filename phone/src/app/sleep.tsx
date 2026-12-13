@@ -16,7 +16,7 @@ const BTN = { width: 48, height: 48, alignItems: 'center', justifyContent: 'cent
 function TimeCell({ label, value, onChange, dim }: { label: string; value: number; onChange: (v: number) => void; dim: boolean }) {
   const step = (d: number) => onChange((value + d + 1440) % 1440);
   return (
-    <Card style={{ flex: 1, gap: 4, alignItems: 'center', opacity: dim ? 0.5 : 1 }}>
+    <Card style={{ flex: 1, gap: 4, alignItems: 'center', opacity: dim ? 0.7 : 1 }}>
       <Text v="caption" c={color.inkSub}>{label}</Text>
       <Text v="title" num>{fmtTime(value)}</Text>
       <View style={{ flexDirection: 'row', gap: space.m }}>

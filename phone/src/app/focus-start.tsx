@@ -17,16 +17,16 @@ type Warm = 'now' | 'move' | 'walk';
 
 function Field({ label, value, onChange, placeholder, examples, prefix }: { label: string; value: string; onChange: (v: string) => void; placeholder: string; examples: string[]; prefix?: string }) {
   return (
-    <View style={{ gap: space.s }}>
+    <View style={{ gap: space.m }}>
       <Text v="caption" c={color.inkSub}>{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 52, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 54, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 3, borderBottomColor: color.edge }}>
         {prefix ? <Text v="bodyStrong" c={color.inkSub}>{prefix}</Text> : null}
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
       </View>
-      {examples.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+      {examples.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>
         {examples.map((e) => (
-          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.ink : color.surfaceMuted }}>
-            <Text v="caption" c={value === e ? color.bg : color.ink}>{e}</Text>
+          <Press key={e} label={e} onPress={() => onChange(e)} style={{ paddingHorizontal: space.m, height: 36, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: value === e ? color.calm : color.surfaceMuted }}>
+            <Text v="caption" c={value === e ? color.inkStrong : color.ink} style={value === e ? { fontWeight: '700' } : undefined}>{e}</Text>
           </Press>
         ))}
       </View> : null}
@@ -92,12 +92,12 @@ export default function FocusStart() {
           : <Press label="폰을 집고 싶을 때 대신 할 일 정하기" onPress={() => setShowIf(true)} style={{ height: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text v="caption" c={color.inkSub}>+ 폰을 집고 싶을 때 대신 할 일 정하기</Text></Press>}
       </View>
 
-      <View style={{ gap: space.s }}>
+      <View style={{ gap: space.m }}>
         <Text v="caption" c={color.inkSub}>얼마나</Text>
         <Seg items={FOCUS_LENGTHS.map((m) => ({ v: m, t: `${m}분` }))} value={s.focusLen} onChange={(focusLen) => updateSettings({ focusLen })} />
       </View>
 
-      <View style={{ gap: space.s }}>
+      <View style={{ gap: space.m }}>
         <Text v="caption" c={color.inkSub}>시동 걸기</Text>
         <Seg<Warm>
           items={[
@@ -119,8 +119,8 @@ export default function FocusStart() {
               <Text v="bodyStrong">폰은 다른 방이나 가방에</Text>
               <Text v="caption" c={color.inkSub}>시작을 누른 뒤 손 닿지 않게 둬요</Text>
             </View>
-            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.ink : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
-              {away ? <Check size={18} color={color.bg} /> : null}
+            <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: away ? color.calm : 'transparent', borderWidth: away ? 0 : 2, borderColor: color.line }}>
+              {away ? <Check size={18} color={color.inkStrong} strokeWidth={2.5} /> : null}
             </View>
           </View>
         </Press>

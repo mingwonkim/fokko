@@ -7,7 +7,7 @@ import type { MascotState } from '@/domain/rules';
 
 export type Mood = MascotState | 'ask' | 'praise' | 'worry' | 'yawn';
 
-// 모두 같은 1024 캔버스(발끝 같은 높이)에서 512px로 뽑았다. 같은 크기로 겹치면 된다.
+// 모두 같은 1080 캔버스(발끝 같은 높이) 확정 원본(docs/v4/rabbit/states, 졸림=rabbit-main). 360pt까지 흐림 없음(표시×3). 같은 크기로 겹치면 된다.
 const LEVEL_ART = [
   require('../../assets/mascot/rabbit-clear.png'),
   require('../../assets/mascot/rabbit-wobbly.png'),

@@ -27,13 +27,13 @@ export default function ShortcutsGuide() {
           <Text v="label" c={color.inkSub}>{`고른 앱을 1분에 ${NUDGE_LEVELS.hops[nudges.level]}번 넘게 열면 Fokko가 앞에 나와 한 번 물어봐요.`}</Text>
         </View>
       </View>
-      <Card style={{ gap: space.l }}>
+      <Card style={{ gap: space.xl }}>
         {STEPS.map(([t, d], i) => (
           <View key={t} style={{ flexDirection: 'row', gap: space.m }}>
             <View style={{ width: 28, height: 28, borderRadius: radius.pill, backgroundColor: color.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
               <Text v="label" c={color.ink}>{i + 1}</Text>
             </View>
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, gap: 6 }}>
               <Text v="bodyStrong">{t}</Text>
               <Text v="label" c={color.inkSub}>{d}</Text>
             </View>

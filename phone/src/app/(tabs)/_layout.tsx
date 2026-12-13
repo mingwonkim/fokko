@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarChart3, Lock, Sun, BookMarked } from 'lucide-react-native';
 import { Press, Text } from '@/ui/kit';
-import { color, size } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 import { useSettings } from '@/data/settings';
 import { FokkoUsage } from '../../../modules/fokko-usage';
 import { iosScreenTime } from '@/data/screentime';
@@ -26,25 +26,28 @@ export default function TabsLayout() {
   );
 }
 
-// 2차: 불투명 남색 탭바, 4등분. 선택은 밝은 아이콘·글자만(밑줄 없음).
+// 라이트: 아래에 뜬 흰 캡슐 탭바. 선택된 칸은 연한 슬레이트 알약(아이콘+글자 가로), 나머지는 아이콘 위·글자 아래.
 function CapsuleBar({ state, navigateToTab }: { state: { index: number; routes: { name: string; key: string }[] }; navigateToTab: (key: string) => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: insets.bottom, backgroundColor: color.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair }}>
-      <View style={{ height: size.tabBar, flexDirection: 'row' }}>
-        {state.routes.map((r, i) => {
-          const item = ITEMS.find((x) => x.name === r.name)!;
-          const on = state.index === i;
-          return (
-            <View key={r.key} style={{ flex: 1 }}>
-              <Press onPress={() => navigateToTab(r.key)} label={item.label} style={{ height: size.tabBar, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-                <item.Icon size={24} color={on ? color.ink : color.iconDim} strokeWidth={1.75} />
-                <Text v="micro" c={on ? color.ink : color.inkFaint} style={{ letterSpacing: 0 }}>{item.label}</Text>
-              </Press>
-            </View>
-          );
-        })}
-      </View>
+    <View style={{ position: 'absolute', left: space.l, right: space.l, bottom: Math.max(insets.bottom, space.m) + space.xs, height: size.tabBar + 6, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 3, borderBottomColor: color.edge, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
+      {state.routes.map((r, i) => {
+        const item = ITEMS.find((x) => x.name === r.name)!;
+        const on = state.index === i;
+        return (
+          <View key={r.key} style={{ flex: on ? 1.3 : 1 }}>
+            <Press onPress={() => navigateToTab(r.key)} label={item.label} style={on ? st.on : st.off}>
+              <item.Icon size={22} color={on ? color.inkStrong : color.inkSub} strokeWidth={2.2} />
+              <Text v={on ? 'label' : 'micro'} c={on ? color.inkStrong : color.inkSub} style={on ? { fontWeight: '800' } : { letterSpacing: 0, fontWeight: '700' }}>{item.label}</Text>
+            </Press>
+          </View>
+        );
+      })}
     </View>
   );
 }
+
+const st = StyleSheet.create({
+  on: { height: 44, borderRadius: 22, backgroundColor: color.calm, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  off: { height: 48, alignItems: 'center', justifyContent: 'center', gap: 1 },
+});

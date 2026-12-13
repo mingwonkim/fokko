@@ -4,10 +4,12 @@ import { useMemo, useState } from 'react';
 import { canLogWake } from '@/domain/habits';
 import { homeLine, lineOf } from '@/domain/motivation';
 import { readNights } from '@/data/sleep';
-import { TextInput, View } from 'react-native';
-import { Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
-import { Bar, Button, Card, Chip, IconButton, Press, Quote, Screen, Text } from '@/ui/kit';
-import { color, radius, space, stateTint, type } from '@/ui/tokens';
+import { ScrollView, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Hourglass, Leaf, Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
+import { Bar, Button, Card, Chip, IconButton, IconBadge, NoteCard, Press, StatCell, Text } from '@/ui/kit';
+import { Clothesline, sceneAt, Yard } from '@/ui/Yard';
+import { color, radius, space, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { countedMinutes, formatMinutes, mascotWithFocus, missionDone, remainingMinutes } from '@/domain/rules';
 import { focusMinutesToday, nowTask } from '@/data/fake';
@@ -22,16 +24,16 @@ const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천�
 function MissionStrip({ focus, used }: { focus: number; used: number }) {
   const done = missionDone(focus, used);
   return (
-    <Card style={{ gap: space.m, paddingVertical: space.l }}>
+    <Card style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text v="micro" c={color.inkFaint}>오늘의 미션</Text>
+        <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>오늘의 미션</Text>
         {done ? <Animated.View entering={ZoomIn.springify().damping(12)}><Chip tone="good" text="완료!" /></Animated.View> : null}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Text v="bodyStrong" num>집중 {formatMinutes(focus)}<Text v="label" c={color.inkFaint}>{`  /  폰 ${formatMinutes(used)}`}</Text></Text>
         {done ? null : <Text v="caption" c={color.inkSub}>{formatMinutes(used - focus)} 더</Text>}
       </View>
-      <Bar ratio={used ? focus / used : 1} />
+      <Bar ratio={used ? focus / used : 1} fill={color.accent} h={8} />
       {done ? <Text v="label" c={color.inkSub}>{lineOf('mission')}</Text> : null}
     </Card>
   );
@@ -45,7 +47,7 @@ function WakeCard() {
   return (
     <Card style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <Sunrise size={22} color={color.ink} strokeWidth={1.75} />
+        <IconBadge bg={color.warnSoft}><Sunrise size={20} color={color.warn} strokeWidth={2.2} /></IconBadge>
         <View style={{ flex: 1, gap: 2 }}>
           <Text v="bodyStrong">좋은 아침이에요</Text>
           <Text v="label" c={color.inkSub}>{lastNight ? (lastNight.min ? `어젯밤 ${fmtTime(sleep.bedMin)} 뒤에 폰 ${formatMinutes(lastNight.min)}` : `어젯밤 ${fmtTime(sleep.bedMin)} 뒤엔 폰을 안 썼어요`) : '일어난 시각을 한 번만 남겨요'}</Text>
@@ -70,76 +72,82 @@ export default function Today() {
   const [task, setTask] = useState(settings.task);
   const recovered = state !== 'praise' && state !== mascotWithFocus(used, limitMin, 0);
   const line = recovered ? '집중 덕분에 조금 또렷해졌어.' : LINES[state];
-    const mood = state === 'clear' && missionDone(focus, used) ? 'praise' : state;
+  const insets = useSafeAreaInsets();
+  const mood = state === 'clear' && missionDone(focus, used) ? 'praise' : state;
+  const scene = sceneAt();
   return (
-    <Screen bg={stateTint[state]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text v="label" c={color.inkSub}>{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</Text>
-        <IconButton label="설정" onPress={() => router.push('/nudge-settings')}><Settings size={24} color={color.inkSub} strokeWidth={1.75} /></IconButton>
-      </View>
-
-      <Animated.View entering={FadeInDown.springify().damping(14)} style={{ paddingTop: space.xxl, paddingBottom: space.l }}>
-        <Quote line={homeLine()} />
-      </Animated.View>
-
-      <WakeCard />
-      <AccessibilityCard />
-      {needsAccess ? (
-        iosScreenTime ? (
-          <Press onPress={() => router.push('/ios-setup')} label="스크린 타임 연결">
-            <Card tone="muted" style={{ gap: space.xs }}>
-              <Text v="bodyStrong">사용 시간을 재려면 스크린 타임 연결이 필요해요</Text>
-              <Text v="label" c={color.inkSub}>{"허용하고 '측정할 앱: 모든 앱'을 골라 주세요. 기록은 이 폰 안에만 있어요."}</Text>
-            </Card>
-          </Press>
-        ) : (
-          <Press onPress={openUsageAccessSettings} label="사용 정보 접근 허용">
-            <Card tone="muted" style={{ gap: space.xs }}>
-              <Text v="bodyStrong">사용 시간을 재려면 허용이 필요해요</Text>
-              <Text v="label" c={color.inkSub}>설정 → 사용 정보 접근 → Fokko 켜기. 어떤 앱을 몇 분 썼는지만 보고, 기기 밖으로 보내지 않아요.</Text>
-            </Card>
-          </Press>
-        )
-      ) : null}
-
-      <View style={{ gap: space.m }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text v="hero" num>{about}{formatMinutes(left)}<Text v="bodyStrong" c={color.inkSub}> 남음</Text></Text>
-          <Text v="caption" c={color.inkFaint}>한계 {formatMinutes(limitMin)}</Text>
-        </View>
-        <Bar ratio={left / limitMin} />
-        {approx ? <Text v="caption" c={color.inkFaint}>iPhone은 15~30분 단위로 어림해요.</Text> : null}
-      </View>
-
-      {/* 토끼 무대: 왼쪽 말 + 오른쪽 토끼가 집중 버튼 위에 올라선다(후광 없음) */}
-      <View style={{ gap: 0 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', zIndex: 1 }}>
-          <Text v="bodyStrong" c={color.inkSub} style={{ flex: 1, maxWidth: 220, paddingBottom: space.xl }}>{line}</Text>
-          <View style={{ flex: 1, alignItems: 'flex-end', marginBottom: -8, paddingRight: space.s }}>
-            <Mascot mood={mood} size={96} />
+    <View style={{ flex: 1, backgroundColor: color.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+        {/* 마당: 머리줄 → 빨랫줄 쪽지 → 토끼(또잉또잉 등장). 아래 시트가 땅 끝을 살짝 덮는다. */}
+        <Yard scene={scene}>
+          <View style={{ paddingTop: insets.top + space.s, paddingHorizontal: space.gutter }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text v="label" c={color.inkStrong} style={{ fontWeight: '700' }}>{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</Text>
+              <IconButton label="설정" bg={color.surface} onPress={() => router.push('/nudge-settings')}><Settings size={22} color={color.ink} strokeWidth={2} /></IconButton>
+            </View>
+            <View style={{ marginTop: space.xl }}>
+              <View style={{ position: 'absolute', top: -22, left: -space.gutter, right: -space.gutter }}><Clothesline /></View>
+              <Animated.View entering={FadeInDown.springify().damping(12).delay(250)}>
+                <NoteCard line={homeLine()} />
+              </Animated.View>
+            </View>
           </View>
+          <Animated.View entering={ZoomIn.springify().damping(8).stiffness(180)} style={{ alignItems: 'center', marginTop: 0, paddingBottom: 30 }}>
+            <Mascot mood={mood} size={260} />
+          </Animated.View>
+        </Yard>
+
+        <View style={{ marginTop: -radius.xl, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, backgroundColor: color.bg, paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.section }}>
+          <View style={{ gap: space.l }}>
+            <Text v="bodyStrong" c={color.inkSub} center>{line}</Text>
+            <View style={{ flexDirection: 'row', gap: space.l }}>
+              <StatCell icon={<Hourglass size={20} color={color.accentInk} strokeWidth={2.2} />} badge={color.accentSoft} label="남은 시간" value={`${about}${formatMinutes(left)}`} />
+              <StatCell icon={<Leaf size={20} color={color.good} strokeWidth={2.2} />} badge={color.goodSoft} label="오늘 집중" value={formatMinutes(focus)} />
+            </View>
+            <Text v="caption" c={color.inkSub} center>하루 한계 {formatMinutes(limitMin)}{approx ? ' · iPhone은 15~30분 단위로 어림해요' : ''}</Text>
+            <Button
+              kind="primary"
+              title={settings.focus ? '집중으로 돌아가기' : `집중 시작 · ${settings.focusLen}분`}
+              icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />}
+              onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push(settings.focus ? '/focus' : '/focus-start'); }}
+            />
+          </View>
+
+          <WakeCard />
+          <AccessibilityCard />
+          {needsAccess ? (
+            iosScreenTime ? (
+              <Press onPress={() => router.push('/ios-setup')} label="스크린 타임 연결">
+                <Card tone="accent" style={{ gap: space.xs }}>
+                  <Text v="bodyStrong">사용 시간을 재려면 스크린 타임 연결이 필요해요</Text>
+                  <Text v="label" c={color.inkSub}>{"허용하고 '측정할 앱: 모든 앱'을 골라 주세요. 기록은 이 폰 안에만 있어요."}</Text>
+                </Card>
+              </Press>
+            ) : (
+              <Press onPress={openUsageAccessSettings} label="사용 정보 접근 허용">
+                <Card tone="accent" style={{ gap: space.xs }}>
+                  <Text v="bodyStrong">사용 시간을 재려면 허용이 필요해요</Text>
+                  <Text v="label" c={color.inkSub}>설정 → 사용 정보 접근 → Fokko 켜기. 어떤 앱을 몇 분 썼는지만 보고, 기기 밖으로 보내지 않아요.</Text>
+                </Card>
+              </Press>
+            )
+          ) : null}
+
+          <MissionStrip focus={focus} used={used} />
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 56, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line }}>
+            <Pencil size={18} color={color.inkSub} strokeWidth={2} />
+            <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkSub} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
+          </View>
+
+          {next ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+              <Moon size={18} color={color.inkSub} strokeWidth={2} />
+              <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{fmtTime(next.startMin)}부터 {next.name} 잠금 · 공부 앱은 열려요</Text>
+            </View>
+          ) : null}
         </View>
-        <Button
-          kind="primary"
-          title={settings.focus ? '집중으로 돌아가기' : `집중 시작 · ${settings.focusLen}분`}
-          icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />}
-          onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push(settings.focus ? '/focus' : '/focus-start'); }}
-        />
-      </View>
-
-      <MissionStrip focus={focus} used={used} />
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 52, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface }}>
-        <Pencil size={18} color={color.inkSub} strokeWidth={1.75} />
-        <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkFaint} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
-      </View>
-
-      {next ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.s }}>
-          <Moon size={18} color={color.inkSub} strokeWidth={1.75} />
-          <Text v="label" c={color.inkSub} style={{ flex: 1 }}>{fmtTime(next.startMin)}부터 {next.name} 잠금 · 공부 앱은 열려요</Text>
-        </View>
-      ) : null}
-    </Screen>
+      </ScrollView>
+    </View>
   );
 }

@@ -9,8 +9,8 @@ const VOLUMES = [0.2, 0.4, 0.6, 0.8, 1];
 
 function Pill({ text, on, onPress }: { text: string; on: boolean; onPress: () => void }) {
   return (
-    <Press label={text} onPress={onPress} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? color.ink : color.surfaceMuted }}>
-      <Text v="label" c={on ? color.bg : color.ink}>{text}</Text>
+    <Press label={text} onPress={onPress} style={{ height: 40, paddingHorizontal: space.l, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? color.calm : color.surfaceMuted }}>
+      <Text v="label" c={on ? color.inkStrong : color.ink} style={on ? { fontWeight: '700' } : undefined}>{text}</Text>
     </Press>
   );
 }
@@ -49,7 +49,7 @@ export function SoundSheet({ open, onClose }: { open: boolean; onClose: () => vo
               <View key={v} style={{ flex: 1 }}>
                 <Press label={`볼륨 ${Math.round(v * 100)}%`} disabled={p.sound === 'off'} onPress={() => setSoundPrefs({ volume: v })}
                   style={{ height: 32, justifyContent: 'center' }}>
-                  <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: p.sound !== 'off' && v <= p.volume + 0.001 ? color.ink : color.surfaceMuted }} />
+                  <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: p.sound !== 'off' && v <= p.volume + 0.001 ? color.accent : color.surfaceMuted }} />
                 </Press>
               </View>
             ))}

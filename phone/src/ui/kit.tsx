@@ -21,8 +21,8 @@ export function Text({ v = 'body', c = color.ink, style, children, center, num, 
   );
 }
 
-export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 120, footer }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode }) {
-  const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.xxl }]}>{children}</View>;
+export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 140, footer }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode }) {
+  const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.section }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
@@ -41,7 +41,9 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
 
 export function Card({ children, style, tone = 'surface' }: { children: ReactNode; style?: ViewStyle; tone?: 'surface' | 'muted' | 'dark' | 'accent' }) {
   const bg = { surface: color.surface, muted: color.surfaceMuted, dark: color.dark, accent: color.accentSoft }[tone];
-  return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl }, style]}>{children}</View>;
+  // 흰 칸: 옅은 테두리 + 아래 두께(살짝 도톰). 다른 톤은 면만.
+  const edge = tone === 'surface' ? st.cardEdge : null;
+  return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl }, edge, style]}>{children}</View>;
 }
 
 export function Press({ onPress, children, style, disabled, label }: { onPress?: () => void; children: ReactNode; style?: ViewStyle | ViewStyle[]; disabled?: boolean; label?: string }) {
@@ -63,14 +65,15 @@ export function Press({ onPress, children, style, disabled, label }: { onPress?:
 
 export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
   const k = {
-    primary: { bg: color.accent, fg: color.onAccent }, // 집중 시작 전용(빨강)
-    dark: { bg: color.ink, fg: color.bg }, // 일반 주 버튼: 밝은 면 + 남색 글자
-    soft: { bg: color.surfaceMuted, fg: color.ink }, // 보조: 어두운 채움
-    light: { bg: color.surface, fg: color.ink },
-    ghost: { bg: 'transparent', fg: color.inkFaint },
-  }[kind] as { bg: string; fg: string; border?: string };
+    primary: { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge }, // 집중 시작 전용(장밋빛 면)
+    dark: { bg: color.surface, fg: color.inkStrong, edge: color.calmEdge, border: color.calmEdge }, // 일반 주 버튼: 흰 면 + 슬레이트 테두리(연슬레이트 면은 선택 표시 전용)
+    soft: { bg: color.surface, fg: color.ink, edge: color.edge, border: color.line }, // 보조: 흰 칸
+    light: { bg: color.surface, fg: color.ink, edge: color.edge, border: color.line },
+    ghost: { bg: 'transparent', fg: color.inkSub },
+  }[kind] as { bg: string; fg: string; border?: string; edge?: string };
+  const edge = k.edge && !disabled ? { borderBottomWidth: 4, borderBottomColor: k.edge } : {};
   return (
-    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, kind === 'ghost' ? st.ghost : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: 1, borderColor: k.border } : {}, style ?? {}]}>
+    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, kind === 'ghost' ? st.ghost : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: 1.5, borderColor: k.border } : {}, edge, style ?? {}]}>
       {icon}
       <Text v={kind === 'ghost' ? 'label' : 'bodyStrong'} c={disabled ? color.inkSub : k.fg} style={kind === 'ghost' ? undefined : { fontWeight: '700' }}>{title}</Text>
     </Press>
@@ -124,9 +127,9 @@ export function Row({ left, title, sub, right, onPress, last }: { left?: ReactNo
 
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <View style={{ gap: space.m }}>
+    <View style={{ gap: space.l }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text v="caption" c={color.inkFaint}>{title}</Text>
+        <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{title}</Text>
         {action}
       </View>
       {children}
@@ -155,7 +158,8 @@ const st = StyleSheet.create({
   button: { height: size.button, borderRadius: radius.btn, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 10, height: 26, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, paddingVertical: space.m },
-  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.hair },
+  rowLine: { borderBottomWidth: 1.5, borderBottomColor: color.hair },
+  cardEdge: { borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 4, borderBottomColor: color.edge },
 });
 
 export function TopBar({ title, onBack, right }: { title?: string; onBack?: () => void; right?: ReactNode }) {
@@ -168,10 +172,10 @@ export function TopBar({ title, onBack, right }: { title?: string; onBack?: () =
   );
 }
 
-/** 켜기/끄기: 빨강을 쓰지 않는 스위치(켜짐 = 밝은 회청 트랙 + 흰 손잡이, 꺼짐 = 어두운 트랙 + 회색 손잡이) */
+/** 켜기/끄기: 켜짐 = 장밋빛 트랙, 꺼짐 = 회청 트랙, 손잡이는 늘 흰색 */
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
-    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.surfaceMuted }} thumbColor={value ? color.onAccent : color.inkFaint} ios_backgroundColor={color.surfaceMuted} {...({ activeThumbColor: color.onAccent } as object)} />
+    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: color.on, false: color.off }} thumbColor="#FFFFFF" ios_backgroundColor={color.off} {...({ activeThumbColor: '#FFFFFF' } as object)} />
   );
 }
 
@@ -216,9 +220,49 @@ export function Quote({ line, label = '오늘의 한마디', v = 'quote', c = co
   const text = line.split(/(?<=[.!?])\s+/).join('\n');
   return (
     <View style={{ gap: space.m }} accessible accessibilityLabel={`${label}. ${line}`}>
-      <Text v="micro" c={color.inkFaint}>{label}</Text>
+      <Text v="micro" c={color.accentInk}>{label}</Text>
       <Text v={v} c={c}>{text}</Text>
     </View>
   );
 }
 
+
+/** 둥근 아이콘 동그라미(연한 면 + 진한 같은 계열 아이콘). 칸·설정 줄 왼쪽에. */
+export function IconBadge({ children, bg = color.calmSoft, s = 40 }: { children: ReactNode; bg?: string; s?: number }) {
+  return <View style={{ width: s, height: s, borderRadius: s / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
+}
+
+/** 큰 숫자 칸: 아이콘 동그라미 + 작은 이름 + 큰 숫자(단위는 작게). */
+export function StatCell({ icon, badge, label, value, unit, style }: { icon: ReactNode; badge?: string; label: string; value: string; unit?: string; style?: ViewStyle }) {
+  return (
+    <View style={[st2.cell, st.cardEdge, style]} accessible accessibilityLabel={`${label} ${value}${unit ?? ''}`}>
+      <IconBadge bg={badge}>{icon}</IconBadge>
+      <View style={{ flex: 1 }}>
+        <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{label}</Text>
+        <Text v="num" c={color.inkStrong} num lines={1}>{value}{unit ? <Text v="label" c={color.inkStrong} style={{ fontWeight: '800' }}>{unit}</Text> : null}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** 오늘의 한마디 쪽지: 빨랫줄에 장밋빛 집게로 걸린 흰 종이(1도 기울임). 문장마다 줄을 바꾼다. */
+export function NoteCard({ line, label = '오늘의 한마디' }: { line: string; label?: string }) {
+  const text = line.split(/(?<=[.!?])\s+/).join('\n');
+  return (
+    <View style={st2.note} accessible accessibilityLabel={`${label}. ${line}`}>
+      <View style={[st2.pin, { left: 40 }]} />
+      <View style={[st2.pin, { right: 40 }]} />
+      <Text v="caption" c={color.accentInk} style={{ fontWeight: '800', marginBottom: space.s }}>{label}</Text>
+      <Text v="quote" c={color.ink}>{text}</Text>
+    </View>
+  );
+}
+
+const st2 = StyleSheet.create({
+  cell: { flex: 1, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: 14, paddingVertical: space.m, borderRadius: radius.m, backgroundColor: color.surface },
+  note: {
+    backgroundColor: color.surface, borderRadius: 14, borderWidth: 2, borderColor: color.noteLine, paddingTop: space.xl, paddingBottom: space.xl, paddingHorizontal: space.xl, transform: [{ rotate: '-1deg' }],
+    shadowColor: color.ink, shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3,
+  },
+  pin: { position: 'absolute', top: -16, width: 12, height: 28, borderRadius: 4, backgroundColor: color.accent, borderWidth: 2, borderColor: color.ink },
+});
