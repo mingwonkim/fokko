@@ -520,7 +520,12 @@
 
 ## 2026-12-15 — 주인님 피드백 3건 + 추가 2건 (할 일 119, 코디네이터 task_accb4da3f9ac)
 - [ ] 1 화면 꺼지면 소리 끊김 — 완료 조건: 옛 앱과 줄 단위 비교·원인 docs/v4/parity/background-audio.md, prebuild Info.plist audio 확인, 실기기 로그로 잠금 후 재생 유지, 갤럭시도
+  - [x] 비교표 작성, 빌드된 .app Info.plist UIBackgroundModes=audio 확인, 개발판 진단 기록(Documents/audio-log.txt) 넣어 아이폰 설치(커밋 전)
+  - [ ] (막힘: 화면 끄기는 사람 손 필요) 주인님 2분 시험 → 기록 꺼내 원인 확정 — 코디네이터 경유 요청함
 - [x] 2 앱 켤 때 쪽지·토끼 튀어나오는 등장 효과 없애기(개입 카드 제외) — 완료 조건: 바로 보이거나 짧은 페이드 → 홈 쪽지·토끼 스프링 등장을 0.15초 페이드로(숨쉬기는 그대로)
 - [ ] A 집중 시작을 홈의 주인공 동작으로 — 완료 조건: 홈에서 가장 눈에 띄는 버튼, 나머지는 그다음 위계
 - [ ] B 집중 중 대부분 앱 잠금(옛 앱 방식 그대로, 공부 앱·Fokko 예외, 끝/포기 시 즉시 풀림, 무료) — 완료 조건: docs/v4/parity/focus-lock.md, iOS·Android 구현
+  - [ ] (결정 대기) 옛 앱은 '고른 앱만' 잠갔음(대부분 잠금 아님) → (1) 옛 방식 (2) 대부분 잠금 중 주인님 답 대기
 - [ ] 3 인앱 UI/UX 2차 리디자인(/design-pipeline) — 완료 조건: docs/v5/PRD.md·설계서·refs, 구현, Fable 피드백, 캡처 6화면 띄우기, 개발판 아이폰 설치(1차안까지만)
+  - [x] docs/v5/PRD.md, Mobbin 레퍼런스 docs/v5/refs/app-screens.md(Finch 주, Duolingo·Atoms 보조)
+  - [ ] astra 설계서 docs/v5/app-design-spec.md (실행 중)
