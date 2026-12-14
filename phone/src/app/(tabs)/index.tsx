@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useMemo, useState } from 'react';
 import { canLogWake } from '@/domain/habits';
 import { homeLine, lineOf } from '@/domain/motivation';
@@ -81,7 +81,7 @@ export default function Today() {
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-        {/* 마당: 머리줄 → 빨랫줄 쪽지 → 토끼(또잉또잉 등장). 아래 시트가 땅 끝을 살짝 덮는다. */}
+        {/* 마당: 머리줄 → 빨랫줄 쪽지 → 토끼. 켤 때 튀어나오지 않고 짧게 나타난다(주인님 12/15). 아래 시트가 땅 끝을 살짝 덮는다. */}
         <Yard scene={scene}>
           <View style={{ paddingTop: insets.top + space.s, paddingHorizontal: space.gutter }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -90,12 +90,12 @@ export default function Today() {
             </View>
             <View style={{ marginTop: space.xl }}>
               <View style={{ position: 'absolute', top: -22, left: -space.gutter, right: -space.gutter }}><Clothesline /></View>
-              <Animated.View entering={FadeInDown.springify().damping(12).delay(250)}>
+              <Animated.View entering={FadeIn.duration(150)}>
                 <NoteCard line={homeLine()} />
               </Animated.View>
             </View>
           </View>
-          <Animated.View entering={ZoomIn.springify().damping(8).stiffness(180)} style={{ alignItems: 'center', marginTop: 0, paddingBottom: 30 }}>
+          <Animated.View entering={FadeIn.duration(150)} style={{ alignItems: 'center', marginTop: 0, paddingBottom: 30 }}>
             <Mascot mood={mood} size={260} />
           </Animated.View>
         </Yard>

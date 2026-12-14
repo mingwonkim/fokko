@@ -517,3 +517,10 @@
 - [x] 출시판 잠금 화면 확장용 App Store 프로필(Fokko2 BreakActivity AppStore) → ASC 에 만들고 맥에 설치(uuid 2066e92a…, 2027-10-16 만료, 인증서 CFCB75UTZP). ios-dev-sign.js release 가 이 이름을 씀
 - [x] Fable 화면 피드백 반영 + 캡처 — Fable(3장, 9장 전체는 두 번 멈춤) 지적 6개 반영: 첫 행동 라벨 분리, 링 남은 구간 파스텔, 묶음 안 태그 줄 중복 제거, 더하기 버튼 채움, 주간 목표 −/+ 설명, 문구. 캡처 docs/v4/screens/restore
 - [ ] 개발판 아이폰 재설치·빌드 폴더 삭제·커밋·푸시
+
+## 2026-12-15 — 주인님 피드백 3건 + 추가 2건 (할 일 119, 코디네이터 task_accb4da3f9ac)
+- [ ] 1 화면 꺼지면 소리 끊김 — 완료 조건: 옛 앱과 줄 단위 비교·원인 docs/v4/parity/background-audio.md, prebuild Info.plist audio 확인, 실기기 로그로 잠금 후 재생 유지, 갤럭시도
+- [x] 2 앱 켤 때 쪽지·토끼 튀어나오는 등장 효과 없애기(개입 카드 제외) — 완료 조건: 바로 보이거나 짧은 페이드 → 홈 쪽지·토끼 스프링 등장을 0.15초 페이드로(숨쉬기는 그대로)
+- [ ] A 집중 시작을 홈의 주인공 동작으로 — 완료 조건: 홈에서 가장 눈에 띄는 버튼, 나머지는 그다음 위계
+- [ ] B 집중 중 대부분 앱 잠금(옛 앱 방식 그대로, 공부 앱·Fokko 예외, 끝/포기 시 즉시 풀림, 무료) — 완료 조건: docs/v4/parity/focus-lock.md, iOS·Android 구현
+- [ ] 3 인앱 UI/UX 2차 리디자인(/design-pipeline) — 완료 조건: docs/v5/PRD.md·설계서·refs, 구현, Fable 피드백, 캡처 6화면 띄우기, 개발판 아이폰 설치(1차안까지만)
