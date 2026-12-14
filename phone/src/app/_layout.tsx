@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import { rescheduleMotivation } from '@/data/notify';
-import { syncIosLocks } from '@/data/settings';
+import { settleStreak, syncIosLocks } from '@/data/settings';
 import { iosScreenTime, takePendingNudge } from '@/data/screentime';
 import { refreshPlus } from '@/data/plus';
 
@@ -36,6 +36,7 @@ function usePlusRefresh() {
 
 export default function Root() {
   useEffect(() => { rescheduleMotivation().catch(() => {}); }, []); // 하루 한마디 알림 7일치 다시 걸기
+  useEffect(() => settleStreak(), []); // 연속 집중: 빠진 날 프리즈로 메우기
   usePlusRefresh();
   useIosForeground();
   return (

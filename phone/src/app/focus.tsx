@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,9 +9,11 @@ import { color, space, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
-import { canHoldNotifications, endFocus, extendFocus, getSettings, startFocus, useSettings } from '@/data/settings';
+import { canHoldNotifications, cancelFocus, endFocus, endRest, extendFocus, getSettings, startFocus, startRest, useSettings } from '@/data/settings';
 import { lineOf } from '@/domain/motivation';
-import { Lock, PencilLine, Volume2, VolumeX } from 'lucide-react-native';
+import { CANCEL_MS, REST_LENGTHS } from '@/domain/records';
+import { liveVisible, openAppSettings } from '@/data/live';
+import { BellOff, Coffee, Lock, PencilLine, Volume2, VolumeX, X } from 'lucide-react-native';
 import { fadeOutAmbient, playAmbient, resolveSound, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
 import { MemoSheet } from '@/ui/MemoSheet';
@@ -21,11 +23,11 @@ import { MemoSheet } from '@/ui/MemoSheet';
 const D = 280, SW = 4, R = (D - SW) / 2, CIRC = 2 * Math.PI * R;
 
 export default function Focus() {
-  const { focus, locked, lockedNames, focusLen, dnd, iosPicked, memos } = useSettings();
+  const { focus, locked, lockedNames, focusLen, dnd, iosPicked, memos, rest, restLen } = useSettings();
   const [now, setNow] = useState(() => Date.now());
-  // 들어오면 진행 중 집중이 없을 때만 새로 시작(고른 길이)
+  // 들어오면 진행 중 집중·휴식이 없을 때만 새로 시작(고른 길이)
   useEffect(() => {
-    if (!getSettings().focus) startFocus(getSettings().focusLen, getSettings().task);
+    if (!getSettings().focus && !getSettings().rest) startFocus(getSettings().focusLen, getSettings().task);
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
@@ -45,6 +47,16 @@ export default function Focus() {
   useEffect(() => { if (running) playAmbient(sound, prefs.volume); }, [running, sound, prefs.volume]);
   const [sheet, setSheet] = useState(false);
   const [memo, setMemo] = useState(false);
+  const [askStop, setAskStop] = useState(false); // 10초 뒤 그만두기는 한 번 더 묻는다
+  const canCancel = !!focus && now - focus.startedAt < CANCEL_MS;
+  // 잠금 화면에 남은 시간이 안 보이는 설정이면 알려 준다(옛 Fokko 시작 안내)
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { liveVisible().then((v) => setHidden(!v)).catch(() => {}); }, [focus?.startedAt]);
+  function cancel() {
+    cancelFocus();
+    fadeOutAmbient(300);
+    router.back();
+  }
   // 끝 화면: 한 만큼(분)과 그날의 '집중 끝' 한마디
   const [doneMin, setDoneMin] = useState<number | null>(null);
   const [doneFrom, setDoneFrom] = useState(0); // 끝난 집중의 시작 시각 — 그동안 적은 메모를 끝 화면에 보여 준다
@@ -60,6 +72,36 @@ export default function Focus() {
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const nLocked = iosScreenTime ? (isAuthorized() ? iosPicked.locked ?? 0 : 0) : new Set(locked.map((p) => lockedNames[p] ?? p)).size;
   const sessionMemos = doneMin != null ? memos.filter((m) => m.at >= doneFrom) : [];
+  if (rest) {
+    // 휴식: 민트 칸, 남은 만큼 줄어드는 링. 끝나면 다시 집중할지 고른다(잠금 화면·끝 알림은 data/live)
+    const rTotal = rest.min * 60_000, rLeft = Math.max(0, rest.startedAt + rTotal - now);
+    const rm = Math.floor(rLeft / 60_000), rs = Math.floor((rLeft % 60_000) / 1000);
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxxl }}>
+          <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`휴식 남은 시간 ${rm}분`}>
+            <Svg width={D} height={D} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+              <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.surface} strokeWidth={SW} fill="none" />
+              <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.mint.strong} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * (1 - rLeft / rTotal)} />
+            </Svg>
+            <Animated.View entering={ZoomIn.springify().damping(12)}><Mascot mood="yawn" size={160} /></Animated.View>
+          </View>
+          <View style={{ alignItems: 'center', gap: space.xs }}>
+            <Text v="timer" num>{`${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`}</Text>
+            <Text v="label" c={pastel.mint.ink}>{rLeft > 0 ? '쉬는 중 · 물 한 잔, 기지개 한 번' : '휴식 끝'}</Text>
+          </View>
+        </View>
+        {rLeft > 0 ? (
+          <Button kind="ghost" title="휴식 끝내기" onPress={() => { endRest(); router.back(); }} />
+        ) : (
+          <View style={{ gap: space.m }}>
+            <Button kind="primary" title={`다시 집중 · ${focusLen}분`} onPress={() => { endRest(); startFocus(focusLen, getSettings().task); }} />
+            <Button kind="ghost" title="홈으로" onPress={() => { endRest(); router.back(); }} />
+          </View>
+        )}
+      </SafeAreaView>
+    );
+  }
   if (doneMin != null) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
@@ -79,7 +121,17 @@ export default function Focus() {
             </Card>
           ) : null}
         </View>
-        <Button kind="dark" title="홈으로" onPress={() => router.back()} />
+        <View style={{ gap: space.m }}>
+          <Text v="caption" c={color.inkSub} center>잠깐 쉬어 갈까요?</Text>
+          <View style={{ flexDirection: 'row', gap: space.s }}>
+            {REST_LENGTHS.map((m) => (
+              <View key={m} style={{ flex: 1 }}>
+                <Button kind={m === restLen ? 'dark' : 'soft'} title={`${m}분 쉬기`} icon={m === restLen ? <Coffee size={18} color={color.inkStrong} strokeWidth={1.75} /> : undefined} onPress={() => { setDoneMin(null); startRest(m); }} />
+              </View>
+            ))}
+          </View>
+          <Button kind="ghost" title="쉬지 않고 홈으로" onPress={() => router.back()} />
+        </View>
       </SafeAreaView>
     );
   }
@@ -96,6 +148,17 @@ export default function Focus() {
           </IconButton>
         )}
       </View>
+      {hidden && !askMore ? (
+        <Card tint="butter" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, marginTop: space.s }}>
+          <BellOff size={20} color={pastel.butter.ink} strokeWidth={1.75} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text v="label" c={pastel.butter.ink} style={{ fontWeight: '700' }}>잠금 화면에 남은 시간이 안 보여요</Text>
+            <Text v="caption" c={color.inkSub}>{Platform.OS === 'ios' ? '설정 › Fokko › 실시간 현황을 켜 주세요' : '알림을 허용하면 잠금 화면에 보여요'}</Text>
+          </View>
+          <Button kind="soft" title="켜기" style={{ height: 40, paddingHorizontal: space.l }} onPress={openAppSettings} />
+          <IconButton label="안내 닫기" onPress={() => setHidden(false)}><X size={18} color={color.inkSub} /></IconButton>
+        </Card>
+      ) : null}
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxxl, paddingBottom: space.xxxl }}>
         <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
           <Svg width={D} height={D} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
@@ -121,10 +184,21 @@ export default function Focus() {
           <Button kind="dark" title={`${focusLen}분까지 계속`} onPress={() => extendFocus(focusLen)} />
           <Button kind="ghost" title="여기서 끝" onPress={() => finish(0)} />
         </Card>
+      ) : askStop ? (
+        <Card style={{ gap: space.m, marginBottom: space.s }}>
+          <Text v="heading">여기서 그만둘까요?</Text>
+          <Text v="label" c={color.inkSub}>지금까지 한 {Math.floor((now - (focus?.startedAt ?? now)) / 60_000)}분은 기록에 남아요.</Text>
+          <Button kind="dark" title="계속 집중" onPress={() => setAskStop(false)} />
+          <Button kind="ghost" title="그만두기" onPress={() => { setAskStop(false); finish(800); }} />
+        </Card>
       ) : (
         <View style={{ flexDirection: 'row', gap: space.s }}>
           <View style={{ flex: 1 }}><Button kind="soft" title="딴생각 메모" icon={<PencilLine size={18} color={color.ink} strokeWidth={1.75} />} onPress={() => setMemo(true)} /></View>
-          <View style={{ flex: 1 }}><Button kind="ghost" title="그만하기" onPress={() => finish(800)} /></View>
+          <View style={{ flex: 1 }}>
+            {canCancel
+              ? <Button kind="ghost" title={`취소 · ${Math.ceil((CANCEL_MS - (now - focus!.startedAt)) / 1000)}초`} onPress={cancel} />
+              : <Button kind="ghost" title="그만두기" onPress={() => setAskStop(true)} />}
+          </View>
         </View>
       )}
       <SoundSheet open={sheet} onClose={() => setSheet(false)} />

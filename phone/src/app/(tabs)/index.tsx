@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { canLogWake } from '@/domain/habits';
 import { homeLine, lineOf } from '@/domain/motivation';
 import { readNights } from '@/data/sleep';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Hourglass, Leaf, Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
+import { Hourglass, Leaf, ListChecks, Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
 import { Bar, Button, Card, Chip, IconButton, IconBadge, NoteCard, Press, StatCell, Text } from '@/ui/kit';
 import { Clothesline, sceneAt, Yard } from '@/ui/Yard';
 import { color, pastel, radius, space, type } from '@/ui/tokens';
@@ -70,6 +70,8 @@ export default function Today() {
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
   const [task, setTask] = useState(settings.task);
+  useEffect(() => setTask(settings.task), [settings.task]); // 할 일 목록에서 고르면 따라온다
+  const openTasks = settings.tasks.filter((t) => !t.doneAt).length;
   const recovered = state !== 'praise' && state !== mascotWithFocus(used, limitMin, 0);
   const line = recovered ? '집중 덕분에 조금 또렷해졌어.' : LINES[state];
   const insets = useSafeAreaInsets();
@@ -107,9 +109,9 @@ export default function Today() {
             <Text v="caption" c={color.inkSub} center>하루 한계 {formatMinutes(limitMin)}{approx ? ' · iPhone은 15~30분 단위로 어림해요' : ''}</Text>
             <Button
               kind="primary"
-              title={settings.focus ? '집중으로 돌아가기' : `집중 시작 · ${settings.focusLen}분`}
+              title={settings.focus ? '집중으로 돌아가기' : settings.rest ? '휴식으로 돌아가기' : `집중 시작 · ${settings.focusLen}분`}
               icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />}
-              onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push(settings.focus ? '/focus' : '/focus-start'); }}
+              onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push(settings.focus || settings.rest ? '/focus' : '/focus-start'); }}
             />
           </View>
 
@@ -138,6 +140,10 @@ export default function Today() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 56, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line }}>
             <Pencil size={18} color={pastel.lilac.strong} strokeWidth={2} />
             <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkSub} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
+            <Press label="할 일 목록" onPress={() => router.push('/tasks')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingLeft: space.s }}>
+              <ListChecks size={18} color={color.inkSub} strokeWidth={2} />
+              <Text v="caption" c={color.inkSub}>{`목록${openTasks ? ` ${openTasks}` : ''}`}</Text>
+            </Press>
           </View>
 
           {next ? (
