@@ -9,7 +9,8 @@ import { color, pastel, radius, space, type } from '@/ui/tokens';
 import { addTask, deleteMemo, deleteTask, pickTask, promoteMemo, toggleTask, useSettings, type Task } from '@/data/settings';
 import { TagSheet } from '@/ui/TagSheet';
 
-function TaskRow({ t, tagName, onTag, last }: { t: Task; tagName?: string; onTag: () => void; last: boolean }) {
+// grouped: 태그 묶음 안이면 묶음 제목이 이미 태그라 줄을 빼고 아이콘만 둔다
+function TaskRow({ t, tagName, onTag, last, grouped }: { t: Task; tagName?: string; onTag: () => void; last: boolean; grouped?: boolean }) {
   const done = !!t.doneAt;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, borderBottomWidth: last ? 0 : 1.5, borderBottomColor: color.hair }}>
@@ -20,10 +21,15 @@ function TaskRow({ t, tagName, onTag, last }: { t: Task; tagName?: string; onTag
       </Press>
       <View style={{ flex: 1, gap: 2 }}>
         <Text v="body" lines={2} c={done ? color.inkSub : color.ink} style={done ? { textDecorationLine: 'line-through' } : undefined}>{t.title}</Text>
-        <Press label={`${t.title} 태그 바꾸기`} onPress={onTag} style={{ alignSelf: 'flex-start' }}>
-          <Text v="caption" c={tagName ? pastel.lilac.ink : color.inkSub}>{tagName ? `# ${tagName}` : '+ 태그'}</Text>
-        </Press>
+        {grouped && tagName ? null : (
+          <Press label={`${t.title} 태그 바꾸기`} onPress={onTag} style={{ alignSelf: 'flex-start' }}>
+            <Text v="caption" c={tagName ? pastel.lilac.ink : color.inkSub}>{tagName ? `# ${tagName}` : '+ 태그'}</Text>
+          </Press>
+        )}
       </View>
+      {grouped && tagName ? (
+        <Press label={`${t.title} 태그 바꾸기`} onPress={onTag} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><TagIcon size={18} color={color.inkSub} strokeWidth={1.75} /></Press>
+      ) : null}
       {done ? (
         <Press label={`${t.title} 지우기`} onPress={() => deleteTask(t.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><X size={18} color={color.inkSub} /></Press>
       ) : (
@@ -56,7 +62,7 @@ export default function Tasks() {
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 56, paddingLeft: space.l, paddingRight: space.xs, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 3, borderBottomColor: color.edge }}>
         <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" placeholder="할 일 하나 더하기" placeholderTextColor={color.inkSub} accessibilityLabel="할 일 더하기" style={{ flex: 1, ...type.body, color: color.ink }} />
-        <Press label="더하기" disabled={!draft.trim()} onPress={add} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.trim() ? pastel.blush.edge : color.surfaceMuted }}>
+        <Press label="더하기" disabled={!draft.trim()} onPress={add} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.trim() ? pastel.blush.strong : pastel.blush.mid }}>
           <Plus size={20} color={color.ink} />
         </Press>
       </View>
@@ -67,7 +73,7 @@ export default function Tasks() {
         <Animated.View key={g.id ?? 'none'} entering={FadeInDown.springify().damping(14).delay(gi * 60)} style={{ gap: space.m }}>
           {g.title ? <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{g.title}</Text> : null}
           <Card style={{ paddingVertical: space.xs, paddingHorizontal: space.m }}>
-            {g.items.map((t, i) => <TaskRow key={t.id} t={t} tagName={name(t.tag)} onTag={() => setTagFor(t.id)} last={i === g.items.length - 1} />)}
+            {g.items.map((t, i) => <TaskRow key={t.id} t={t} tagName={name(t.tag)} onTag={() => setTagFor(t.id)} last={i === g.items.length - 1} grouped />)}
           </Card>
         </Animated.View>
       ))}

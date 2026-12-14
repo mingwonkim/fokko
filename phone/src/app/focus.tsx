@@ -162,7 +162,7 @@ export default function Focus() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxxl, paddingBottom: space.xxxl }}>
         <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
           <Svg width={D} height={D} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-            <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.surface} strokeWidth={SW} fill="none" />
+            <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.blush.edge} strokeWidth={SW} fill="none" />
             <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.blush.strong} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * p} />
           </Svg>
           <Mascot mood="focus" size={160} />
@@ -173,8 +173,8 @@ export default function Focus() {
         </View>
         {focus?.firstAction || focus?.ifThen ? (
           <Card style={{ alignSelf: 'stretch', gap: space.s, paddingVertical: space.l }}>
-            {focus.firstAction ? <Text v="label"><Text v="label" c={color.inkSub}>첫 행동  </Text>{focus.firstAction}</Text> : null}
-            {focus.ifThen ? <Text v="label"><Text v="label" c={color.inkSub}>폰을 집고 싶으면 → </Text>{focus.ifThen}</Text> : null}
+            {focus.firstAction ? <View style={{ gap: 2 }}><Text v="caption" c={color.inkFaint}>첫 행동</Text><Text v="label">{focus.firstAction}</Text></View> : null}
+            {focus.ifThen ? <View style={{ gap: 2 }}><Text v="caption" c={color.inkFaint}>폰을 집고 싶으면</Text><Text v="label">{focus.ifThen}</Text></View> : null}
           </Card>
         ) : null}
       </View>

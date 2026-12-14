@@ -53,7 +53,7 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
     <Card tint="blush" style={{ gap: space.l }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.m }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text v="caption" c={pastel.blush.ink} style={{ fontWeight: '700' }}>이번 주 집중</Text>
+          <Text v="caption" c={pastel.blush.ink} style={{ fontWeight: '700' }}>이번 주 집중 · 목표 횟수는 −/+ 로</Text>
           <Text v="hero" num>{done}<Text v="bodyStrong" c={color.inkFaint}> / {target}회</Text></Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -72,7 +72,7 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
         ))}
       </View>
       <Text v="label" c={color.inkSub}>
-        {done >= target ? '이번 주 목표 채웠어요.' : lowered ? `지난주엔 조금 버거웠어요. 이번 주는 ${target}회로 낮췄어요.` : '하루 빠져도 괜찮아요. 한 주에 몇 번인지만 세요.'}
+        {done >= target ? '이번 주 목표 채웠어요.' : lowered ? `지난주엔 조금 버거웠어요. 이번 주는 ${target}회로 낮췄어요.` : '하루 빠져도 괜찮아요. 한 주에 몇 번 했는지만 봐요.'}
       </Text>
       <Text v="caption" c={color.inkFaint}>{sub}</Text>
     </Card>
