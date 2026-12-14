@@ -7,4 +7,7 @@ export const FokkoIosLive = requireOptionalNativeModule<{
   liveEnd(): void;
   liveEnabled(): boolean;
   headphones(): boolean;
+  audioLogStart?(): void;
+  audioInterrupted?(): boolean;
+  addListener?(event: 'audioInterruptionEnded', cb: () => void): { remove(): void };
 }>('FokkoIos');

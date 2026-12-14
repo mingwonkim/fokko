@@ -7,6 +7,8 @@ import { AppState, Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
 import { FokkoIosLive } from '../../modules/fokko-ios/live';
 import { FokkoUsage } from '../../modules/fokko-usage';
+import Constants from 'expo-constants';
+import { devPlus } from '@/domain/plus';
 
 export const SCENES = ['숲', '밤', '바다', '일상'] as const;
 export type Scene = (typeof SCENES)[number];
@@ -80,6 +82,20 @@ export function useSoundPrefs(): SoundPrefs {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => prefs, () => prefs); // 세 번째: 웹 정적 렌더용
 }
 
+// ── 개발판 소리 기록 ── 화면을 끈 뒤 소리가 멈추는지 실기기에서 확인하려고(docs/v4/parity/background-audio.md).
+// Documents/audio-log.txt 에 앱 상태·재생 상태 변화와 15초마다 맥박을 적는다. 출시판은 적지 않는다.
+const logFile = Platform.OS !== 'web' && devPlus(Platform.OS === 'ios' ? Constants.expoConfig?.ios?.bundleIdentifier : Constants.expoConfig?.android?.package)
+  ? new File(Paths.document, 'audio-log.txt') : null;
+// 앱을 다시 켜도 지난 기록을 잇는다(전에는 켤 때마다 빈 파일로 덮어써 시험 기록이 사라질 수 있었다)
+const logLines: string[] = (() => { try { return logFile?.exists ? logFile.textSync().split('\n').filter(Boolean) : []; } catch { return []; } })();
+if (logFile) { FokkoIosLive?.audioLogStart?.(); setTimeout(() => alog('launch'), 0); } // 네이티브: 세션 끊김·경로 변경을 audio-native-log.txt 에 바로 적음
+function alog(msg: string) {
+  if (!logFile) return;
+  logLines.push(`${new Date().toISOString()} ${msg}`);
+  if (logLines.length > 600) logLines.splice(0, logLines.length - 600);
+  try { logFile.writeSync(logLines.join('\n')); } catch {}
+}
+
 // ── 재생 ── (화면을 닫아도 페이드가 끝나도록 화면 밖에 하나만 둔다)
 let player: AudioPlayer | null = null;
 let loaded: SoundId | null = null;
@@ -96,6 +112,7 @@ const modeReady: Promise<unknown> = Platform.OS === 'web' ? Promise.resolve()
 // 전화·알림 등으로 끊긴 뒤 시스템이 다시 틀어 주지 않은 경우: 앱으로 돌아오면 이어서 튼다
 if (Platform.OS !== 'web') {
   AppState.addEventListener('change', (st) => {
+    alog(`app ${st} want=${want?.id ?? '-'} playing=${player?.playing ?? '-'}`);
     if (st === 'active' && want && player && !player.playing && !fade) start(want.id, want.volume);
   });
 }
@@ -112,22 +129,37 @@ let watch: ReturnType<typeof setInterval> | null = null;
 function watchPhones(on: boolean) {
   if (!on || !outputs) { if (watch) clearInterval(watch); watch = null; return; }
   phonesOn = outputs.headphones();
+  let beat = 0;
   watch ??= setInterval(() => {
+    if (++beat % 8 === 0) alog(`beat playing=${player?.playing} t=${player?.currentTime.toFixed(1)} app=${AppState.currentState} phones=${phonesOn}`);
     const now = outputs.headphones();
     if (muted && now && want && player) { muted = false; player.volume = want.volume; if (!player.playing) player.play(); }
     phonesOn = now;
+    resume('watch');
   }, 2000);
 }
-function onStatus(playing: boolean) {
-  if (playing || !want || !player || fade || muted || !phonesOn || outputs?.headphones()) return;
-  muted = true; // 방금까지 이어폰이었는데 빠짐 → 무음으로 계속
-  phonesOn = false;
-  player.volume = 0;
+
+// 시스템이 멈춘 소리는 옛 Fokko 처럼 늘 다시 튼다. expo-audio 는 끊김(전화·Siri·에어팟 알림 읽기)이 끝나도
+// iOS 가 '다시 틀어도 됨'을 줄 때만 다시 틀고, 에어팟 경로가 잠깐 끊겼다 붙어도 멈춘 채 둔다 → 화면이 꺼져 있으면
+// 앱이 잠들어 그대로 조용해진다. 끊김 중에는 건드리지 않는다. 이어폰이 빠졌으면 무음으로 계속(위와 같음).
+function resume(why: string) {
+  if (!want || !player || fade || player.playing || FokkoIosLive?.audioInterrupted?.()) return;
+  const unplugged = phonesOn && !outputs?.headphones();
+  if (android && !unplugged) return; // Android 는 잠금 화면 알림의 일시정지 단추를 존중(이어폰 빠짐만 무음으로 이어감)
+  if (unplugged) { muted = true; phonesOn = false; player.volume = 0; }
+  alog(`resume ${why} muted=${muted}`);
   player.play();
+}
+FokkoIosLive?.addListener?.('audioInterruptionEnded', () => resume('interruptionEnded'));
+let lastPlaying: boolean | null = null;
+function onStatus(playing: boolean) {
+  if (playing !== lastPlaying) { lastPlaying = playing; alog(`status playing=${playing} want=${want?.id ?? '-'} vol=${player?.volume.toFixed(2)} muted=${muted}`); }
+  if (!playing) resume('status');
 }
 
 /** 집중 중 재생. 같은 소리면 볼륨만 맞춘다. id 가 null 이면 멈춤. */
 export function playAmbient(id: SoundId | null, volume: number) {
+  alog(`playAmbient ${id} ${volume}`);
   if (!id) return stopAmbient();
   stopFade();
   want = { id, volume };
@@ -159,6 +191,7 @@ function start(id: SoundId, volume: number) {
 }
 
 export function stopAmbient() {
+  alog('stopAmbient');
   stopFade();
   want = null;
   muted = false;
