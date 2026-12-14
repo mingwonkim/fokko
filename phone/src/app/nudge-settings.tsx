@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Card, Press, Screen, Text, Toggle, TopBar } from '@/ui/kit';
-import { color, radius, space } from '@/ui/tokens';
+import { color, pastel, radius, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { fmtTime, NUDGE_LEVELS, updateSettings, useSettings, type Nudges } from '@/data/settings';
 import { setMotivNotif } from '@/data/notify';
@@ -84,8 +84,8 @@ export default function NudgeSettings() {
         ))}
       </Card>
       {canUse('contentNudge', plus) ? null : (
-        <Press label="플러스로 말려 주기 무제한" onPress={() => openPaywall('contentNudge')}>
-          <Text v="label" c={color.accentInk}>{iosScreenTime
+        <Press label="플러스로 말려 주기 무제한" onPress={() => openPaywall('contentNudge')} style={{ backgroundColor: pastel.butter.bg, borderWidth: 1.5, borderColor: pastel.butter.edge, borderRadius: 8, padding: space.l }}>
+          <Text v="label" c={pastel.butter.ink}>{iosScreenTime
             ? `무료는 하루 ${FREE_NUDGES_PER_DAY}번이에요. 쇼츠·웹툰을 둘 다 켜면 쇼츠 2번·웹툰 1번, 하나만 켜면 3번(자정에 다시 세요). 플러스는 무제한 →`
             : `쇼츠·릴스·웹툰·영상 넘김은 합쳐서 하루 ${FREE_NUDGES_PER_DAY}번까지 무료예요(자정에 다시 세요). 플러스는 무제한 →`}</Text>
         </Press>

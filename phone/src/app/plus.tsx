@@ -140,7 +140,7 @@ export default function Paywall() {
 
       {/* v5: 혜택 2×2 칸 → 테이프 붙인 쪽지 한 장에 문장 목록 */}
       <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, padding: space.l, paddingTop: space.xl, gap: space.m, marginTop: space.s }}>
-        <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape w={56} /></View>
+        <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape /></View>
         {PERKS.map(({ tint, Icon, title }) => (
           <View key={title} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
             <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: pastel[tint].bg, borderWidth: 1.5, borderColor: pastel[tint].edge }}>

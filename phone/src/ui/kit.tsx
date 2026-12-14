@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import * as Haptics from 'expo-haptics';
@@ -26,11 +26,11 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
   const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.section }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
-      {/* 화면 위 색 번짐(탭 첫 화면은 마당 하늘 pastel.sky.edge, 집중은 분홍): 위에서 바탕으로 사라짐. 시트·모달엔 안 씀 */}
+      {/* 화면 위 단색 언덕 띠(v5, Fable 12/15): 그라데이션 대신 홈 마당처럼 둥근 언덕 선으로 끝난다. 시트·모달엔 안 씀 */}
       {sky ? (
-        <Svg pointerEvents="none" width="100%" height={280} style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <Defs><LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={sky} stopOpacity={1} /><Stop offset="1" stopColor={bg} stopOpacity={0} /></LinearGradient></Defs>
-          <Rect width="100%" height={280} fill="url(#sky)" />
+        <Svg pointerEvents="none" width="100%" height={84} viewBox="0 0 390 84" preserveAspectRatio="none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+          <Path d="M0 0 H390 V62 Q300 44 200 62 T0 70 Z" fill={sky} />
+          <Path d="M390 62 Q300 44 200 62 T0 70" fill="none" stroke={color.outline} strokeOpacity={0.18} strokeWidth={2} />
         </Svg>
       ) : null}
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
@@ -79,7 +79,7 @@ export function Press({ onPress, children, style, disabled, label, haptic }: { o
 
 export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'hero' | 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
   const k = {
-    hero: { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge, border: color.accentEdge }, // v5 주인공(집중 시작): 더 크고 통통하게
+    hero: { bg: color.heroFill, fg: color.onAccent, edge: color.heroEdge, border: color.heroEdge }, // v5 주인공(집중 시작): 더 크고 통통하게
     primary: { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge }, // 집중 시작 전용(장밋빛 면)
     dark: { bg: color.surface, fg: color.inkStrong, edge: color.calmEdge, border: color.calmEdge }, // 일반 주 버튼: 흰 면 + 슬레이트 테두리(연슬레이트 면은 선택 표시 전용)
     soft: { bg: color.surface, fg: color.ink, edge: color.edge, border: color.line }, // 보조: 흰 칸
@@ -290,9 +290,9 @@ export function Seg<T extends string | number>({ items, value, onChange }: { ite
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {items.map((i) => (
         <View key={String(i.v)} style={{ flex: 1 }}>
-          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.line : 'transparent' }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? pastel.butter.bg : 'transparent', borderWidth: 1.5, borderColor: value === i.v ? color.outline : 'transparent' }}>
             {i.icon}
-            <Text v="label" c={value === i.v ? color.ink : color.inkSub} style={value === i.v ? { fontWeight: '600' } : undefined}>{i.t}</Text>
+            <Text v="label" c={value === i.v ? color.inkStrong : color.inkSub} style={value === i.v ? { fontWeight: '800' } : undefined}>{i.t}</Text>
           </Press>
         </View>
       ))}

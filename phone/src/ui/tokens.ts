@@ -47,6 +47,8 @@ export const color = {
   artOutline: '#4A3226', // 나무 팻말·도장 같은 마당 소품 선(글자 금지)
   tape: '#CFE2F3', // 마스킹 테이프
   wood: '#F4D9A8', // 팻말 판(작은 면만)
+  heroFill: '#E8A9B4', // 주인공 버튼 면(Fable 12/15 '더 진하게') — onAccent 글자 4.53:1
+  heroEdge: '#B86E7C', // 주인공 버튼 아래 두께·테두리
 } as const;
 
 // 파스텔(주인님 12/13 '색이 너무 없음 → 파스텔 톤으로'): 역할마다 한 색 고정. 넓은 면은 bg(아주 연하게), 진한 색은 ink(글자·아이콘)·mid(막대·점)만.
@@ -78,7 +80,7 @@ export const radius = { s: 14, m: 20, l: 24, xl: 28, btn: 18, pill: 999 } as con
 export const type = {
   // 12·13·15·17·20·22·28·34 (+타이머 64).
   timer: { fontSize: 64, lineHeight: 72, fontWeight: '600' as const, letterSpacing: -1.5 },
-  quote: { fontSize: 22, lineHeight: 32, fontWeight: '800' as const, letterSpacing: -0.4 },
+  quote: { fontSize: 19, lineHeight: 28, fontWeight: '700' as const, letterSpacing: -0.3 }, // v5: 집중 시작 버튼보다 약하게(Fable 12/15)
   hero2: { fontSize: 20, lineHeight: 26, fontWeight: '800' as const, letterSpacing: -0.3 }, // 주인공 버튼 글자(v5)
   sentence: { fontSize: 20, lineHeight: 30, fontWeight: '600' as const, letterSpacing: -0.3 }, // 숫자 칸 대신 문장 요약(v5): 숫자만 굵게 // 하루 한마디(빨랫줄 쪽지) — 쪽지 폭에 맞춰 22
   num: { fontSize: 28, lineHeight: 32, fontWeight: '900' as const, letterSpacing: -0.6 }, // 칸 안 큰 숫자

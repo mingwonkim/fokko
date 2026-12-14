@@ -101,9 +101,9 @@ export default function Today() {
           </Animated.View>
         </Yard>
 
-        <View style={{ marginTop: -radius.xl, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, backgroundColor: color.bg, paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.section }}>
+        <View style={{ marginTop: -radius.xl, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, backgroundColor: color.bg, paddingHorizontal: space.gutter, paddingTop: 0, gap: space.section }}>
           {/* 주인공: 집중 시작(주인님 12/15 '집중 모드가 메인'). 마당 바로 아래 첫 요소 */}
-          <View style={{ gap: space.m }}>
+          <View style={{ gap: space.m, marginTop: -space.xxl }}>{/* 마당 경계에 걸쳐 토끼 발밑으로 시선이 이어지게(Fable) */}
             <Button
               kind="hero"
               title={settings.focus ? '집중으로 돌아가기' : settings.rest ? '휴식으로 돌아가기' : `집중 시작 · ${settings.focusLen}분`}

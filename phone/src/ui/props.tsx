@@ -76,11 +76,13 @@ export function Signpost({ text, right }: { text: string; right?: ReactNode }) {
 }
 
 /** 마스킹 테이프 한 조각: 쪽지 위 모서리에 붙인다(부모가 위치를 정한다) */
-export function Tape({ w = 44, tilt = -6 }: { w?: number; tilt?: number }) {
+export function Tape({ w = 64, tilt = -4 }: { w?: number; tilt?: number }) {
+  const h = 18;
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ transform: [{ rotate: `${tilt}deg` }] }}>
-      <Svg width={w} height={14} viewBox={`0 0 ${w} 14`}>
-        <Path d={`M2 2 L${w - 2} 1 L${w - 4} 7 L${w - 1} 13 L3 12 L5 7 Z`} fill={color.tape} opacity={0.9} stroke={color.outline} strokeWidth={1.5} strokeLinejoin="round" />
+      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+        <Path d={`M2 2 L${w - 2} 1 L${w - 5} ${h / 2} L${w - 1} ${h - 1} L3 ${h - 2} L6 ${h / 2} Z`} fill={pastel.butter.mid} opacity={0.75} />
+        {Array.from({ length: Math.floor(w / 10) }, (_, i) => <Line key={i} x1={8 + i * 10} y1={3} x2={4 + i * 10} y2={h - 3} stroke={color.paper} strokeWidth={3} opacity={0.6} />)}
       </Svg>
     </View>
   );

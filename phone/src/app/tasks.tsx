@@ -97,7 +97,7 @@ export default function Tasks() {
         <View style={{ gap: space.m }}>
           <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>딴생각 메모 {memos.length}</Text>
           <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, paddingVertical: space.xs, paddingHorizontal: space.l, marginTop: space.s }}>
-            <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape w={56} /></View>
+            <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape /></View>
             {[...memos].reverse().map((m, i, a) => (
               <View key={m.at} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 60, paddingVertical: space.s, borderBottomWidth: i === a.length - 1 ? 0 : 1.5, borderBottomColor: color.hair }}>
                 <View style={{ flex: 1, gap: 2 }}>
