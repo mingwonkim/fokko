@@ -41,10 +41,17 @@ object BlockStore {
   fun blockReason(c: Context, pkg: String): String? {
     if (pkg == c.packageName) return null
     val cfg = config(c) ?: return null
+    // 집중 중 대부분 잠금(주인님 12/15): 열어 둘 앱·공부 앱·필수 앱(전화·문자·설정·홈 등)·실행 아이콘 없는 시스템 화면(키보드·알림창)만 빼고 막는다
+    val focusing = cfg.optLong("focusUntil", 0L) > System.currentTimeMillis()
+    val focusAll = focusing && cfg.optBoolean("focusAll", false)
+    if (focusAll) {
+      val open = pkg in strings(cfg, "focusAllow") || pkg in strings(cfg, "study") || pkg in essentialPackages(c) || !launchable(c, pkg)
+      if (!open) return "focus"
+    }
     if (pkg !in strings(cfg, "locked")) return null
     if (pkg in strings(cfg, "study")) return null
     if (pkg in essentialPackages(c)) return null // 전화·문자·설정·홈 등은 저장값에 들어 있어도 항상 허용
-    if (cfg.optLong("focusUntil", 0L) > System.currentTimeMillis()) return "focus" // 집중 중엔 잠글 앱 모두 잠김
+    if (focusing) return "focus" // 집중 중엔 잠글 앱 모두 잠김(열어 둘 앱으로 골라도 잠글 앱이면 잠김 — iOS 와 같게)
     val limit = cfg.optDouble("limitMin", 0.0)
     if (limit > 0 && countedMinutesToday(c, strings(cfg, "study")) >= limit) return "limit"
     if (cfg.optLong("peekUntil", 0L) > System.currentTimeMillis()) return null
@@ -90,6 +97,12 @@ object BlockStore {
     val dialer = (c.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage
     return setOfNotNull(sms, dialer)
   }
+
+  private val launchableCache = HashMap<String, Boolean>()
+
+  /** 홈 화면 아이콘이 있는 앱인가. 키보드·시스템 창·권한 대화상자처럼 아이콘 없는 패키지는 집중 중에도 막지 않는다 */
+  private fun launchable(c: Context, pkg: String): Boolean =
+    launchableCache.getOrPut(pkg) { c.packageManager.getLaunchIntentForPackage(pkg) != null }
 
   private var essentialCache: Pair<Long, Set<String>>? = null
 

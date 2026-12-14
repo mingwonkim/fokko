@@ -11,7 +11,7 @@ import { iosNudgeCaps } from '@/domain/plus';
 export const iosScreenTime = DA.isAvailable();
 
 /** 고른 앱 묶음 id — 확장도 이 이름으로 찾는다 */
-export const SEL = { locked: 'locked', study: 'study', measure: 'measure', shorts: 'shorts', webtoon: 'webtoon' } as const;
+export const SEL = { locked: 'locked', study: 'study', measure: 'measure', shorts: 'shorts', webtoon: 'webtoon', focusAllow: 'focusAllow' } as const;
 export type SelId = (typeof SEL)[keyof typeof SEL];
 
 const CONFIG_KEY = 'fokko_config';
@@ -107,6 +107,7 @@ export type IosLockInput = {
   limitMin: number;
   schedules: Sched[]; // 요일 0=일
   focusUntil: number;
+  focusAll: boolean; // 집중 중 대부분 앱 잠금(공부 앱·집중 중 열어 둘 앱 빼고)
   peekUntil: number;
   nudges: { shortsReels: boolean; webtoon: boolean; appHopping: boolean; level: 0 | 1 | 2; webtoonEps: number; contentDailyMax: number }; // contentDailyMax: 무료 하루 횟수(0 = 플러스 무제한)
   hopsPerMin: number;
@@ -162,7 +163,12 @@ async function apply(c: IosLockInput) {
 
   DA.resetBlocks('sync');
   if (hasLocked && lock.block) DA.blockSelection(sel(SEL.locked), 'sync');
+  // 집중 중 대부분 잠금(주인님 12/15): 모든 앱·웹을 막고 예외 목록(공부 앱 + 집중 중 열어 둘 앱)만 연다. 끝·취소하면 바로 끈다.
+  const focusAll = focusing && c.focusAll;
+  if (focusAll) DA.enableBlockAllMode('focus');
+  else DA.disableBlockAllMode('sync');
 
+  const hold = (a: DA.Action[]) => (lock.holdEndsUntil ? a.map((x) => ({ ...x, neverTriggerBefore: new Date(lock.holdEndsUntil!) })) : a);
   const studyBack: DA.Action[] = hasStudy ? [{ type: 'addSelectionToWhitelist', familyActivitySelection: sel(SEL.study) } as DA.Action] : [];
   const block: DA.Action[] = hasLocked ? [{ type: 'blockSelection', familyActivitySelectionId: SEL.locked }] : [];
   const unblock: DA.Action[] = hasLocked ? [{ type: 'unblockSelection', familyActivitySelectionId: SEL.locked }] : [];
@@ -204,18 +210,20 @@ async function apply(c: IosLockInput) {
       DA.configureActions({ activityName: m.name, callbackName: 'intervalDidStart', actions: unblock });
       await DA.startMonitoring(m.name, { intervalStart: m.start, intervalEnd: m.end, repeats: true }, []);
     }
-    const hold = (a: DA.Action[]) => (lock.holdEndsUntil ? a.map((x) => ({ ...x, neverTriggerBefore: new Date(lock.holdEndsUntil!) })) : a);
     for (const m of plan.monitors) {
       DA.configureActions({ activityName: m.name, callbackName: 'intervalDidStart', actions: block });
       DA.configureActions({ activityName: m.name, callbackName: 'intervalDidEnd', actions: hold(unblock) });
       await DA.startMonitoring(m.name, { intervalStart: m.start, intervalEnd: m.end, repeats: true }, []);
     }
-    // 집중: 끝 시각에 푼다(앱이 꺼져 있어도). 끝 시각이 잠금 시간 안이면 풀지 않고, 한계에 닿았으면 자정까지 미룬다.
-    if (focusing && !keep.includes('focus')) {
-      const w = minInterval(now, c.focusUntil);
-      DA.configureActions({ activityName: 'focus', callbackName: 'intervalDidEnd', actions: scheduleActive(c.schedules, new Date(c.focusUntil)) ? [] : hold(unblock) });
-      await DA.startMonitoring('focus', { intervalStart: comp(w.start), intervalEnd: comp(w.end), repeats: false }, []);
-    }
+  }
+  // 집중: 끝 시각에 푼다(앱이 꺼져 있어도). 전체 잠금은 늘 끄고 예외 목록을 공부 앱만으로 되돌린다.
+  // 잠글 앱은 끝 시각이 잠금 시간 안이면 풀지 않고, 한계에 닿았으면 자정까지 미룬다.
+  if (focusing && !keep.includes('focus') && (hasLocked || focusAll)) {
+    const w = minInterval(now, c.focusUntil);
+    const endAll: DA.Action[] = focusAll ? [{ type: 'disableBlockAllMode' } as DA.Action, { type: 'clearWhitelistAndUpdateBlock' }, ...studyBack] : [];
+    const endLocked = hasLocked && !scheduleActive(c.schedules, new Date(c.focusUntil)) ? hold(unblock) : [];
+    DA.configureActions({ activityName: 'focus', callbackName: 'intervalDidEnd', actions: [...endAll, ...endLocked] });
+    await DA.startMonitoring('focus', { intervalStart: comp(w.start), intervalEnd: comp(w.end), repeats: false }, []);
   }
 
   // 예외 목록 = 공부 앱(늘) + 잠깐 열기 중이면 잠글 앱
@@ -223,6 +231,7 @@ async function apply(c: IosLockInput) {
     DA.clearWhitelist();
     if (hasStudy) DA.addSelectionToWhitelistAndUpdateBlock(sel(SEL.study), 'study');
   }
+  if (focusAll && token(SEL.focusAllow)) DA.addSelectionToWhitelistAndUpdateBlock(sel(SEL.focusAllow), 'focus');
   if (peeking && hasLocked) {
     DA.addSelectionToWhitelistAndUpdateBlock(sel(SEL.locked), 'peek');
     if (!keep.includes('peek')) {

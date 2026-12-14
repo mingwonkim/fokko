@@ -34,6 +34,9 @@ export type Settings = {
   study: string[]; // 패키지 이름(네이티브 없으면 fake id)
   studyNames: Record<string, string>; // 공부 앱 표시 이름
   lockedNames: Record<string, string>; // 잠글 앱 표시 이름
+  focusLockAll: boolean; // 집중하는 동안 대부분 앱 잠금(주인님 12/15, 무료). 끄면 잠글 앱만
+  focusAllow: string[]; // 집중 중에도 열어 둘 앱(Android 패키지). iOS 는 시스템 고르기(SEL.focusAllow)
+  focusAllowNames: Record<string, string>;
   onboarded: boolean;
   schedules: LockSchedule[];
   peekUntil: number; // 잠깐 열기 끝나는 시각(ms)
@@ -78,6 +81,9 @@ const DEFAULTS: Settings = {
   locked: FokkoUsage ? Object.values(LOCKED_PACKAGES).flat() : fake.lockedApps.map((a) => a.id),
   lockedNames: Object.fromEntries(fake.lockedApps.flatMap((a) => [[a.id, a.name], ...(LOCKED_PACKAGES[a.id] ?? []).map((p) => [p, a.name])])),
   onboarded: false,
+  focusLockAll: true,
+  focusAllow: [],
+  focusAllowNames: {},
   study: FokkoUsage ? [] : fake.studyAppIds,
   studyNames: FokkoUsage ? {} : Object.fromEntries(fake.allApps.map((a) => [a.id, a.name])),
   schedules: fake.schedules.map((s) => ({ id: s.id, name: s.name, startMin: toMin(s.start), endMin: toMin(s.end), days: s.days, on: s.on })),
@@ -129,6 +135,8 @@ function toNative(s: Settings) {
     peekUntil: s.peekUntil,
     nudges: free.nudges,
     focusUntil: s.focus ? s.focus.startedAt + s.focus.plannedMin * 60_000 : 0,
+    focusAll: s.focusLockAll,
+    focusAllow: s.focusAllow,
     schedules: s.schedules.map((x) => ({ startMin: x.startMin, endMin: x.endMin, enabled: x.on, days: x.days.map((d) => (d + 1) % 7) })),
     app: s,
   };
@@ -143,7 +151,7 @@ if (FokkoUsage && !FokkoUsage.getConfig()) FokkoUsage.setConfig(JSON.stringify(t
 function iosInput(s: Settings) {
   const n = toNative(s);
   return {
-    limitMin: n.limitMin, schedules: n.schedules, focusUntil: n.focusUntil, peekUntil: n.peekUntil,
+    limitMin: n.limitMin, schedules: n.schedules, focusUntil: n.focusUntil, focusAll: n.focusAll, peekUntil: n.peekUntil,
     nudges: { shortsReels: n.nudges.shortsReels, webtoon: n.nudges.webtoon, appHopping: n.nudges.appHopping, level: n.nudges.level, webtoonEps: n.nudges.webtoonEps, contentDailyMax: n.nudges.contentDailyMax },
     hopsPerMin: NUDGE_LEVELS.hops[s.nudges.level],
   };

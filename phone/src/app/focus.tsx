@@ -24,7 +24,7 @@ import { MemoSheet } from '@/ui/MemoSheet';
 const D = 280, SW = 4, R = (D - SW) / 2, CIRC = 2 * Math.PI * R;
 
 export default function Focus() {
-  const { focus, locked, lockedNames, focusLen, dnd, iosPicked, memos, rest, restLen } = useSettings();
+  const { focus, locked, lockedNames, focusLen, dnd, iosPicked, memos, rest, restLen, focusLockAll } = useSettings();
   const [now, setNow] = useState(() => Date.now());
   // 들어오면 진행 중 집중·휴식이 없을 때만 새로 시작(고른 길이)
   useEffect(() => {
@@ -138,7 +138,7 @@ export default function Focus() {
     <SafeAreaView style={{ flex: 1, backgroundColor: pastel.blush.bg, padding: space.gutter }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          {nLocked > 0 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Lock size={14} color={color.inkFaint} strokeWidth={1.75} /><Text v="caption" c={color.inkFaint}>앱 {nLocked}개 잠금 중</Text></View> : null}
+          {focusLockAll && (!iosScreenTime || isAuthorized()) || nLocked > 0 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Lock size={14} color={color.inkFaint} strokeWidth={1.75} /><Text v="caption" c={color.inkFaint}>{focusLockAll ? '대부분의 앱 잠금 중' : `앱 ${nLocked}개 잠금 중`}</Text></View> : null}
           {dnd && canHoldNotifications() && !askMore ? <Text v="caption" c={color.inkFaint}>알림 보류 중</Text> : null}
         </View>
         {askMore ? null : (

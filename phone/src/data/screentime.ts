@@ -2,12 +2,13 @@
 import type { Sched } from '@/domain/iosPlan';
 
 export const iosScreenTime = false;
-export const SEL = { locked: 'locked', study: 'study', measure: 'measure', shorts: 'shorts', webtoon: 'webtoon' } as const;
+export const SEL = { locked: 'locked', study: 'study', measure: 'measure', shorts: 'shorts', webtoon: 'webtoon', focusAllow: 'focusAllow' } as const;
 export type SelId = (typeof SEL)[keyof typeof SEL];
 export type IosLockInput = {
   limitMin: number;
   schedules: Sched[];
   focusUntil: number;
+  focusAll: boolean; // 집중 중 대부분 앱 잠금(공부 앱·집중 중 열어 둘 앱 빼고)
   peekUntil: number;
   nudges: { shortsReels: boolean; webtoon: boolean; appHopping: boolean; level: 0 | 1 | 2; webtoonEps: number };
   hopsPerMin: number;

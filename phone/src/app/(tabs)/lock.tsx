@@ -22,7 +22,9 @@ function DayStrip({ start, end }: { start: number; end: number }) {
 }
 
 export default function LockTab() {
-  const { limitMin, schedules, study, studyNames, locked, lockedNames, sleep, iosPicked } = useSettings();
+  const { limitMin, schedules, study, studyNames, locked, lockedNames, sleep, iosPicked, focusLockAll, focusAllow, focusAllowNames } = useSettings();
+  const allowCount = iosScreenTime ? (iosPicked.focusAllow ?? 0) : focusAllow.length;
+  const allowSub = !iosScreenTime && focusAllow.length ? focusAllow.slice(0, 3).map((p) => focusAllowNames[p] ?? p).join(' · ') + (focusAllow.length > 3 ? ' 외' : '') : '공부 앱·전화 같은 기본 앱은 원래 열려요';
   const lockedLabels = [...new Set(locked.map((p) => lockedNames[p] ?? p))];
   const iosLocked = iosPicked.locked ?? 0; // iOS 는 고른 개수만 안다(앱 이름은 시스템만)
   const iosStudy = iosPicked.study ?? 0;
@@ -54,7 +56,22 @@ export default function LockTab() {
           </View>
         </Press>
       </Card>
-      <Text v="caption" c={color.inkFaint} style={{ marginTop: -space.m }}>한계를 넘으면 자정까지 잠긴 앱이 안 열려요. 집중 타이머가 도는 동안에도 모두 잠겨요.</Text>
+      <Text v="caption" c={color.inkFaint} style={{ marginTop: -space.m }}>한계를 넘으면 자정까지 잠긴 앱이 안 열려요.</Text>
+
+      <Section title="집중하는 동안">
+        <Card tint="butter" style={{ paddingVertical: space.s }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 64, borderBottomWidth: focusLockAll ? 1.5 : 0, borderBottomColor: pastel.butter.edge }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text v="bodyStrong">대부분의 앱 잠그기</Text>
+              <Text v="caption" c={color.inkSub}>{focusLockAll ? '집중이 끝나거나 그만두면 바로 풀려요' : '꺼 두면 잠글 앱만 잠겨요'}</Text>
+            </View>
+            <Toggle label="집중하는 동안 대부분의 앱 잠그기" value={focusLockAll} onChange={(on) => updateSettings({ focusLockAll: on })} />
+          </View>
+          {focusLockAll ? (
+            <Row title={allowCount ? `열어 둘 앱 ${allowCount}개` : '열어 둘 앱 고르기'} sub={allowSub} onPress={() => router.push('/focus-allow')} right={<ChevronRight size={18} color={color.inkFaint} />} last />
+          ) : null}
+        </Card>
+      </Section>
 
       <Section title="잠금 시간">
         {schedules.map((s) => (
