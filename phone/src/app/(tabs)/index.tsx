@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { canLogWake } from '@/domain/habits';
 import { homeLine, lineOf } from '@/domain/motivation';
 import { readNights } from '@/data/sleep';
@@ -70,7 +70,8 @@ export default function Today() {
   const state = mascotWithFocus(used, limitMin, focus);
   const left = remainingMinutes(today, limitMin);
   const [task, setTask] = useState(settings.task);
-  useEffect(() => setTask(settings.task), [settings.task]); // 할 일 목록에서 고르면 따라온다
+  const [seenTask, setSeenTask] = useState(settings.task);
+  if (seenTask !== settings.task) { setSeenTask(settings.task); setTask(settings.task); } // 할 일 목록에서 고르면 따라온다
   const openTasks = settings.tasks.filter((t) => !t.doneAt).length;
   const recovered = state !== 'praise' && state !== mascotWithFocus(used, limitMin, 0);
   const line = recovered ? '집중 덕분에 조금 또렷해졌어.' : LINES[state];

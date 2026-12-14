@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
-import { CalendarDays, Check, ChevronRight, Minus, Moon, Plus, X } from 'lucide-react-native';
-import { Button, Card, Chip, Press, Screen, Text } from '@/ui/kit';
+import { CalendarDays, Check, ChevronRight, Minus, Moon, Plus } from 'lucide-react-native';
+import { Button, Card, Press, Screen, Text } from '@/ui/kit';
 import { color, pastel, radius, space } from '@/ui/tokens';
 import { formatMinutes, keptDay, missionDone } from '@/domain/rules';
 import { focusWeekDots, GOAL_MAX, GOAL_MIN } from '@/domain/habits';
-import { deleteMemo, setGoalTarget, settleWeeklyGoal, useSettings, type Memo } from '@/data/settings';
+import { setGoalTarget, settleStreak, settleWeeklyGoal, useSettings } from '@/data/settings';
 import { SleepWeek } from '@/ui/SleepWeek';
+import { GoalStreak } from '@/ui/GoalStreak';
 import { readWeek, useToday } from '@/data/usage';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
 import { UsageReport } from '@/ui/UsageReport';
-import { withPlus } from '@/data/plus';
 
 function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
   return (
@@ -24,30 +24,6 @@ function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => 
         </View>
       ))}
     </View>
-  );
-}
-
-/** 집중 중 적은 딴생각 메모(최근 것 위) — 다 처리했으면 지운다 */
-function MemoCard({ memos }: { memos: Memo[] }) {
-  if (!memos.length) return null;
-  return (
-    <Card style={{ gap: space.s }}>
-      <Text v="label" c={color.inkSub}>딴생각 메모</Text>
-      {[...memos].reverse().slice(0, 30).map((m) => {
-        const d = new Date(m.at);
-        return (
-          <View key={m.at} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-            <View style={{ flex: 1 }}>
-              <Text v="body">{m.text}</Text>
-              <Text v="caption" c={color.inkFaint}>{`${d.getMonth() + 1}월 ${d.getDate()}일${m.task ? ` · ${m.task}` : ''}`}</Text>
-            </View>
-            <Press label={`메모 지우기: ${m.text}`} onPress={() => deleteMemo(m.at)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <X size={18} color={color.inkFaint} />
-            </Press>
-          </View>
-        );
-      })}
-    </Card>
   );
 }
 
@@ -106,9 +82,9 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
 export default function Stats() {
   const { empty } = useLocalSearchParams<{ empty?: string }>();
   const [tab, setTab] = useState<0 | 1>(0);
-  const { limitMin, goal, focusLog, sleep, plus, memos } = useSettings();
+  const { limitMin, goal, focusLog, sleep, plus } = useSettings();
   const [{ week, lastWeekAvgMin }] = useState(() => readWeek(limitMin));
-  useEffect(() => settleWeeklyGoal(), []);
+  useEffect(() => { settleWeeklyGoal(); settleStreak(); }, []);
   const missions = week.filter((d) => d.focusMin > 0 && missionDone(d.focusMin, d.usedMin)).length;
   const { apps, live } = useToday();
   const done = week.slice(0, -1);
@@ -149,13 +125,15 @@ export default function Stats() {
 
       <GoalCard target={goal.target} lowered={goal.lowered} dots={focusWeekDots(focusLog)} sub={`한계 지킨 날 ${kept.filter(Boolean).length}일 · 미션 ${missions}번 완료`} />
 
-      <MemoCard memos={memos} />
+      <GoalStreak />
 
-      <Press onPress={() => withPlus('history', () => router.push('/history'))} label="지난 기록 전체 보기">
+      <Press onPress={() => router.push('/records')} label="집중 기록 자세히 보기">
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <CalendarDays size={20} color={color.inkSub} strokeWidth={1.75} />
-          <Text v="bodyStrong" style={{ flex: 1 }}>지난 기록 전체</Text>
-          {plus ? null : <Chip text="플러스" tone="accent" />}
+          <View style={{ flex: 1 }}>
+            <Text v="bodyStrong">집중 기록 자세히</Text>
+            <Text v="caption" c={color.inkSub}>일·주·월·연 · 태그별 · 달력 · 골든타임{plus ? '' : ' · 지난 기간은 플러스'}</Text>
+          </View>
           <ChevronRight size={18} color={color.inkFaint} />
         </Card>
       </Press>
