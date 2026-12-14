@@ -13,7 +13,7 @@ import { canHoldNotifications, cancelFocus, endFocus, endRest, extendFocus, getS
 import { lineOf } from '@/domain/motivation';
 import { CANCEL_MS, REST_LENGTHS } from '@/domain/records';
 import { liveVisible, openAppSettings } from '@/data/live';
-import { BellOff, Coffee, Lock, PencilLine, Volume2, VolumeX, X } from 'lucide-react-native';
+import { BellOff, Lock, PencilLine, Volume2, VolumeX, X } from 'lucide-react-native';
 import { fadeOutAmbient, playAmbient, resolveSound, useSoundPrefs } from '@/audio/ambient';
 import { SoundSheet } from '@/ui/SoundSheet';
 import { MemoSheet } from '@/ui/MemoSheet';
@@ -122,11 +122,11 @@ export default function Focus() {
           ) : null}
         </View>
         <View style={{ gap: space.m }}>
-          <Text v="caption" c={color.inkSub} center>잠깐 쉬어 갈까요?</Text>
+          <Text v="caption" c={color.inkSub} center>잠깐 쉬어 갈까요? 쉴 시간을 골라요</Text>
           <View style={{ flexDirection: 'row', gap: space.s }}>
             {REST_LENGTHS.map((m) => (
               <View key={m} style={{ flex: 1 }}>
-                <Button kind={m === restLen ? 'dark' : 'soft'} title={`${m}분 쉬기`} icon={m === restLen ? <Coffee size={18} color={color.inkStrong} strokeWidth={1.75} /> : undefined} onPress={() => { setDoneMin(null); startRest(m); }} />
+                <Button kind={m === restLen ? 'dark' : 'soft'} title={`${m}분`} onPress={() => { setDoneMin(null); startRest(m); }} />
               </View>
             ))}
           </View>
