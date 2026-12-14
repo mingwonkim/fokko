@@ -533,4 +533,5 @@
   - [x] astra 설계서 docs/v5/app-design-spec.md (gpt-6-astra, 1회)
   - [x] 1차 구현(커밋 전): 토큰(paper·outline·tape·wood, hero2·sentence, 누름 0.97), 햅틱, 소품 SVG(src/ui/props.tsx), 탭바 소품 아이콘·같은 폭, 홈 집중 시작 주인공·문장 요약·팻말, 준비 테이프 쪽지, 집중 중 첫 행동 문장, 끝 도장, 기록 집중 먼저·문장, 할 일 평평한 줄, 플러스 쪽지 혜택 — tsc·test 56 통과
   - [x] Fable 1회(docs/v5/fable-feedback-1.md) 반영: 홈 쪽지 글씨 약하게·집중 시작 진하게+마당 경계에 걸침, 테이프 키움(버터 줄무늬), 하위 화면 그라데이션→단색 언덕 띠, 선택 칸 버터+선, 설정 빨간 안내→노랑 쪽지. 갈색 테두리 통일은 주인님 '갈색 테두리 금지'라 안 함. 캡처 docs/v5/screens/(8장+all.png)
+  - [x] 설계와 다르게 한 것 기록 docs/v5/app-deviations.md, 캡처 all.png 띄움(computer-use show)
   - [ ] 캡처 띄우기 + 개발판 아이폰 설치(B 잠금과 소리 수정 함께 넣어 한 번에)
