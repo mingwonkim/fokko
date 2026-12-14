@@ -535,3 +535,6 @@
   - [x] Fable 1회(docs/v5/fable-feedback-1.md) 반영: 홈 쪽지 글씨 약하게·집중 시작 진하게+마당 경계에 걸침, 테이프 키움(버터 줄무늬), 하위 화면 그라데이션→단색 언덕 띠, 선택 칸 버터+선, 설정 빨간 안내→노랑 쪽지. 갈색 테두리 통일은 주인님 '갈색 테두리 금지'라 안 함. 캡처 docs/v5/screens/(8장+all.png)
   - [x] 설계와 다르게 한 것 기록 docs/v5/app-deviations.md, 캡처 all.png 띄움(computer-use show)
   - [ ] 캡처 띄우기 + 개발판 아이폰 설치(B 잠금과 소리 수정 함께 넣어 한 번에)
+- [ ] 하루 한마디 92줄 전부 다시 다듬기(주인님 12/15 추가) — 완료 조건: Fable·astra 각각 지적+고친 안 받아 비교, docs/v5/quotes-draft.md '지금→바꾼 안' 표, 미리보기 띄움, 주인님 확인 뒤 앱 반영
+  - [x] 1차안: Fable 기본 + astra 3줄, docs/v5/quotes-draft.md (원안 docs/v5/quotes-fable.md·quotes-astra.md), HTML 미리보기 띄움
+  - [ ] 주인님 확인 → src/content/motivation.ts 반영
