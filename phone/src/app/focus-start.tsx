@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { AppState, Platform, TextInput, View } from 'react-native';
 import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
 import { Button, Card, Press, Quote, Screen, Seg, Stepper, Text, Toggle, TopBar } from '@/ui/kit';
+import { Tape } from '@/ui/props';
 import { color, radius, size, space, type, pastel } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
 import { LEN_MAX, LEN_MIN, LEN_STEP } from '@/domain/records';
@@ -66,8 +67,8 @@ export default function FocusStart() {
   return (
     <Screen sky={pastel.blush.edge} bottomInset={24} footer={<>
       <View style={{ flexDirection: 'row', gap: space.s }}>
-        <View style={{ flex: 2 }}><Button kind="primary" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · ${s.focusLen}분`} icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />} onPress={() => go(false)} /></View>
-        <View style={{ flex: 1 }}><Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} /></View>
+        <View style={{ flex: 2 }}><Button kind="hero" title={warm === 'now' ? `시작 · ${s.focusLen}분` : `${warm === 'move' ? '몸 풀기' : '산책'}부터 · ${s.focusLen}분`} icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />} onPress={() => go(false)} /></View>
+        <View style={{ flex: 1 }}><Button kind="soft" title={`딱 ${TRIAL_MIN}분만`} onPress={() => go(true)} style={{ height: size.hero }} /></View>
       </View>
     </>}>
       <TopBar title="집중 준비" onBack={() => router.back()} />
@@ -96,7 +97,11 @@ export default function FocusStart() {
             </View>
           </View>
         ) : null}
-        <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
+        {/* v5: 첫 행동만 테이프 붙인 쪽지로 강조(설계서 4절) */}
+        <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, padding: space.l, paddingTop: space.xl, marginTop: space.s }}>
+          <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape w={56} /></View>
+          <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
+        </View>
         {showIf ? <Field label="폰을 집고 싶으면" prefix="→" value={ifThen} onChange={setIfThen} placeholder="대신 할 일 한 가지" examples={IFTHEN_EX} />
           : <Press label="폰을 집고 싶을 때 대신 할 일 정하기" onPress={() => setShowIf(true)} style={{ height: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text v="caption" c={color.inkSub}>+ 폰을 집고 싶을 때 대신 할 일 정하기</Text></Press>}
       </View>

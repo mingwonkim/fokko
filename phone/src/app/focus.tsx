@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Platform, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { Stamp } from '@/ui/props';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, IconButton, Quote, Text } from '@/ui/kit';
-import { color, space, pastel } from '@/ui/tokens';
+import { color, motion, space, pastel } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
@@ -84,7 +85,7 @@ export default function Focus() {
               <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.surface} strokeWidth={SW} fill="none" />
               <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.mint.strong} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * (1 - rLeft / rTotal)} />
             </Svg>
-            <Animated.View entering={ZoomIn.springify().damping(12)}><Mascot mood="yawn" size={160} /></Animated.View>
+            <Animated.View entering={FadeIn.duration(motion.enter)}><Mascot mood="yawn" size={160} /></Animated.View>
           </View>
           <View style={{ alignItems: 'center', gap: space.xs }}>
             <Text v="timer" num>{`${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`}</Text>
@@ -95,7 +96,7 @@ export default function Focus() {
           <Button kind="ghost" title="휴식 끝내기" onPress={() => { endRest(); router.back(); }} />
         ) : (
           <View style={{ gap: space.m }}>
-            <Button kind="primary" title={`다시 집중 · ${focusLen}분`} onPress={() => { endRest(); startFocus(focusLen, getSettings().task); }} />
+            <Button kind="hero" title={`다시 집중 · ${focusLen}분`} onPress={() => { endRest(); startFocus(focusLen, getSettings().task); }} />
             <Button kind="ghost" title="홈으로" onPress={() => { endRest(); router.back(); }} />
           </View>
         )}
@@ -106,13 +107,11 @@ export default function Focus() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
         <View style={{ flex: 1, justifyContent: 'center', gap: space.xxl }}>
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignItems: 'center' }}>
-            <Mascot mood="praise" size={140} />
+          <Animated.View entering={FadeIn.duration(motion.enter)} style={{ alignItems: 'center' }}>
+            <Mascot mood="praise" size={160} />
+            <View style={{ position: 'absolute', right: '22%', bottom: 4 }}><Stamp s={52} /></View>
           </Animated.View>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <Text v="hero" num>{doneMin}분</Text>
-            <Text v="label" c={color.inkSub}>집중했어요</Text>
-          </View>
+          <Text v="title" center>{`${doneMin}분, 해냈어요`}</Text>
           <Quote line={lineOf('afterFocus')} label="집중 끝" />
           {sessionMemos.length ? (
             <Card style={{ gap: space.s }}>
@@ -169,13 +168,14 @@ export default function Focus() {
         </View>
         <View style={{ alignItems: 'center', gap: space.xs }}>
           <Text v="timer" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text>
-          <Text v="label" c={color.inkSub}>{focus?.task ?? nowTask}</Text>
+          <Text v="bodyStrong" c={color.inkStrong}>{focus?.task ?? nowTask}</Text>
         </View>
         {focus?.firstAction || focus?.ifThen ? (
-          <Card style={{ alignSelf: 'stretch', gap: space.s, paddingVertical: space.l }}>
-            {focus.firstAction ? <View style={{ gap: 2 }}><Text v="caption" c={color.inkFaint}>첫 행동</Text><Text v="label">{focus.firstAction}</Text></View> : null}
-            {focus.ifThen ? <View style={{ gap: 2 }}><Text v="caption" c={color.inkFaint}>폰을 집고 싶으면</Text><Text v="label">{focus.ifThen}</Text></View> : null}
-          </Card>
+          // v5: 칸 없이 문장 두 줄(설계서 4절 '첫 행동 카드를 없앤다')
+          <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: space.xs }}>
+            {focus.firstAction ? <Text v="label" c={color.ink} center>먼저 <Text v="label" c={pastel.blush.ink} style={{ fontWeight: '800' }}>{focus.firstAction}</Text></Text> : null}
+            {focus.ifThen ? <Text v="caption" c={color.inkSub} center>{`폰을 집고 싶으면 → ${focus.ifThen}`}</Text> : null}
+          </View>
         ) : null}
       </View>
       {askMore ? (

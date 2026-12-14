@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Stamp } from '@/ui/props';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { CalendarDays, Check, ChevronRight, Minus, Moon, Plus } from 'lucide-react-native';
@@ -56,6 +57,7 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
           <Text v="caption" c={pastel.blush.ink} style={{ fontWeight: '700' }}>이번 주 집중 · 목표 횟수는 −/+ 로</Text>
           <Text v="hero" num>{done}<Text v="bodyStrong" c={color.inkFaint}> / {target}회</Text></Text>
         </View>
+        {done >= target ? <Stamp s={44} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Press label="목표 한 번 줄이기" onPress={() => step(-1)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Minus size={18} color={color.inkSub} strokeWidth={1.75} /></Press>
           <Press label="목표 한 번 늘리기" onPress={() => step(1)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Plus size={18} color={color.inkSub} strokeWidth={1.75} /></Press>
@@ -81,7 +83,7 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
 
 export default function Stats() {
   const { empty } = useLocalSearchParams<{ empty?: string }>();
-  const [tab, setTab] = useState<0 | 1>(0);
+  const [tab, setTab] = useState<0 | 1>(1); // v5: 집중이 메인 → 집중 먼저
   const { limitMin, goal, focusLog, sleep, plus } = useSettings();
   const [{ week, lastWeekAvgMin }] = useState(() => readWeek(limitMin));
   useEffect(() => { settleWeeklyGoal(); settleStreak(); }, []);
@@ -98,10 +100,12 @@ export default function Stats() {
       <Text v="title" style={{ paddingTop: space.l }}>기록</Text>
       <Segmented value={tab} onChange={setTab} />
 
-      <Card tint={tab === 0 ? 'sky' : 'blush'} style={{ gap: space.l }}>
+      {/* v5: 큰 숫자 칸 대신 왼쪽 정렬 문장 + 칸 없는 막대 */}
+      <View style={{ gap: space.l }}>
         <View style={{ gap: 4 }}>
-          <Text v="caption" c={pastel[tab === 0 ? 'sky' : 'blush'].ink} style={{ fontWeight: '700' }}>{tab === 0 ? '하루 평균' : '이번 주 집중'}</Text>
-          <Text v="hero" num>{tab === 0 ? formatMinutes(avg) : formatMinutes(vals.reduce((a, b) => a + b, 0))}</Text>
+          {tab === 0
+            ? <Text v="sentence">하루에 폰을 평균 <Text v="sentence" c={pastel.sky.ink} style={{ fontWeight: '900' }}>{formatMinutes(avg)}</Text> 봤어요.</Text>
+            : <Text v="sentence">이번 주 <Text v="sentence" c={pastel.blush.ink} style={{ fontWeight: '900' }}>{formatMinutes(vals.reduce((a, b) => a + b, 0))}</Text> 집중했어요.</Text>}
           {tab === 0 && lastWeekAvgMin > avg ? <Text v="caption" c={color.inkSub}>지난주보다 {formatMinutes(lastWeekAvgMin - avg)} 덜 봤어요</Text> : null}
         </View>
         <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
@@ -121,7 +125,7 @@ export default function Stats() {
             );
           })}
         </View>
-      </Card>
+      </View>
 
       <GoalCard target={goal.target} lowered={goal.lowered} dots={focusWeekDots(focusLog)} sub={`한계 지킨 날 ${kept.filter(Boolean).length}일 · 미션 ${missions}번 완료`} />
 

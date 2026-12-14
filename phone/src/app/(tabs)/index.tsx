@@ -6,8 +6,9 @@ import { homeLine, lineOf } from '@/domain/motivation';
 import { readNights } from '@/data/sleep';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Hourglass, Leaf, ListChecks, Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
-import { Bar, Button, Card, Chip, IconButton, IconBadge, NoteCard, Press, StatCell, Text } from '@/ui/kit';
+import { ListChecks, Moon, Pencil, Play, Settings, Sunrise } from 'lucide-react-native';
+import { Bar, Button, Card, Chip, IconButton, IconBadge, NoteCard, Press, Text } from '@/ui/kit';
+import { Signpost } from '@/ui/props';
 import { Clothesline, sceneAt, Yard } from '@/ui/Yard';
 import { color, pastel, radius, space, type } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
@@ -101,19 +102,38 @@ export default function Today() {
         </Yard>
 
         <View style={{ marginTop: -radius.xl, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, backgroundColor: color.bg, paddingHorizontal: space.gutter, paddingTop: space.xl, gap: space.section }}>
-          <View style={{ gap: space.l }}>
-            <Text v="bodyStrong" c={color.inkSub} center>{line}</Text>
-            <View style={{ flexDirection: 'row', gap: space.l }}>
-              <StatCell tint="sky" icon={<Hourglass size={20} color={pastel.sky.ink} strokeWidth={2.2} />} label="남은 시간" value={`${about}${formatMinutes(left)}`} />
-              <StatCell tint="blush" icon={<Leaf size={20} color={pastel.blush.ink} strokeWidth={2.2} />} label="오늘 집중" value={formatMinutes(focus)} />
-            </View>
-            <Text v="caption" c={color.inkSub} center>하루 한계 {formatMinutes(limitMin)}{approx ? ' · iPhone은 15~30분 단위로 어림해요' : ''}</Text>
+          {/* 주인공: 집중 시작(주인님 12/15 '집중 모드가 메인'). 마당 바로 아래 첫 요소 */}
+          <View style={{ gap: space.m }}>
             <Button
-              kind="primary"
+              kind="hero"
               title={settings.focus ? '집중으로 돌아가기' : settings.rest ? '휴식으로 돌아가기' : `집중 시작 · ${settings.focusLen}분`}
-              icon={<Play size={18} color={color.onAccent} fill={color.onAccent} />}
+              icon={<Play size={20} color={color.onAccent} fill={color.onAccent} />}
               onPress={() => { updateSettings({ task: task.trim() || nowTask }); router.push(settings.focus || settings.rest ? '/focus' : '/focus-start'); }}
             />
+            <Text v="label" c={color.inkSub} center>{line}</Text>
+          </View>
+
+          <View style={{ gap: space.m }}>
+            <Signpost
+              text="지금 할 일"
+              right={(
+                <Press label="할 일 목록" onPress={() => router.push('/tasks')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingLeft: space.s }}>
+                  <ListChecks size={18} color={color.inkSub} strokeWidth={2} />
+                  <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{`목록${openTasks ? ` ${openTasks}` : ''}`}</Text>
+                </Press>
+              )}
+            />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 56, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine }}>
+              <Pencil size={18} color={pastel.lilac.strong} strokeWidth={2} />
+              <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkSub} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
+            </View>
+          </View>
+
+          {/* 오늘 요약: 숫자 칸 대신 문장(숫자만 굵게) */}
+          <View style={{ gap: space.xs }}>
+            <Text v="sentence" c={color.ink}>오늘 <Text v="sentence" c={pastel.blush.ink} style={{ fontWeight: '900' }}>{formatMinutes(focus)}</Text> 집중했어요.</Text>
+            <Text v="sentence" c={color.ink}>폰은 {about}<Text v="sentence" c={pastel.sky.ink} style={{ fontWeight: '900' }}>{formatMinutes(left)}</Text> 더 쓸 수 있어요.</Text>
+            <Text v="caption" c={color.inkSub}>하루 한계 {formatMinutes(limitMin)}{approx ? ' · iPhone은 15~30분 단위로 어림해요' : ''}</Text>
           </View>
 
           <WakeCard />
@@ -137,15 +157,6 @@ export default function Today() {
           ) : null}
 
           <MissionStrip focus={focus} used={used} />
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, height: 56, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line }}>
-            <Pencil size={18} color={pastel.lilac.strong} strokeWidth={2} />
-            <TextInput value={task} onChangeText={setTask} onEndEditing={() => updateSettings({ task: task.trim() || nowTask })} placeholder="지금 할 일 하나만 적어요." placeholderTextColor={color.inkSub} accessibilityLabel="지금 할 일" style={{ flex: 1, ...type.body, color: color.ink }} />
-            <Press label="할 일 목록" onPress={() => router.push('/tasks')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingLeft: space.s }}>
-              <ListChecks size={18} color={color.inkSub} strokeWidth={2} />
-              <Text v="caption" c={color.inkSub}>{`목록${openTasks ? ` ${openTasks}` : ''}`}</Text>
-            </Press>
-          </View>
 
           {next ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>

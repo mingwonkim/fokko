@@ -1,8 +1,9 @@
 import { type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
+import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Minus, Plus } from 'lucide-react-native';
 import { color, motion, pastel, radius, size, space, type as T, type Tint } from './tokens';
@@ -59,7 +60,7 @@ export function Card({ children, style, tone = 'surface', tint }: { children: Re
   return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl }, edge, style]}>{children}</View>;
 }
 
-export function Press({ onPress, children, style, disabled, label }: { onPress?: () => void; children: ReactNode; style?: ViewStyle | ViewStyle[]; disabled?: boolean; label?: string }) {
+export function Press({ onPress, children, style, disabled, label, haptic }: { onPress?: () => void; children: ReactNode; style?: ViewStyle | ViewStyle[]; disabled?: boolean; label?: string; haptic?: boolean }) {
   const s = useSharedValue(1);
   const reduce = useReducedMotion();
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
@@ -68,7 +69,7 @@ export function Press({ onPress, children, style, disabled, label }: { onPress?:
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => { if (haptic && Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress?.(); }}
       onPressIn={() => { if (!reduce) s.set(withSpring(motion.pressScale, motion.press)); }}
       onPressOut={() => { s.set(withSpring(1, motion.press)); }}>
       <Animated.View style={[a, style]}>{children}</Animated.View>
@@ -76,8 +77,9 @@ export function Press({ onPress, children, style, disabled, label }: { onPress?:
   );
 }
 
-export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
+export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'hero' | 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
   const k = {
+    hero: { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge, border: color.accentEdge }, // v5 주인공(집중 시작): 더 크고 통통하게
     primary: { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge }, // 집중 시작 전용(장밋빛 면)
     dark: { bg: color.surface, fg: color.inkStrong, edge: color.calmEdge, border: color.calmEdge }, // 일반 주 버튼: 흰 면 + 슬레이트 테두리(연슬레이트 면은 선택 표시 전용)
     soft: { bg: color.surface, fg: color.ink, edge: color.edge, border: color.line }, // 보조: 흰 칸
@@ -86,9 +88,9 @@ export function Button({ title, onPress, kind = 'primary', icon, style, disabled
   }[kind] as { bg: string; fg: string; border?: string; edge?: string };
   const edge = k.edge && !disabled ? { borderBottomWidth: 4, borderBottomColor: k.edge } : {};
   return (
-    <Press onPress={onPress} label={title} disabled={disabled} style={[st.button, kind === 'ghost' ? st.ghost : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: 1.5, borderColor: k.border } : {}, edge, style ?? {}]}>
+    <Press onPress={onPress} label={title} disabled={disabled} haptic={kind === 'hero' || kind === 'primary'} style={[st.button, kind === 'ghost' ? st.ghost : {}, kind === 'hero' ? st.hero : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: kind === 'hero' ? 2 : 1.5, borderColor: k.border } : {}, edge, style ?? {}]}>
       {icon}
-      <Text v={kind === 'ghost' ? 'label' : 'bodyStrong'} c={disabled ? color.inkSub : k.fg} style={kind === 'ghost' ? undefined : { fontWeight: '700' }}>{title}</Text>
+      <Text v={kind === 'ghost' ? 'label' : kind === 'hero' ? 'hero2' : 'bodyStrong'} c={disabled ? color.inkSub : k.fg} style={kind === 'ghost' ? undefined : { fontWeight: '700' }}>{title}</Text>
     </Press>
   );
 }
@@ -169,6 +171,7 @@ export function IconButton({ children, onPress, label, bg = 'transparent' }: { c
 const st = StyleSheet.create({
   ghost: { height: size.touch },
   button: { height: size.button, borderRadius: radius.btn, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
+  hero: { height: size.hero, borderRadius: radius.pill, paddingHorizontal: space.xxl },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 10, height: 26, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, paddingVertical: space.m },
   rowLine: { borderBottomWidth: 1.5, borderBottomColor: color.hair },

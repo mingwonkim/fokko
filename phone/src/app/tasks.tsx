@@ -2,12 +2,12 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Check, ChevronDown, ChevronRight, Play, Plus, Tag as TagIcon, X } from 'lucide-react-native';
 import { Card, Press, Screen, Text, TopBar } from '@/ui/kit';
 import { color, pastel, radius, space, type } from '@/ui/tokens';
 import { addTask, deleteMemo, deleteTask, pickTask, promoteMemo, toggleTask, useSettings, type Task } from '@/data/settings';
 import { TagSheet } from '@/ui/TagSheet';
+import { Signpost, Tape } from '@/ui/props';
 
 // grouped: 태그 묶음 안이면 묶음 제목이 이미 태그라 줄을 빼고 아이콘만 둔다
 function TaskRow({ t, tagName, onTag, last, grouped }: { t: Task; tagName?: string; onTag: () => void; last: boolean; grouped?: boolean }) {
@@ -70,12 +70,13 @@ export default function Tasks() {
       {groups.length === 0 ? (
         <Text v="body" c={color.inkSub} center>할 일을 적어 두면 집중 준비에서 바로 고를 수 있어요.</Text>
       ) : groups.map((g, gi) => (
-        <Animated.View key={g.id ?? 'none'} entering={FadeInDown.springify().damping(14).delay(gi * 60)} style={{ gap: space.m }}>
-          {g.title ? <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>{g.title}</Text> : null}
-          <Card style={{ paddingVertical: space.xs, paddingHorizontal: space.m }}>
+        // v5: 묶음 칸 없이 팻말 제목 + 평평한 줄
+        <View key={g.id ?? 'none'} style={{ gap: space.xs }}>
+          {g.title ? <Signpost text={g.title} /> : null}
+          <View>
             {g.items.map((t, i) => <TaskRow key={t.id} t={t} tagName={name(t.tag)} onTag={() => setTagFor(t.id)} last={i === g.items.length - 1} grouped />)}
-          </Card>
-        </Animated.View>
+          </View>
+        </View>
       ))}
 
       {done.length ? (
@@ -95,9 +96,10 @@ export default function Tasks() {
       {memos.length ? (
         <View style={{ gap: space.m }}>
           <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>딴생각 메모 {memos.length}</Text>
-          <Card tint="lilac" style={{ paddingVertical: space.xs, paddingHorizontal: space.l }}>
+          <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, paddingVertical: space.xs, paddingHorizontal: space.l, marginTop: space.s }}>
+            <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape w={56} /></View>
             {[...memos].reverse().map((m, i, a) => (
-              <View key={m.at} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 60, paddingVertical: space.s, borderBottomWidth: i === a.length - 1 ? 0 : 1.5, borderBottomColor: pastel.lilac.edge }}>
+              <View key={m.at} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 60, paddingVertical: space.s, borderBottomWidth: i === a.length - 1 ? 0 : 1.5, borderBottomColor: color.hair }}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text v="body">{m.text}</Text>
                   {m.task ? <Text v="caption" c={color.inkSub}>{m.task} 하다가</Text> : null}
@@ -110,7 +112,7 @@ export default function Tasks() {
                 </Press>
               </View>
             ))}
-          </Card>
+          </View>
         </View>
       ) : null}
       <TagSheet taskId={tagFor} onClose={() => setTagFor(undefined)} />

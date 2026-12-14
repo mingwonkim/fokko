@@ -5,6 +5,7 @@ import { Linking, Platform, View } from 'react-native';
 import { BookHeart, CalendarDays, Clapperboard, Lock, Sparkles, X } from 'lucide-react-native';
 import { Button, IconButton, Press, Screen, Text } from '@/ui/kit';
 import { color, pastel, radius, space, type Tint } from '@/ui/tokens';
+import { Tape } from '@/ui/props';
 import { Mascot } from '@/mascot/Mascot';
 import { buy, loadPrices, manageSubscription, restore, type Prices } from '@/data/purchases';
 import { setPlus, useSettings } from '@/data/settings';
@@ -109,7 +110,7 @@ export default function Paywall() {
         ) : (
           <>
             {msg ? <Text v="label" c={color.accentInk} center>{msg}</Text> : null}
-            <Button kind="primary" title={busy ? '잠시만요…' : cta} onPress={usable ? purchase : load} disabled={busy || state === 'loading'} />
+            <Button kind="hero" title={busy ? '잠시만요…' : cta} onPress={usable ? purchase : load} disabled={busy || state === 'loading'} />
             {usable ? <Text v="label" c={color.ink} center style={{ fontWeight: '700' }}>{terms}</Text> : null}
             {usable ? <Text v="caption" c={color.inkSub} center>{fine}</Text> : null}
             <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -137,11 +138,15 @@ export default function Paywall() {
         <Mascot mood="praise" size={112} />
       </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+      {/* v5: 혜택 2×2 칸 → 테이프 붙인 쪽지 한 장에 문장 목록 */}
+      <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, padding: space.l, paddingTop: space.xl, gap: space.m, marginTop: space.s }}>
+        <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape w={56} /></View>
         {PERKS.map(({ tint, Icon, title }) => (
-          <View key={title} style={{ width: '48.6%', minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.s, padding: space.m, borderRadius: radius.s, backgroundColor: pastel[tint].bg }}>
-            <Icon size={20} color={pastel[tint].ink} strokeWidth={2} />
-            <Text v="caption" c={pastel[tint].ink} style={{ flex: 1, fontWeight: '700' }}>{title}</Text>
+          <View key={title} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: pastel[tint].bg, borderWidth: 1.5, borderColor: pastel[tint].edge }}>
+              <Icon size={16} color={pastel[tint].ink} strokeWidth={2.2} />
+            </View>
+            <Text v="label" c={color.ink} style={{ flex: 1, fontWeight: '600' }}>{title}</Text>
           </View>
         ))}
       </View>

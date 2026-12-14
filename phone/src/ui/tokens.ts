@@ -41,6 +41,12 @@ export const color = {
   on: '#8B78D0', // 스위치 켜짐 트랙(진한 라일락 — 분홍은 오류처럼 보여서)
   off: '#CFCBE0', // 스위치 꺼짐 트랙
   over: '#E8877C', // 한계 넘음 경고 전용(막대·배지)
+  // v5 손맛(astra 설계서 docs/v5/app-design-spec.md): 소품·아이콘 선은 토끼 그림처럼 굵고 고른 선. 갈색은 그림 선에만.
+  paper: '#FFFFFF', // 쪽지·팻말 종이
+  outline: '#3B4660', // 소품·탭 아이콘 선(본문색과 같음)
+  artOutline: '#4A3226', // 나무 팻말·도장 같은 마당 소품 선(글자 금지)
+  tape: '#CFE2F3', // 마스킹 테이프
+  wood: '#F4D9A8', // 팻말 판(작은 면만)
 } as const;
 
 // 파스텔(주인님 12/13 '색이 너무 없음 → 파스텔 톤으로'): 역할마다 한 색 고정. 넓은 면은 bg(아주 연하게), 진한 색은 ink(글자·아이콘)·mid(막대·점)만.
@@ -72,7 +78,9 @@ export const radius = { s: 14, m: 20, l: 24, xl: 28, btn: 18, pill: 999 } as con
 export const type = {
   // 12·13·15·17·20·22·28·34 (+타이머 64).
   timer: { fontSize: 64, lineHeight: 72, fontWeight: '600' as const, letterSpacing: -1.5 },
-  quote: { fontSize: 22, lineHeight: 32, fontWeight: '800' as const, letterSpacing: -0.4 }, // 하루 한마디(빨랫줄 쪽지) — 쪽지 폭에 맞춰 22
+  quote: { fontSize: 22, lineHeight: 32, fontWeight: '800' as const, letterSpacing: -0.4 },
+  hero2: { fontSize: 20, lineHeight: 26, fontWeight: '800' as const, letterSpacing: -0.3 }, // 주인공 버튼 글자(v5)
+  sentence: { fontSize: 20, lineHeight: 30, fontWeight: '600' as const, letterSpacing: -0.3 }, // 숫자 칸 대신 문장 요약(v5): 숫자만 굵게 // 하루 한마디(빨랫줄 쪽지) — 쪽지 폭에 맞춰 22
   num: { fontSize: 28, lineHeight: 32, fontWeight: '900' as const, letterSpacing: -0.6 }, // 칸 안 큰 숫자
   hero: { fontSize: 34, lineHeight: 40, fontWeight: '700' as const, letterSpacing: -0.6 },
   title: { fontSize: 28, lineHeight: 36, fontWeight: '700' as const, letterSpacing: -0.5 },
@@ -84,11 +92,12 @@ export const type = {
   micro: { fontSize: 12, lineHeight: 16, fontWeight: '600' as const, letterSpacing: 0.6 },
 } as const;
 
-export const size = { tabBar: 56, button: 56, row: 60, touch: 44 } as const;
+export const size = { tabBar: 56, button: 56, hero: 64, row: 60, touch: 44, propLine: 2.5 } as const;
 
 export const motion = {
   press: { damping: 24, stiffness: 320 },
   sheet: { damping: 28, stiffness: 240, overshootClamping: true },
-  pressScale: 0.98,
+  pressScale: 0.97, // v5 누름 스프링
+  enter: 150, // 화면 첫 등장 페이드(ms) — 튀어나오는 등장 금지(주인님 12/15)
 } as const;
 
