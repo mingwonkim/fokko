@@ -63,7 +63,7 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
       </View>
       {/* 밤 달리기 선: 목표까지 달린 만큼, 눈금은 목표 횟수 */}
       <View style={{ height: 64, justifyContent: 'flex-end' }} accessibilityLabel={`목표 ${target}번 중 ${done}번`}>
-        <View style={{ position: 'absolute', bottom: 2, left: `${Math.min(1, done / target) * 100}%`, marginLeft: done ? -44 : -12 }}><Mascot mood="focus" size={64} breathe={false} /></View>
+        <View style={{ position: 'absolute', bottom: 2, left: `${Math.min(1, done / target) * 100}%`, marginLeft: done ? -44 : 0 }}><Mascot mood="focus" size={64} breathe={false} /></View>
         <RunLine ratio={done / target} />
         {Array.from({ length: target }, (_, i) => <View key={i} style={{ position: 'absolute', bottom: -3, left: `${((i + 1) / target) * 100}%`, marginLeft: -0.5, width: 1, height: 9, backgroundColor: color.iconDim }} />)}
       </View>
