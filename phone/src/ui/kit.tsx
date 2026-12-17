@@ -73,7 +73,7 @@ export function Button({ title, onPress, kind = 'primary', icon, style, disabled
   const k = {
     hero: { bg: color.heroFill, fg: color.onAccent }, // 주인공(집중 시작): 남색 면 + 크림 글자
     primary: { bg: color.accentFill, fg: color.onAccent },
-    dark: { bg: 'transparent', fg: color.accent, border: color.accent }, // 일반 주 버튼: 남색 1px 테두리(바탕이 크림이든 톤 칸이든 보이게)
+    dark: { bg: 'transparent', fg: color.navy, border: color.navy }, // 일반 주 버튼: 남색 1px 테두리(바탕이 크림이든 톤 칸이든 보이게)
     soft: { bg: 'transparent', fg: color.ink, border: color.line }, // 보조: 1px 선만
     light: { bg: 'transparent', fg: color.ink, border: color.line },
     ghost: { bg: 'transparent', fg: color.inkSub },

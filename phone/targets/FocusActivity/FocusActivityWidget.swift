@@ -12,6 +12,8 @@ struct FocusActivityBundle: WidgetBundle {
 private let night = Color(red: 0x23 / 255, green: 0x26 / 255, blue: 0x41 / 255)
 private let cream = Color(red: 0xFB / 255, green: 0xF8 / 255, blue: 0xF3 / 255)
 private let creamSub = cream.opacity(0.65)
+// 색 2안: 진행 고리만 옅은 세이지(tokens nightSage #A9C2AB)
+private let nightSage = Color(red: 0xA9 / 255, green: 0xC2 / 255, blue: 0xAB / 255)
 
 private extension FocusLiveAttributes.ContentState {
   var head: String {
@@ -34,7 +36,7 @@ private func ring(_ s: FocusLiveAttributes.ContentState, size: CGFloat) -> some 
   ZStack {
     ProgressView(timerInterval: s.range, countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
       .progressViewStyle(.circular)
-      .tint(s.tint)
+      .tint(s.phase == "focus" ? nightSage : creamSub)
     Image(systemName: s.icon).font(.system(size: size * 0.34, weight: .regular)).foregroundStyle(s.tint)
   }
   .frame(width: size, height: size)

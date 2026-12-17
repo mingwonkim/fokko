@@ -68,13 +68,14 @@ export default function Today() {
         </View>
 
         <View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          {/* 색 2안: 숫자·토끼 칸만 옅은 세이지 면 */}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', backgroundColor: color.wash, borderRadius: radius.l, marginHorizontal: -space.m, paddingLeft: space.l, paddingTop: space.l, overflow: 'hidden', marginBottom: space.l }}>
             <View style={{ paddingBottom: space.xl, gap: space.s, flexShrink: 1 }}>
               <Text v="caption" c={color.inkSub}>오늘 집중</Text>
               <BigMinutes min={focus} />
               <Text v="caption" c={color.inkSub}>{`폰은 ${about}${formatMinutes(left)} 더 쓸 수 있어요`}</Text>
             </View>
-            <Animated.View entering={FadeIn.duration(150)} style={{ marginRight: -space.l }}>
+            <Animated.View entering={FadeIn.duration(150)}>
               <Mascot mood={mood} size={176} />
             </Animated.View>
           </View>
@@ -83,7 +84,7 @@ export default function Today() {
             <RunLine ratio={used ? focus / used : 1} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.s }}>
               <Text v="caption" c={color.inkSub}>{done ? lineOf('mission') : line}</Text>
-              <Text v="caption" c={done ? color.accent : color.inkSub}>{done ? '미션 완료' : `미션 · 폰 ${formatMinutes(used)}만큼`}</Text>
+              <Text v="caption" c={done ? color.accent : color.inkSub}>{done ? '미션 완료' : <>미션 · 폰 <Text v="caption" c={color.accent} style={{ fontWeight: '600' }}>{formatMinutes(used)}</Text>만큼</>}</Text>
             </View>
           </View>
         </View>

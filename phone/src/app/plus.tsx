@@ -167,12 +167,12 @@ function PlanCard({ on, onPress, badge, badgeTint, title, price, was, unit, note
           <Text v="caption" c={bt.fg} style={{ fontWeight: '800' }}>{badge}</Text>
         </View>
       ) : null}
-      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? pastel.blush.strong : color.off, alignItems: 'center', justifyContent: 'center' }}>
-        {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: pastel.blush.strong }} /> : null}
+      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? color.accent : color.off, alignItems: 'center', justifyContent: 'center' }}>
+        {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color.accent }} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text v="bodyStrong" style={{ fontWeight: '800' }}>{title}</Text>
-        {note ? <Text v="caption" c={on ? pastel.blush.ink : color.inkSub} style={{ fontWeight: '700' }}>{note}</Text> : null}
+        {note ? <Text v="caption" c={on ? color.accent : color.inkSub} style={{ fontWeight: '700' }}>{note}</Text> : null}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         {was ? <Text v="caption" c={color.inkSub} num>정가 <Text v="caption" c={color.inkSub} num style={{ textDecorationLine: 'line-through' }}>{was}</Text></Text> : null}

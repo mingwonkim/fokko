@@ -64,13 +64,13 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
       {/* 밤 달리기 선: 목표까지 달린 만큼, 눈금은 목표 횟수 */}
       <View style={{ height: 64, justifyContent: 'flex-end' }} accessibilityLabel={`목표 ${target}번 중 ${done}번`}>
         <View style={{ position: 'absolute', bottom: 2, left: `${Math.min(1, done / target) * 100}%`, marginLeft: done ? -44 : 0 }}><Mascot mood="focus" size={64} breathe={false} /></View>
-        <RunLine ratio={done / target} />
+        <RunLine ratio={done / target} done={color.mustard} />
         {Array.from({ length: target }, (_, i) => <View key={i} style={{ position: 'absolute', bottom: -3, left: `${((i + 1) / target) * 100}%`, marginLeft: -0.5, width: 1, height: 9, backgroundColor: color.iconDim }} />)}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {dots.map((on, i) => (
           <View key={i} style={{ alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.accent : 'transparent' }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.navy : 'transparent' }}>
               {on ? <Check size={15} color={color.onAccent} strokeWidth={2} /> : <View style={{ width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.iconDim }} />}
             </View>
             <Text v="caption" c={on ? color.ink : color.inkFaint}>{WEEK[i]}</Text>
@@ -112,7 +112,7 @@ export default function Stats() {
             <BigMinutes min={tab === 0 ? avg : vals.reduce((a, b) => a + b, 0)} size={56} />
             {tab === 0 && lastWeekAvgMin > avg ? <Text v="caption" c={color.inkSub}>지난주보다 <Text v="caption" c={color.accent} style={{ fontWeight: '700' }}>{formatMinutes(lastWeekAvgMin - avg)}</Text> 덜 봤어요</Text> : null}
           </View>
-          <View style={{ marginRight: -space.m, marginBottom: -space.xs }}><Mascot mood="yawn" size={110} /></View>
+          <View style={{ width: 118, height: 118, borderRadius: 59, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', marginRight: -space.xs }}><View style={{ marginBottom: -space.s }}><Mascot mood="yawn" size={110} /></View></View>
         </View>
         <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 10, borderBottomWidth: 1, borderBottomColor: color.line, paddingBottom: 0 }}>
           {tab === 0 ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (limitMin / max) * 128, borderTopWidth: 1, borderColor: color.iconDim }}>
@@ -122,10 +122,12 @@ export default function Stats() {
             const isToday = i === week.length - 1;
             const over = tab === 0 && !isToday && !kept[i];
             const fill = isToday ? color.accent : over ? color.over : color.barFill; // 넘은 날만 경고색
+            const best = tab === 1 && !isToday && vals[i] > 0 && vals[i] === Math.max(...vals.slice(0, -1)) && vals.indexOf(vals[i]) === i; // 최고 기록 날: 막대 위 작은 머스터드 점
             return (
               <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+                {best ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: color.mustard }} /> : null}
                 <View style={{ width: 14, height: Math.max(6, (vals[i] / max) * 128), borderTopLeftRadius: 7, borderTopRightRadius: 7, backgroundColor: fill }} />
-                <Text v="caption" c={isToday ? color.ink : color.inkFaint} style={isToday ? { fontWeight: '700' } : undefined}>{d.day}</Text>
+                <Text v="caption" c={isToday ? color.accent : color.iconDim} style={isToday ? { fontWeight: '700' } : undefined}>{d.day}</Text>
               </View>
             );
           })}

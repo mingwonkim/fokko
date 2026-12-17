@@ -65,7 +65,7 @@ const rgb = (hex: string) => ({ red: parseInt(hex.slice(1, 3), 16), green: parse
 const SHIELD_COLORS = {
   backgroundBlurStyle: DA.UIBlurEffectStyle.systemThickMaterialLight,
   backgroundColor: rgb(color.bg), titleColor: rgb(color.ink), subtitleColor: rgb(color.inkSub),
-  primaryButtonBackgroundColor: rgb(color.accent), primaryButtonLabelColor: rgb(color.onAccent), secondaryButtonLabelColor: rgb(color.inkSub),
+  primaryButtonBackgroundColor: rgb(color.navy), primaryButtonLabelColor: rgb(color.onAccent), secondaryButtonLabelColor: rgb(color.inkSub),
 };
 let iconPath: string | undefined;
 

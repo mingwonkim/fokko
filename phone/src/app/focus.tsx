@@ -174,7 +174,7 @@ export default function Focus() {
           <View style={{ position: 'absolute', bottom: 22, left: Math.min(lineW - RUN * 0.75, Math.max(-RUN * 0.3, lineW * p - RUN * 0.55)) }}>
             <Mascot mood="focus" size={RUN} />
           </View>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 18 }}><RunLine ratio={p} done={color.nightInk} rest={color.nightLine} /></View>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 18 }}><RunLine ratio={p} done={color.nightSage} rest={color.nightLine} /></View>
           <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text v="caption" c={color.nightSub} num>0</Text>
             <Text v="caption" c={color.nightSub} num>{`${focus?.plannedMin ?? focusLen}분`}</Text>

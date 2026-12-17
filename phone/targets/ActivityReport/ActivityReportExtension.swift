@@ -70,8 +70,9 @@ struct TotalActivityReport: DeviceActivityReportScene {
 // MARK: - 화면 (Fokko 디자인 토큰 phone/src/ui/tokens.ts: 바탕 #F3F8F6, 카드 흰색, 강조 #246454, 막대 바탕 #DCE8E2)
 
 // 앱 토큰(src/ui/tokens.ts v6 남색)과 같은 색
-private let accent = Color(red: 0x1B / 255, green: 0x23 / 255, blue: 0x42 / 255)
-private let accentText = Color(red: 0x1B / 255, green: 0x23 / 255, blue: 0x42 / 255)
+// 색 2안: 앱별 막대·비율 글자는 세이지(tokens accent #4C6A53)
+private let accent = Color(red: 0x4C / 255, green: 0x6A / 255, blue: 0x53 / 255)
+private let accentText = Color(red: 0x4C / 255, green: 0x6A / 255, blue: 0x53 / 255)
 private let ink = Color(red: 0x2B / 255, green: 0x27 / 255, blue: 0x24 / 255)
 private let sub = Color(red: 0x6B / 255, green: 0x62 / 255, blue: 0x5B / 255)
 private let track = Color(red: 0xEC / 255, green: 0xE6 / 255, blue: 0xDC / 255)

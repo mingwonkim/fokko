@@ -16,7 +16,7 @@ function DayStrip({ start, end }: { start: number; end: number }) {
   const segs = s < e ? [[s, e]] : [[s, 24], [0, e]];
   return (
     <View style={{ height: 3, borderRadius: 2, backgroundColor: color.line, overflow: 'hidden' }}>
-      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: pastel.lilac.strong }} />)}
+      {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: color.accent }} />)}
     </View>
   );
 }
@@ -50,7 +50,7 @@ export default function LockTab() {
         </Press>
         <Press onPress={() => router.push('/sleep')} label="잠 지키기">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64 }}>
-            <Moon size={20} color={pastel.lilac.ink} strokeWidth={1.75} />
+            <Moon size={20} color={color.accent} strokeWidth={1.75} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text v="bodyStrong">잠 지키기{sleep.on ? '' : ' · 꺼짐'}</Text>
               <Text v="caption" num c={color.inkSub}>{sleep.on ? `${fmtTime(sleep.bedMin)} 취침 · ${fmtTime(sleep.wakeMin)} 기상 · 1시간 전부터 잠금` : '자기 전 한 시간, 폰 내려놓기'}</Text>

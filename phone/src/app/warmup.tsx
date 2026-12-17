@@ -45,7 +45,7 @@ export default function Warmup() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl }}>
         <Svg width={D} height={D}>
           <Circle cx={D / 2} cy={D / 2} r={D / 2} fill={color.surface} />
-          <Path d={wedgePath(D / 2, D / 2, D / 2 - 8, left / total)} fill={color.accentFill} stroke={color.accent} strokeWidth={3} />
+          <Path d={wedgePath(D / 2, D / 2, D / 2 - 8, left / total)} fill={color.accentFill} stroke={color.navy} strokeWidth={3} />
           <Circle cx={D / 2} cy={D / 2} r={6} fill={color.ink} />
         </Svg>
         {startedAt ? <Text v="hero" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text> : null}

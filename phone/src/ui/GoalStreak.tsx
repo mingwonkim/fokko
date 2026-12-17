@@ -33,7 +33,7 @@ export function GoalStreak() {
     <Card tint="butter" style={{ gap: space.l }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <Animated.View entering={ZoomIn.springify().damping(10)}>
-          <Flame size={32} color={days ? color.over : color.iconDim} fill={days ? pastel.butter.mid : 'transparent'} strokeWidth={1.75} />
+          <Flame size={32} color={days ? color.mustard : color.iconDim} fill={days ? pastel.butter.mid : 'transparent'} strokeWidth={1.75} />
         </Animated.View>
         <View style={{ flex: 1 }}>
           <Text v="caption" c={pastel.butter.ink} style={{ fontWeight: '700' }}>연속 집중</Text>
