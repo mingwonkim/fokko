@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, Platform, View } from 'react-native';
-import { BookHeart, CalendarDays, Clapperboard, Lock, X } from 'lucide-react-native';
+import { BookHeart, CalendarDays, Clapperboard, FileText, Lock, X } from 'lucide-react-native';
 import { Button, IconButton, Press, Screen, Text } from '@/ui/kit';
 import { color, font, pastel, radius, space, type Tint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
-import { buy, loadPrices, manageSubscription, restore, type Prices } from '@/data/purchases';
-import { setPlus, useSettings } from '@/data/settings';
+import { buy, buyChallenge, isDevBuild, loadPrices, manageSubscription, restore, type Prices } from '@/data/purchases';
+import { startChallenge } from '@/data/challenge';
+import { askNotifPermission } from '@/data/notify';
+import { getSettings, setChallenge, setPlus, useSettings } from '@/data/settings';
 import { fallbackKrw, FREE_LOCKED_APPS, FREE_NUDGES_PER_DAY, isSub, launchSale, LIST_PRICE_KRW, perMonth, TRIAL_DAYS, yearlySavingPct, type Plan, type PlusFeature } from '@/domain/plus';
 
 const TERMS_URL = 'https://olv.is/fokko/terms';
@@ -32,23 +34,26 @@ const PERKS: { tint: Tint; Icon: typeof Lock; title: string }[] = [
   { tint: 'mint', Icon: BookHeart, title: '토끼 도감 전부' },
 ];
 
-const PLAN_NAME: Record<Plan, string> = { yearly: '연 구독', monthly: '월 구독', lifetime: '평생 이용권' };
+const PLAN_NAME: Record<Plan, string> = { yearly: '연 구독', monthly: '월 구독', lifetime: '평생 이용권', challenge: '챌린지 참여권' };
 const SUB_PATH = Platform.OS === 'ios' ? '설정 › Apple 계정 › 구독' : 'Play 스토어 › 결제 및 정기 결제';
 
 export default function Paywall() {
-  const { from } = useLocalSearchParams<{ from?: PlusFeature }>();
-  const { plus, plusPlan } = useSettings();
-  const [plan, setPlan] = useState<Plan>('yearly');
+  const { from, plan: askPlan } = useLocalSearchParams<{ from?: PlusFeature; plan?: Plan }>();
+  const { storePlus: plus, storePlan: plusPlan, plusPlan: openPlan } = useSettings();
+  const viaChallenge = openPlan === 'challenge'; // 챌린지로 플러스가 열린 동안엔 참여권 대신 구독으로 옮길 수 있게
+  const [plan, setPlan] = useState<Plan>(askPlan === 'challenge' && !viaChallenge ? 'challenge' : 'yearly');
   const [prices, setPrices] = useState<Prices>({ plans: {}, krw: true });
   const [state, setState] = useState<'loading' | 'ok' | 'fail'>('loading');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const fetchPrices = () => loadPrices().then((r) => { setPrices(r); setState(Object.keys(r.plans).length === 3 ? 'ok' : 'fail'); });
+  const fetchPrices = () => loadPrices().then((r) => { setPrices(r); setState((['monthly', 'yearly', 'lifetime'] as const).every((x) => r.plans[x]) ? 'ok' : 'fail'); });
   const load = () => { setState('loading'); void fetchPrices(); };
   useEffect(() => { void fetchPrices(); }, []); // 처음 한 번
   // 스토어 가격을 못 받으면 체험·결제를 약속하지 않는다(웹 시안만 정가로 미리 보기)
   const preview = Platform.OS === 'web';
-  const usable = state === 'ok' || preview;
+  // 참여권: 스토어에 상품이 있을 때만(개발판·웹 시안은 정가로 미리 보기)
+  const chOn = !viaChallenge && (!!prices.plans.challenge || preview || isDevBuild());
+  const usable = plan === 'challenge' ? chOn : state === 'ok' || preview;
 
   const p = (x: Plan) => prices.plans[x];
   // 스토어 가격을 못 받으면 앱에서 가격을 지어내지 않는다(웹 시안만 원화 정가로 미리 보기)
@@ -68,10 +73,27 @@ export default function Paywall() {
     if (busy) return;
     setBusy(true);
     setMsg(null);
+    if (plan === 'challenge') {
+      const c = await buyChallenge();
+      if (typeof c === 'object' && 'id' in c) {
+        await startChallenge(c.id);
+        await askNotifPermission().catch(() => {});
+        setBusy(false);
+        router.replace('/challenge');
+      } else {
+        setBusy(false);
+        if (c === 'pending') setMsg('결제 승인을 기다리는 중이에요. 승인되면 바로 시작돼요.');
+        else if (c !== 'cancelled') setMsg(c.error);
+      }
+      return;
+    }
     const r = await buy(plan);
     setBusy(false);
     if (r === 'ok') {
       setPlus({ plus: true, plan });
+      // 챌린지 참여 중에 구독·평생권으로 옮기면 챌린지는 끝내고 기록만 남긴다(설계 3-4)
+      const ch = getSettings().challenge;
+      if (ch?.status === 'active') setChallenge({ ...ch, status: 'ended', endedAt: Date.now(), consumed: ch.consumed });
       close();
     } else if (r === 'pending') setMsg('결제 승인을 기다리는 중이에요. 승인되면 바로 열려요.');
     else if (r !== 'cancelled') setMsg(r.error);
@@ -89,11 +111,13 @@ export default function Paywall() {
   };
 
   const every = plan === 'yearly' ? '1년' : '한 달';
-  const cta = !usable ? (state === 'loading' ? '가격을 불러오는 중…' : '가격을 불러오지 못했어요 · 다시 시도') : plan === 'lifetime' ? `평생 이용권 ${label('lifetime')} 결제` : trial(plan) ? `${TRIAL_DAYS}일 무료로 시작하기` : `${PLAN_NAME[plan]} 시작하기`;
+  const cta = !usable ? (state === 'loading' ? '가격을 불러오는 중…' : '가격을 불러오지 못했어요 · 다시 시도') : plan === 'challenge' ? `챌린지 참여하기 · ${label('challenge')}` : plan === 'lifetime' ? `평생 이용권 ${label('lifetime')} 결제` : trial(plan) ? `${TRIAL_DAYS}일 무료로 시작하기` : `${PLAN_NAME[plan]} 시작하기`;
   // 청구액은 버튼 바로 아래 진한 글씨로(체험 문구보다 묻히지 않게), 나머지 자동 갱신 고지는 작은 글씨
-  const terms = plan === 'lifetime' ? `${label('lifetime')} 한 번 결제 · 추가 요금 없음` : `${trial(plan) ? `${TRIAL_DAYS}일 무료 후 ` : ''}${label(plan)}/${plan === 'yearly' ? '년' : '월'} · 언제든 해지`;
+  const terms = plan === 'challenge' ? `${label('challenge')} 한 번 결제 · 플러스 최소 2주 · 자동 결제 없음` : plan === 'lifetime' ? `${label('lifetime')} 한 번 결제 · 추가 요금 없음` : `${trial(plan) ? `${TRIAL_DAYS}일 무료 후 ` : ''}${label(plan)}/${plan === 'yearly' ? '년' : '월'} · 언제든 해지`;
   const fine =
-    plan === 'lifetime'
+    plan === 'challenge'
+      ? '처음 받는 실패 방어권 1개 덕분에 1주차에 실패해도 2주차까지 써요. 매주 챌린지에 성공하면 다음 1주가 추가 결제 없이 이어지고, 방어권 없이 실패하면 그 주가 끝날 때 플러스도 끝나요. 다시 결제되지 않아요.'
+      : plan === 'lifetime'
       ? '구독이 아니라 다시 결제되지 않아요.'
       : `${trial(plan) ? `${TRIAL_DAYS}일 무료 체험이 끝나면 ` : ''}${every}마다 ${label(plan)} 자동 결제돼요. 다음 결제 24시간 전까지 ${SUB_PATH}에서 해지하지 않으면 자동 갱신돼요.${trial(plan) ? ' 체험 중 해지하면 요금이 나가지 않아요.' : ''}`;
 
@@ -103,7 +127,7 @@ export default function Paywall() {
       footer={
         plus ? (
           <>
-            {plusPlan !== 'lifetime' ? <Button kind="dark" title="구독 관리" onPress={manageSubscription} /> : null}
+            {plusPlan && plusPlan !== 'lifetime' ? <Button kind="dark" title="구독 관리" onPress={manageSubscription} /> : null}
             <Button kind="ghost" title="닫기" onPress={close} />
           </>
         ) : (
@@ -128,7 +152,7 @@ export default function Paywall() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.s }}>
         <View style={{ flex: 1, gap: space.s }}>
           <Text v="caption" c={color.inkSub} style={{ letterSpacing: 1 }}>Fokko 플러스</Text>
-          <Text v="title">{plus ? '플러스를\n쓰고 있어요' : HEAD[from ?? 'default'] ?? HEAD.default}</Text>
+          <Text v="title">{plus ? '플러스를\n쓰고 있어요' : viaChallenge ? '챌린지로\n플러스를 쓰는 중' : HEAD[from ?? 'default'] ?? HEAD.default}</Text>
           {plus && plusPlan ? <Text v="label" c={color.inkSub}>{PLAN_NAME[plusPlan]} · 모든 기능이 열려 있어요</Text> : null}
         </View>
         <Mascot mood="praise" size={112} />
@@ -148,10 +172,41 @@ export default function Paywall() {
         <View style={{ gap: space.l, marginTop: space.s }} accessibilityRole="radiogroup">
           <PlanCard on={plan === 'yearly'} onPress={() => setPlan('yearly')} badge={saving ? `월 구독보다 ${saving}% 저렴` : '가장 인기'} title="연 구독" price={label('yearly')} unit="/년" note={yearlyNote} />
           <PlanCard on={plan === 'monthly'} onPress={() => setPlan('monthly')} title="월 구독" price={label('monthly')} unit="/월" note={trial('monthly') ? `${TRIAL_DAYS}일 무료` : '언제든 해지'} />
+          {chOn ? (
+            <View style={{ gap: space.xs }}>
+              <ChallengeCard on={plan === 'challenge'} onPress={() => setPlan('challenge')} price={label('challenge')} />
+              <Press label="챌린지 규칙 보기" onPress={() => router.push('/challenge')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: space.s }}>
+                <FileText size={14} color={color.inkSub} strokeWidth={1.6} />
+                <Text v="caption" c={color.inkSub} style={{ textDecorationLine: 'underline' }}>챌린지 규칙 보기</Text>
+              </Press>
+            </View>
+          ) : null}
           <PlanCard on={plan === 'lifetime'} onPress={() => setPlan('lifetime')} badge={lifeOff ? `출시 기념 · ${sale.until}까지` : undefined} badgeTint="butter" title="평생 이용권" price={label('lifetime')} was={lifeOff ? won(LIST_PRICE_KRW.lifetime) : undefined} note="구독 없이 한 번만 결제" />
         </View>
       )}
     </Screen>
+  );
+}
+
+/** 챌린지 참여권 카드: 남색 밤 칸(밤 달리기) + 머스터드 배지. 다른 요금제와 한눈에 구분되게 */
+function ChallengeCard({ on, onPress, price }: { on: boolean; onPress: () => void; price: string }) {
+  return (
+    <Press onPress={onPress} label={`챌린지 참여권 ${price} 한 번. 플러스 최소 2주 보장. 매주 성공하면 추가 결제 없이 계속. 자동 결제 없음`} style={{ borderRadius: radius.m, borderWidth: 2, borderColor: on ? color.nightSage : color.night, backgroundColor: color.night, paddingHorizontal: space.l, paddingVertical: space.l, paddingTop: space.xl, gap: space.s }}>
+      <View style={{ position: 'absolute', top: -13, left: space.l, backgroundColor: pastel.butter.mid, borderRadius: radius.pill, paddingHorizontal: space.m, height: 24, justifyContent: 'center' }}>
+        <Text v="caption" c={pastel.butter.ink} style={{ fontWeight: '800' }}>최소 2주 보장</Text>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? color.nightSage : color.nightLine, alignItems: 'center', justifyContent: 'center' }}>
+          {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color.nightSage }} /> : null}
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text v="bodyStrong" c={color.nightInk} style={{ fontWeight: '800' }}>챌린지 참여권</Text>
+          <Text v="caption" c={color.nightSage} style={{ fontWeight: '700' }}>한 번 · 성공하면 추가 결제 없이 계속</Text>
+        </View>
+        <Text v="heading" c={color.nightInk} num style={{ fontFamily: font.num, fontWeight: '400' }}>{price}</Text>
+      </View>
+      <Text v="caption" c={color.nightSub}>실패 방어권 1개를 들고 시작해서 1주차에 실패해도 2주차까지 써요. 매주 성공하면 다음 주 플러스가 추가 결제 없이 이어져요.</Text>
+    </Press>
   );
 }
 

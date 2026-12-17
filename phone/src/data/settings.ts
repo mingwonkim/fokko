@@ -11,6 +11,7 @@ import { iosScreenTime, loadConfig, resyncLocks, saveConfig, syncLocks, type Sel
 import { applyFreeLimits, type Plan, type PlusStatus } from '@/domain/plus';
 import { FokkoSafari } from '../../modules/fokko-safari';
 import { endLive, showLive } from '@/data/live';
+import { challengePlus, type ChallengeRun } from '@/domain/challenge';
 import { DEFAULT_GOALS, NEW_FREEZE, settleFreeze, type Freeze, type Goals, type Session } from '@/domain/records';
 
 /** 잠글 앱 기본값. fake.lockedApps id 와 짝지음. */
@@ -60,8 +61,12 @@ export type Settings = {
   goal: WeeklyGoal; // 주 N회 집중
   motivNotif: MotivNotif; // 하루 한마디 알림(기본 하루 1회 아침 8시, 켤 때 권한 요청)
   iosPicked: Partial<Record<SelId, number>>; // iOS 시스템 고르기 화면에서 고른 개수(앱 이름은 시스템만 앎)
-  plus: boolean; // Fokko 플러스(마지막으로 스토어에서 확인한 값)
+  plus: boolean; // Fokko 플러스(지금 열려 있는지 = 스토어 구매 또는 챌린지 참여 중)
   plusPlan: Plan | null;
+  storePlus: boolean; // 마지막으로 스토어에서 확인한 값(챌린지 빼고)
+  storePlan: Plan | null;
+  challenge: ChallengeRun | null; // 챌린지 참여권 연속 기록(서버 challenge_runs 에도 둠)
+  devNoPlus: boolean; // 개발판 시험 스위치: 무료인 척(챌린지 결제 흐름 보기)
   memos: Memo[]; // 집중 중 떠오른 딴생각(최근 200개)
 };
 
@@ -103,6 +108,10 @@ const DEFAULTS: Settings = {
   iosPicked: {},
   plus: false,
   plusPlan: null,
+  storePlus: false,
+  storePlan: null,
+  challenge: null,
+  devNoPlus: false,
   memos: [],
   rest: null,
   restLen: 5,
@@ -119,6 +128,7 @@ function load(): Settings {
   try {
     const j = JSON.parse(raw);
     const s = { ...DEFAULTS, ...j.app } as Settings;
+    if (j.app && j.app.storePlus === undefined && s.plusPlan !== 'challenge') { s.storePlus = s.plus; s.storePlan = s.plusPlan; } // 예전 파일: 플러스는 스토어 값이었다
     return { ...s, locked: s.locked.filter((p) => !ESSENTIAL.has(p)) }; // 예전에 저장된 필수 앱은 뺀다(네이티브도 무시) // 화면용 원본은 app 에, 네이티브용 변환본은 최상위에
   } catch {
     return DEFAULTS;
@@ -171,11 +181,26 @@ export function syncIosLocks(force = false) {
   (force ? resyncLocks : syncLocks)(iosInput(state));
 }
 
-/** 스토어에서 확인한 플러스 상태를 저장하고 네이티브·Safari 확장에 알린다. 확인 못 했으면(null) 그대로 둔다 */
+/** 스토어 구매와 챌린지 참여를 합쳐 지금 플러스를 정하고 네이티브·Safari 확장에 알린다 */
+function applyPlus(patch: Partial<Settings>, now = Date.now()) {
+  const s = { ...state, ...patch };
+  const ch = !s.storePlus && challengePlus(s.challenge, now);
+  const plus = s.storePlus || ch;
+  const plusPlan = s.storePlus ? s.storePlan : ch ? 'challenge' : null;
+  FokkoSafari?.setPlus(plus);
+  updateSettings({ ...patch, plus, plusPlan });
+}
+
+/** 스토어에서 확인한 플러스 상태를 저장한다. 확인 못 했으면(null) 그대로 둔다 */
 export function setPlus(st: PlusStatus | null) {
   if (!st) return;
-  FokkoSafari?.setPlus(st.plus);
-  if (st.plus !== state.plus || st.plan !== state.plusPlan) updateSettings({ plus: st.plus, plusPlan: st.plan });
+  if (st.plus !== state.storePlus || st.plan !== state.storePlan || state.plusPlan === 'challenge') applyPlus({ storePlus: st.plus, storePlan: st.plan });
+}
+
+/** 챌린지 연속 기록을 저장하고 플러스를 다시 정한다(같으면 아무것도 안 함) */
+export function setChallenge(run: ChallengeRun | null, now = Date.now()) {
+  if (run === state.challenge && challengePlus(run, now) === (state.plusPlan === 'challenge')) return;
+  applyPlus({ challenge: run }, now);
 }
 
 export function useSettings(): Settings {

@@ -8,6 +8,7 @@ import { sleepLockWindow } from '@/domain/habits';
 import { getSettings, updateSettings } from '@/data/settings';
 import type { MotivNotif } from '@/domain/motivation';
 import { PHASE_END_ID } from '@/data/live';
+import { notices } from '@/domain/challenge';
 
 const CHANNEL = 'motivation';
 const native = Platform.OS !== 'web';
@@ -16,6 +17,13 @@ if (native) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
   });
+}
+
+/** 챌린지 참여 때: 판정 알림을 받으려면 권한이 필요하다(거절해도 참여는 된다) */
+export async function askNotifPermission() {
+  if (!native) return;
+  const cur = await Notifications.getPermissionsAsync();
+  if (!cur.granted && cur.canAskAgain) await Notifications.requestPermissionsAsync();
 }
 
 /** 켜기: 권한을 묻고, 거절하면 켜지 않는다(false). */
@@ -45,8 +53,14 @@ async function reschedule(now: number) {
   for (const n of await Notifications.getAllScheduledNotificationsAsync()) {
     if (n.identifier !== PHASE_END_ID) await Notifications.cancelScheduledNotificationAsync(n.identifier);
   }
-  if (!s.motivNotif.on) return;
   if (!(await Notifications.getPermissionsAsync()).granted) return;
+  // 챌린지: 마지막 날 아침(도장 모자랄 때)·판정 다음 날 아침
+  const ch = notices(s.challenge, now);
+  if (ch.length && Platform.OS === 'android') await Notifications.setNotificationChannelAsync('challenge', { name: '챌린지', importance: AndroidImportance.DEFAULT });
+  for (const n of ch) {
+    await Notifications.scheduleNotificationAsync({ identifier: n.id, content: { title: 'Fokko 챌린지', body: n.body, data: { url: '/challenge' } }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: 'challenge' } });
+  }
+  if (!s.motivNotif.on) return;
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync(CHANNEL, { name: '하루 한마디', importance: AndroidImportance.DEFAULT });
   const nightMin = s.sleep.on ? sleepLockWindow(s.sleep.bedMin, s.sleep.wakeMin).startMin : 22 * 60;
   for (const p of planNotifications(s.motivNotif, nightMin, now)) {

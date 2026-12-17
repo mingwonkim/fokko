@@ -110,6 +110,13 @@ function readWeekIos(limitMin: number, now: Date) {
   };
 }
 
+/** 최근 n일 하루 사용 분(오래된 날부터, 마지막이 오늘). 모르는 날은 null. 웹 시안은 가짜 주 */
+export function dailyScreens(n: number): (number | null)[] {
+  if (iosScreenTime) return Array.from({ length: n }, (_, i) => (isAuthorized() ? screenMinOn(n - 1 - i) : null));
+  if (FokkoUsage) return FokkoUsage.hasUsageAccess() ? FokkoUsage.getDailyScreen(n).map(Math.round) : Array(n).fill(null);
+  const w = fake.week.map((d) => d.usedMin);
+  return Array.from({ length: n }, (_, i) => (i === n - 1 ? w[6] : w[i % 6]));
+}
 export function lockedAppMinutes(apps: AppMinutes[]): Record<string, number> {
   const by = new Map(apps.map((a) => [a.packageName, a.minutes]));
   return Object.fromEntries(Object.entries(LOCKED_PACKAGES).map(([id, pkgs]) => [id, pkgs.reduce((s, p) => s + (by.get(p) ?? 0), 0)]));

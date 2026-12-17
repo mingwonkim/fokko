@@ -16,6 +16,7 @@ import { fmtTime, focusMinutesTodayOf, logWake, updateSettings, useSettings } fr
 import { openUsageAccessSettings, useToday } from '@/data/usage';
 import { iosScreenTime } from '@/data/screentime';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
+import { ChallengeHomeCard } from '@/ui/ChallengeHomeCard';
 
 const LINES = { clear: '탱탱! 오늘 좋다', wobbly: '살짝 어질해. 천천히 써도 돼', dizzy: '눈이 뱅글뱅글… 집중하면 또렷해져', reeling: '휘청휘청… 오늘은 여기까지 하자', focus: '다시 또렷해지는 중이야.', praise: '오늘은 집중이 더 길어. 잘했어!' } as const;
 
@@ -111,6 +112,7 @@ export default function Today() {
           {approx ? <Text v="caption" c={color.inkSub} center>iPhone은 사용 시간을 15~30분 단위로 어림해요</Text> : null}
         </View>
 
+          <ChallengeHomeCard />
           <WakeCard />
           <AccessibilityCard />
           {needsAccess ? (

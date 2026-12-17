@@ -1,7 +1,7 @@
 // 플러스 '챌린지 참여권'(항목 119, docs/v6/plus-week/design.md). 순수 함수만 — 화면·저장·서버는 data/challenge.
 // 한 번 낸 참여비로 첫 1주 플러스 + 챌린지. 그 주에 성공하면 다음 1주 플러스가 무료로 이어지고, 실패하면 그 주가 끝날 때 끝난다.
 // 성공 = 도장(하루 미션 3개 중 2개) 주차별 개수 + 스크린타임을 참여 기준보다 주차별 비율만큼 줄이기, 둘 다.
-// 실패 방어권: 4주 연속 성공마다 1개(최대 1개), 실패한 주에 자동으로 써서 연속이 끊기지 않는다. 사고팔지 않는다.
+// 실패 방어권: 참여할 때 1개 들고 시작(그래서 최소 2주 보장), 4주 연속 성공 때 없으면 1개(최대 1개). 실패한 주에 자동으로 써서 연속이 끊기지 않는다. 사고팔지 않는다.
 // (집중 연속의 '프리즈'와는 다른 것 — 이름·아이콘을 섞지 않는다.)
 import { addDays, dayOf } from './records.ts';
 
@@ -24,9 +24,12 @@ export const FLOOR_MIN = 120;
 export const NO_BASELINE_STAMPS = 6;
 /** 하루 미션 중 이만큼 하면 그날 도장 */
 export const STAMP_NEED = 2;
-/** 방어권: 연속 성공 이만큼마다 1개, 최대 보유 */
+/** 방어권: 처음 1개(주인님 12/17 — 1주차에 실패해도 2주차가 이어져 '최소 2주 보장'), 연속 성공 이만큼마다 1개, 최대 보유 */
+export const SHIELD_START = 1;
 export const SHIELD_EVERY = 4;
-export const SHIELD_MAX = 1;
+export const SHIELD_MAX = 1; // 주인님 12/17: 최대 1개. 4주 연속 성공 때 이미 있으면 더 쌓이지 않는다
+/** 참여권 하나로 받는 플러스 최소 주 수(처음 방어권 덕분) */
+export const MIN_WEEKS = 1 + SHIELD_START;
 /** 아이폰 기준값: 하루 기록이 이만큼 있어야 평균을 믿는다 */
 export const BASELINE_MIN_DAYS = 5;
 
@@ -72,8 +75,8 @@ export function missionsOn(day: number, f: DayFacts, g: DayGoals, week: number, 
   return missionIds(day, canMeasure).map((id) => {
     switch (id) {
       case 'focusGoal': return { id, title: `집중 ${fmtMin(focusGoal)} 하기`, state: until(f.focusMin >= focusGoal) };
-      case 'focusFull': return { id, title: '집중 한 번 끝까지 마치기', state: until(f.fullFocus >= 1) };
-      case 'twoFocus': return { id, title: '끝까지 마친 집중 두 번', state: until(f.fullFocus >= 2) };
+      case 'focusFull': return { id, title: '집중 1번 끝까지 마치기', state: until(f.fullFocus >= 1) };
+      case 'twoFocus': return { id, title: '집중 2번 끝까지 마치기', state: until(f.fullFocus >= 2) };
       case 'taskDone': return { id, title: '할 일 하나 끝내기', state: until(f.tasksDone >= 1) };
       case 'keepLimit': {
         const state: MissionState = f.screenMin === null || f.screenMin > g.limitMin ? (f.final || f.screenMin !== null ? 'missed' : 'todo') : f.final ? 'done' : 'keeping';
@@ -115,6 +118,7 @@ export type ChallengeRun = {
   graceUsed: boolean;
   best: number; // 가장 길게 이어 간 주
   endedAt?: number;
+  consumed?: boolean; // Android: 끝난 참여권을 소모해 다시 살 수 있게 했는지
   results: WeekResult[]; // 최근 판정(앞이 오래된 것, 최근 12개)
   seen: number; // 화면에서 본 판정 개수(results 기준 마지막 week). 새 결과 알림용
 };
@@ -125,7 +129,7 @@ export function firstWeekStart(now: number): number {
 }
 
 export function newRun(id: string, platform: ChallengeRun['platform'], baselineMin: number | null, now: number): ChallengeRun {
-  return { id, platform, status: 'active', boughtAt: now, week: 1, weekStart: firstWeekStart(now), baselineMin, screens: {}, stamped: [], shield: 0, clean: 0, graceUsed: false, best: 0, results: [], seen: 0 };
+  return { id, platform, status: 'active', boughtAt: now, week: 1, weekStart: firstWeekStart(now), baselineMin, screens: {}, stamped: [], shield: SHIELD_START, clean: 0, graceUsed: false, best: 0, results: [], seen: 0 };
 }
 
 export const weekEnd = (r: ChallengeRun) => addDays(r.weekStart, 7);
@@ -213,7 +217,7 @@ export const markSeen = (r: ChallengeRun): ChallengeRun => (r.results.length ? {
 export function shortfalls(res: WeekResult): string[] {
   const out: string[] = [];
   if (res.stamps < res.stampsNeed) out.push(`도장 ${res.stamps}/${res.stampsNeed}개`);
-  if (!res.screenOk) out.push(res.screenAvg !== null && res.target !== null ? `폰 하루 평균 ${fmtMin(res.screenAvg)} · 목표 ${fmtMin(res.target)} 이하` : '사용 시간을 재지 못한 날이 있었어요');
+  if (!res.screenOk) out.push(res.screenAvg !== null && res.target !== null && res.screenAvg > res.target ? `폰 하루 평균 ${fmtMin(res.screenAvg)} · 목표 ${fmtMin(res.target)} 이하` : '사용 시간을 재지 못한 날이 있었어요');
   return out;
 }
 

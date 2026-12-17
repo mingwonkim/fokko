@@ -13,4 +13,4 @@ export function withPlus(feature: PlusFeature, go: () => void) {
 }
 
 /** 스토어에서 권한을 다시 확인(앱 시작·앞으로 올 때). 확인 못 하면 마지막 값을 둔다 */
-export const refreshPlus = () => { void checkPlus().then(setPlus); };
+export const refreshPlus = () => { void checkPlus(getSettings().devNoPlus).then(setPlus); };

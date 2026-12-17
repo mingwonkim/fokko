@@ -31,6 +31,9 @@ export async function loadPrices(): Promise<Prices> {
       IAP.fetchProducts({ skus: [PLUS_PRODUCTS.lifetime], type: 'in-app' }),
       IAP.fetchProducts({ skus: [PLUS_PRODUCTS.monthly, PLUS_PRODUCTS.yearly], type: 'subs' }),
     ]);
+    const ch = await IAP.fetchProducts({ skus: [PLUS_PRODUCTS.challenge], type: 'all' }).catch(() => null); // 참여권(iOS 비갱신 구독·Android 일회성). 아직 없으면 빈칸
+    const chp = (ch ?? []).find((p) => p.id === PLUS_PRODUCTS.challenge);
+    if (chp) out.plans.challenge = { label: chp.displayPrice, amount: chp.price ?? null, trial: false };
     const life = (inapp ?? []).find((p) => p.id === PLUS_PRODUCTS.lifetime);
     if (life) out.plans.lifetime = { label: life.displayPrice, amount: life.price ?? null, trial: false };
     for (const plan of ['monthly', 'yearly'] as const) {
@@ -49,6 +52,53 @@ export async function loadPrices(): Promise<Prices> {
     // 상품 미등록·네트워크 — 가격 없이 진행
   }
   return out;
+}
+
+const appId = () => (Platform.OS === 'ios' ? Constants.expoConfig?.ios?.bundleIdentifier : Constants.expoConfig?.android?.package);
+/** 개발판(주인님 폰): 결제 없이 플러스. '무료인 척'을 켜면(챌린지 시험 스위치) 스토어 확인 없이 무료 */
+export const isDevBuild = () => devPlus(appId());
+
+/** 참여권 결제 ID: 서버에서 연속 기록을 찾는 열쇠(iOS 거래 ID · Android purchaseToken) */
+const challengeKey = (p: IAP.Purchase) => (Platform.OS === 'android' ? p.purchaseToken : (p.transactionId ?? p.id)) ?? null;
+
+export type ChallengeBuy = { id: string } | 'cancelled' | 'pending' | { error: string };
+
+/** 챌린지 참여권 결제. 끝내기는 확인만(소모하지 않음 — Android 는 연속이 끝날 때 consumeChallenge). 개발판은 가짜 결제 */
+export async function buyChallenge(): Promise<ChallengeBuy> {
+  if (isDevBuild()) return { id: `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}` };
+  if (!(await connect())) return { error: '스토어에 연결하지 못했어요' };
+  const sku = PLUS_PRODUCTS.challenge;
+  return new Promise<ChallengeBuy>((resolve) => {
+    const done = (r: ChallengeBuy) => { ok.remove(); err.remove(); resolve(r); };
+    const ok = IAP.purchaseUpdatedListener(async (p) => {
+      if (p.productId !== sku) return;
+      if (p.purchaseState === 'pending') return done('pending');
+      await IAP.finishTransaction({ purchase: p, isConsumable: false }).catch(() => {});
+      const id = challengeKey(p);
+      done(id ? { id } : { error: '결제 기록을 찾지 못했어요' });
+    });
+    const err = IAP.purchaseErrorListener((e) => done(e.code === IAP.ErrorCode.UserCancelled ? 'cancelled' : { error: e.message || '결제하지 못했어요' }));
+    IAP.requestPurchase({ type: 'in-app', request: { apple: { sku }, google: { skus: [sku] } } }).catch((e: unknown) => done({ error: e instanceof Error ? e.message : '결제하지 못했어요' }));
+  });
+}
+
+/** 가진 참여권 결제 ID(다시 설치·기기 변경 때 연속 기록을 찾는다). 없거나 확인 못 하면 null */
+export async function ownedChallenge(): Promise<string | null> {
+  if (isDevBuild() || !(await connect())) return null;
+  try {
+    const owned = await IAP.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
+    const p = owned.filter((x) => x.productId === PLUS_PRODUCTS.challenge && x.purchaseState === 'purchased').sort((a, b) => b.transactionDate - a.transactionDate)[0];
+    return p ? challengeKey(p) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Android: 연속이 끝나면 소모해서 다시 살 수 있게(iOS 비갱신 구독은 기간이 지나면 끝). 성공하면 true */
+export async function consumeChallenge(id: string): Promise<boolean> {
+  if (Platform.OS !== 'android' || id.startsWith('dev-')) return true;
+  if (!(await connect())) return false;
+  return IAP.consumePurchaseAndroid(id).then(() => true, () => false);
 }
 
 export async function buy(plan: Plan): Promise<BuyResult> {
@@ -78,9 +128,8 @@ export async function buy(plan: Plan): Promise<BuyResult> {
 }
 
 /** 지금 가진 권한. 확인 못 하면 null(마지막 값 유지). 확인하면서 끝내지 않은 거래를 마무리한다(Android 3일 안 미확인 시 환불) */
-export async function checkPlus(): Promise<PlusStatus | null> {
-  const appId = Platform.OS === 'ios' ? Constants.expoConfig?.ios?.bundleIdentifier : Constants.expoConfig?.android?.package;
-  if (devPlus(appId)) return { plus: true, plan: 'lifetime' };
+export async function checkPlus(devNoPlus = false): Promise<PlusStatus | null> {
+  if (isDevBuild()) return devNoPlus ? { plus: false, plan: null } : { plus: true, plan: 'lifetime' };
   if (!(await connect())) return null;
   try {
     const owned = await IAP.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });

@@ -19,6 +19,8 @@ test('구매: 산 것만 플러스, 결제 대기는 아님, 남의 상품은 �
   assert.deepEqual(plusFromPurchases([{ productId: PLUS_PRODUCTS.monthly, state: 'pending' }]), { plus: false, plan: null });
   assert.deepEqual(plusFromPurchases([{ productId: 'com.looinlabs.brainrot.lifetime', state: 'purchased' }]), { plus: false, plan: null });
   assert.deepEqual(plusFromPurchases([{ productId: PLUS_PRODUCTS.monthly, state: 'purchased' }]), { plus: true, plan: 'monthly' });
+  // 챌린지 참여권은 가진 구매로 남아 있어도(안드로이드는 끝날 때 소모) 플러스 기간은 챌린지 기록이 정한다
+  assert.deepEqual(plusFromPurchases([{ productId: PLUS_PRODUCTS.challenge, state: 'purchased' }]), { plus: false, plan: null });
 });
 
 test('복원: 여러 개 가졌으면 평생 > 연 > 월', () => {

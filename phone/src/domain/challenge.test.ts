@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays } from './records.ts';
-import { applyResult, baselineFrom, challengePlus, FLOOR_MIN, firstWeekStart, forceWeek, judge, keepMode, levelOf, markSeen, missionIds, missionsOn, newRun, notices, noteScreen, settle, shortfalls, stamp, stampedOn, stampsNeed, targetAvg, unseen, weekEnd, type ChallengeRun, type DayFacts } from './challenge.ts';
+import { MIN_WEEKS, SHIELD_START, applyResult, baselineFrom, challengePlus, FLOOR_MIN, firstWeekStart, forceWeek, judge, keepMode, levelOf, markSeen, missionIds, missionsOn, newRun, notices, noteScreen, settle, shortfalls, stamp, stampedOn, stampsNeed, targetAvg, unseen, weekEnd, type ChallengeRun, type DayFacts } from './challenge.ts';
 
 const T0 = new Date(2026, 11, 14, 9, 0).getTime(); // 월요일 오전
 const goals = { dailyMin: 25, limitMin: 180 };
@@ -90,32 +90,47 @@ test('판정: 도장과 스크린타임 둘 다 이뤄야 성공, 다음 주는 
   assert.equal(targetAvg(next.baselineMin, next.week), 255); // 기준은 그대로, 비율만 15%
 });
 
-test('실패하면 그 주 끝에 끝나고 최고 기록은 남는다', () => {
+test('처음 방어권 1개: 1주차에 실패해도 2주차가 이어져 최소 2주, 또 실패하면 끝', () => {
+  assert.equal(SHIELD_START, 1);
+  assert.equal(MIN_WEEKS, 2);
   let r = newRun('t', 'android', 300, T0);
-  r = settle(week(r, 260, 4), weekEnd(r)); // 1주 성공
-  r = settle(week(r, 299, 7), weekEnd(r)); // 2주 실패
+  assert.equal(r.shield, 1);
+  r = settle(week(r, 299, 0), weekEnd(r)); // 1주 실패 → 방어권
+  assert.equal(r.status, 'active');
+  assert.equal(r.week, 2);
+  assert.equal(r.shield, 0);
+  assert.equal(r.results[0].shieldUsed, true);
+  r = settle(week(r, 299, 7), weekEnd(r)); // 2주 실패 → 끝
   assert.equal(r.status, 'ended');
   assert.equal(r.best, 1);
   assert.equal(challengePlus(r, r.endedAt! - 1), false);
   assert.deepEqual(shortfalls(r.results[1]), ['폰 하루 평균 4시간 59분 · 목표 4시간 15분 이하']);
 });
 
-test('실패 방어권: 4주 연속 성공마다 1개(최대 1개), 실패한 주에 자동으로 써서 이어 간다', () => {
+test('다시 참여하면 방어권도 1개로 새로 시작', () => {
+  assert.equal(newRun('t2', 'android', 300, T0).shield, 1);
+});
+
+test('실패 방어권: 최대 1개 — 4주 연속 성공 때 이미 있으면 안 쌓이고, 없을 때만 1개', () => {
   let r = newRun('t', 'android', 600, T0);
   for (let i = 0; i < 4; i++) r = settle(week(r, 300, 7), weekEnd(r));
   assert.equal(r.week, 5);
-  assert.equal(r.shield, 1);
-  assert.equal(r.results[3].shieldEarned, true);
-  for (let i = 0; i < 4; i++) r = settle(week(r, 300, 7), weekEnd(r));
-  assert.equal(r.shield, 1); // 최대 1개
-  r = settle(week(r, 600, 0), weekEnd(r)); // 실패 → 방어권
+  assert.equal(r.shield, 1); // 처음 1개 그대로, 더 쌓이지 않음
+  assert.equal(r.results[3].shieldEarned, false);
+  r = settle(week(r, 600, 0), weekEnd(r)); // 실패 → 방어권 씀
   assert.equal(r.status, 'active');
   assert.equal(r.shield, 0);
   assert.equal(r.results.at(-1)!.shieldUsed, true);
   assert.equal(r.clean, 0);
+  for (let i = 0; i < 3; i++) r = settle(week(r, 300, 7), weekEnd(r));
+  assert.equal(r.shield, 0); // 3주로는 아직
+  r = settle(week(r, 300, 7), weekEnd(r));
+  assert.equal(r.shield, 1); // 4주 연속 → 1개
+  assert.equal(r.results.at(-1)!.shieldEarned, true);
+  r = settle(week(r, 600, 0), weekEnd(r)); // 실패 → 씀
   r = settle(week(r, 600, 0), weekEnd(r)); // 또 실패 → 끝
   assert.equal(r.status, 'ended');
-  assert.equal(r.best, 9);
+  assert.equal(r.best, 10);
 });
 
 test('측정이 빠진 주는 연속 기간에 한 번만 봐준다', () => {
@@ -152,7 +167,7 @@ test('사용 분은 더 큰 값만 남고(아이폰 덮어쓰기 대비), 도장
 test('settle 은 며칠 안 켠 사이 지난 주를 차례로 판정하고, 여러 번 불러도 같다', () => {
   const r = newRun('t', 'android', 300, T0);
   const s1 = settle(r, addDays(r.weekStart, 20));
-  assert.equal(s1.status, 'ended'); // 도장 0개 → 1주 실패
+  assert.equal(s1.status, 'ended'); // 도장 0개 → 1주 실패(방어권) → 2주 실패 → 끝
   assert.equal(settle(s1, addDays(r.weekStart, 30)), s1);
   assert.equal(settle(r, T0 + 1000), r);
 });
@@ -163,6 +178,7 @@ test('새 결과 알림: 본 뒤엔 다시 안 뜬다', () => {
   assert.equal(unseen(r).length, 1);
   r = markSeen(r);
   assert.equal(unseen(r).length, 0);
+  r = markSeen(forceWeek(r, false)); // 방어권으로 이어 감
   r = forceWeek(r, false);
   assert.equal(r.status, 'ended');
   assert.equal(unseen(r).length, 1);

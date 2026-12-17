@@ -8,13 +8,15 @@ export const PLUS_PRODUCTS = {
   monthly: 'com.looinlabs.fokko.plus.monthly',
   yearly: 'com.looinlabs.fokko.plus.yearly',
   lifetime: 'com.looinlabs.fokko.plus.lifetime',
+  // 챌린지 참여권(항목 119): iOS 비갱신 구독 1주 · Android 일회성(소모성). 자동 결제 없음. 플러스 기간은 앱이 연다(domain/challenge)
+  challenge: 'com.looinlabs.fokko.plus.challenge',
 } as const;
 export type Plan = keyof typeof PLUS_PRODUCTS;
 export const SUB_PLANS = ['yearly', 'monthly'] as const satisfies readonly Plan[];
-export const isSub = (p: Plan) => p !== 'lifetime';
+export const isSub = (p: Plan) => p === 'monthly' || p === 'yearly';
 
 /** 정가(원화). 다른 나라는 스토어가 환산한 값이 들어온다. */
-export const LIST_PRICE_KRW: Record<Plan, number> = { monthly: 3900, yearly: 24000, lifetime: 39000 };
+export const LIST_PRICE_KRW: Record<Plan, number> = { monthly: 3900, yearly: 24000, lifetime: 39000, challenge: 4900 };
 export const TRIAL_DAYS = 7;
 export const FREE_LOCKED_APPS = 3;
 /** 무료로 하루에 받는 쇼츠·릴스·웹툰·영상 넘김 말리기 횟수(세 종류 합). 기기 시간 자정(00:00)에 0으로 돌아간다. */
@@ -77,7 +79,7 @@ export type PlusStatus = { plus: boolean; plan: Plan | null };
 export const DEV_APP_ID = 'com.olvis.fokko.dev';
 export const devPlus = (appId: string | null | undefined) => appId === DEV_APP_ID;
 
-/** 가진 구매에서 플러스 여부. 결제 대기(pending)는 아직 아님. 여러 개면 평생 > 연 > 월 */
+/** 가진 구매에서 플러스 여부. 결제 대기(pending)는 아직 아님. 여러 개면 평생 > 연 > 월. 챌린지 참여권은 여기서 보지 않는다(기간은 challengePlus) */
 export function plusFromPurchases(owned: OwnedPurchase[]): PlusStatus {
   const has = (p: Plan) => owned.some((o) => o.state === 'purchased' && o.productId === PLUS_PRODUCTS[p]);
   const plan = (['lifetime', 'yearly', 'monthly'] as const).find(has) ?? null;

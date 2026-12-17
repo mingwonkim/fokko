@@ -7,9 +7,11 @@ import { useFonts } from 'expo-font';
 import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import { rescheduleMotivation } from '@/data/notify';
-import { settleStreak, syncIosLocks } from '@/data/settings';
+import { getSettings, settleStreak, syncIosLocks } from '@/data/settings';
 import { iosScreenTime, takePendingNudge } from '@/data/screentime';
 import { refreshPlus } from '@/data/plus';
+import { refreshChallenge } from '@/data/challenge';
+import { unseen } from '@/domain/challenge';
 
 /** iOS: 앞으로 올 때마다 감시를 다시 맞추고, 단축어 동작이 남긴 '빠른 앱 전환'이 있으면 토끼 카드를 띄운다 */
 function useIosForeground() {
@@ -29,8 +31,14 @@ function useIosForeground() {
 /** Fokko 플러스 권한: 시작할 때·앞으로 올 때마다 스토어에서 다시 본다(구독 만료·결제 승인 반영) */
 function usePlusRefresh() {
   useEffect(() => {
-    refreshPlus();
-    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') refreshPlus(); });
+    // 챌린지: 도장·판정을 맞추고, 새 결과(성공·방어권 씀·끝)가 있으면 챌린지 화면으로 알려 준다
+    const challenge = () => refreshChallenge().then(() => {
+      if (unseen(getSettings().challenge).length) router.push('/challenge');
+      return rescheduleMotivation();
+    }).catch(() => {});
+    const check = () => { refreshPlus(); void challenge(); };
+    check();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') check(); });
     return () => sub.remove();
   }, []);
 }
@@ -60,6 +68,7 @@ export default function Root() {
         <Stack.Screen name="focus-start" options={{ presentation: 'modal' }} />
         <Stack.Screen name="warmup" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="plus" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="challenge" options={{ presentation: 'modal' }} />
       </Stack>
     </GestureHandlerRootView>
   );
