@@ -25,7 +25,7 @@ export function RabbitDex() {
         {RABBITS.map((r) => {
           const open = all || r.mood === FREE_RABBIT;
           const cell = (
-            <View style={{ aspectRatio: 1, borderRadius: radius.m, backgroundColor: open ? pastel.mint.bg : color.surface, borderWidth: 1, borderColor: open ? pastel.mint.edge : color.line, borderBottomWidth: 3, borderBottomColor: open ? pastel.mint.edge : color.edge, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.s }}>
+            <View style={{ aspectRatio: 1, borderRadius: radius.m, backgroundColor: open ? pastel.mint.bg : color.surface, borderWidth: 1, borderColor: open ? pastel.mint.edge : color.line, borderBottomWidth: 1, borderBottomColor: open ? pastel.mint.edge : color.edge, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.s }}>
               <View style={{ opacity: open ? 1 : 0.3 }}><Mascot mood={r.mood} size={64} breathe={false} /></View>
               {open ? null : <View style={{ position: 'absolute', top: space.s, right: space.s }}><Lock size={14} color={color.iconDim} strokeWidth={2} /></View>}
               <Text v="caption" c={open ? pastel.mint.ink : color.inkSub} center lines={1}>{r.name}</Text>

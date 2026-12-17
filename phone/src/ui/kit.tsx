@@ -1,12 +1,12 @@
 import { type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text as RNText, View, type TextStyle, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Minus, Plus } from 'lucide-react-native';
-import { color, motion, pastel, radius, size, space, type as T, type Tint } from './tokens';
+import { big, color, font, motion, pastel, radius, size, space, type as T, type Tint } from './tokens';
 
 // 웹: 한글을 단어 단위로 줄바꿈(iOS는 hangul-word)
 const KEEP_ALL = { wordBreak: 'keep-all' } as unknown as TextStyle;
@@ -22,17 +22,10 @@ export function Text({ v = 'body', c = color.ink, style, children, center, num, 
   );
 }
 
-export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 140, footer, sky }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode; sky?: string }) {
+export function Screen({ children, bg = color.bg, scroll = true, pad = true, bottomInset = 140, footer }: { children: ReactNode; bg?: string; scroll?: boolean; pad?: boolean; bottomInset?: number; footer?: ReactNode; sky?: string }) {
   const inner = <View style={[pad && { paddingHorizontal: space.gutter }, { gap: space.section }]}>{children}</View>;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top']}>
-      {/* 화면 위 단색 언덕 띠(v5, Fable 12/15): 그라데이션 대신 홈 마당처럼 둥근 언덕 선으로 끝난다. 시트·모달엔 안 씀 */}
-      {sky ? (
-        <Svg pointerEvents="none" width="100%" height={84} viewBox="0 0 390 84" preserveAspectRatio="none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <Path d="M0 0 H390 V62 Q300 44 200 62 T0 70 Z" fill={sky} />
-          <Path d="M390 62 Q300 44 200 62 T0 70" fill="none" stroke={color.outline} strokeOpacity={0.18} strokeWidth={2} />
-        </Svg>
-      ) : null}
       {scroll ? <ScrollView contentContainerStyle={{ paddingTop: space.s, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>{inner}</ScrollView> : <View style={{ flex: 1, paddingTop: space.s }}>{inner}</View>}
       {footer ? (
         <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.gutter, paddingTop: space.m, paddingBottom: space.l, gap: space.xs, backgroundColor: bg }}>
@@ -47,16 +40,15 @@ export function Screen({ children, bg = color.bg, scroll = true, pad = true, bot
   );
 }
 
-/** 역할 파스텔 칸: 연한 색 면 + 같은 계열 테두리·얇은 아래 두께 */
+/** 역할 칸(v6): 테두리·두께 없이 한 단계 진한 톤 면만 */
 export function tintStyle(tint: Tint): ViewStyle {
-  const p = pastel[tint];
-  return { backgroundColor: p.bg, borderWidth: 1, borderColor: p.edge, borderBottomWidth: 3, borderBottomColor: p.edge };
+  return { backgroundColor: pastel[tint].bg };
 }
 
 export function Card({ children, style, tone = 'surface', tint }: { children: ReactNode; style?: ViewStyle; tone?: 'surface' | 'muted' | 'dark' | 'accent'; tint?: Tint }) {
   const bg = { surface: color.surface, muted: color.surfaceMuted, dark: color.dark, accent: color.accentSoft }[tone];
-  // 흰 칸: 옅은 테두리 + 아래 두께(살짝 도톰). 다른 톤은 면만. tint 를 주면 역할 파스텔.
-  const edge = tint ? tintStyle(tint) : tone === 'surface' ? st.cardEdge : null;
+  // v6: 그림자·테두리 없이 바탕보다 한 단계 진한 톤으로만 구분.
+  const edge = tint ? tintStyle(tint) : null;
   return <View style={[{ backgroundColor: bg, borderRadius: radius.m, padding: space.xl }, edge, style]}>{children}</View>;
 }
 
@@ -77,20 +69,21 @@ export function Press({ onPress, children, style, disabled, label, haptic }: { o
   );
 }
 
-export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'hero' | 'primary' | 'dark' | 'ghost' | 'soft' | 'light'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
+export function Button({ title, onPress, kind = 'primary', icon, style, disabled }: { title: string; onPress?: () => void; kind?: 'hero' | 'primary' | 'dark' | 'ghost' | 'soft' | 'light' | 'night' | 'nightGhost'; icon?: ReactNode; style?: ViewStyle; disabled?: boolean }) {
   const k = {
-    hero: { bg: color.heroFill, fg: color.onAccent, edge: color.heroEdge, border: color.heroEdge }, // v5 주인공(집중 시작): 더 크고 통통하게
-    primary: { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge }, // 집중 시작 전용(장밋빛 면)
-    dark: { bg: color.surface, fg: color.inkStrong, edge: color.calmEdge, border: color.calmEdge }, // 일반 주 버튼: 흰 면 + 슬레이트 테두리(연슬레이트 면은 선택 표시 전용)
-    soft: { bg: color.surface, fg: color.ink, edge: color.edge, border: color.line }, // 보조: 흰 칸
-    light: { bg: color.surface, fg: color.ink, edge: color.edge, border: color.line },
+    hero: { bg: color.heroFill, fg: color.onAccent }, // 주인공(집중 시작): 남색 면 + 크림 글자
+    primary: { bg: color.accentFill, fg: color.onAccent },
+    dark: { bg: 'transparent', fg: color.accent, border: color.accent }, // 일반 주 버튼: 남색 1px 테두리(바탕이 크림이든 톤 칸이든 보이게)
+    soft: { bg: 'transparent', fg: color.ink, border: color.line }, // 보조: 1px 선만
+    light: { bg: 'transparent', fg: color.ink, border: color.line },
     ghost: { bg: 'transparent', fg: color.inkSub },
-  }[kind] as { bg: string; fg: string; border?: string; edge?: string };
-  const edge = k.edge && !disabled ? { borderBottomWidth: 4, borderBottomColor: k.edge } : {};
+    night: { bg: 'transparent', fg: color.nightInk, border: color.nightLine }, // 남색 밤(집중 화면) 위 보조
+    nightGhost: { bg: 'transparent', fg: color.nightSub },
+  }[kind] as { bg: string; fg: string; border?: string };
   return (
-    <Press onPress={onPress} label={title} disabled={disabled} haptic={kind === 'hero' || kind === 'primary'} style={[st.button, kind === 'ghost' ? st.ghost : {}, kind === 'hero' ? st.hero : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: kind === 'hero' ? 2 : 1.5, borderColor: k.border } : {}, edge, style ?? {}]}>
+    <Press onPress={onPress} label={title} disabled={disabled} haptic={kind === 'hero' || kind === 'primary'} style={[st.button, kind === 'ghost' || kind === 'nightGhost' ? st.ghost : {}, kind === 'hero' ? st.hero : {}, { backgroundColor: disabled ? color.surfaceMuted : k.bg }, k.border ? { borderWidth: 1, borderColor: k.border } : {}, style ?? {}]}>
       {icon}
-      <Text v={kind === 'ghost' ? 'label' : kind === 'hero' ? 'hero2' : 'bodyStrong'} c={disabled ? color.inkSub : k.fg} style={kind === 'ghost' ? undefined : { fontWeight: '700' }}>{title}</Text>
+      <Text v={kind === 'ghost' || kind === 'nightGhost' ? 'label' : kind === 'hero' ? 'hero2' : 'bodyStrong'} c={disabled ? color.inkSub : k.fg} style={kind === 'ghost' || kind === 'nightGhost' ? undefined : { fontWeight: '600' }}>{title}</Text>
     </Press>
   );
 }
@@ -170,12 +163,12 @@ export function IconButton({ children, onPress, label, bg = 'transparent' }: { c
 
 const st = StyleSheet.create({
   ghost: { height: size.touch },
-  button: { height: size.button, borderRadius: radius.btn, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
-  hero: { height: size.hero, borderRadius: radius.pill, paddingHorizontal: space.xxl },
+  button: { height: size.button, borderRadius: radius.s, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingHorizontal: space.xxl },
+  hero: { height: size.hero, borderRadius: radius.s + 2, paddingHorizontal: space.xxl },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 10, height: 26, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: size.row, paddingVertical: space.m },
-  rowLine: { borderBottomWidth: 1.5, borderBottomColor: color.hair },
-  cardEdge: { borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 4, borderBottomColor: color.edge },
+  rowLine: { borderBottomWidth: 1, borderBottomColor: color.hair },
+  cardEdge: {},
 });
 
 export function TopBar({ title, onBack, right }: { title?: string; onBack?: () => void; right?: ReactNode }) {
@@ -236,7 +229,7 @@ export function Quote({ line, label = '오늘의 한마디', v = 'quote', c = co
   const text = line.split(/(?<=[.!?])\s+/).join('\n');
   return (
     <View style={{ gap: space.m }} accessible accessibilityLabel={`${label}. ${line}`}>
-      <Text v="micro" c={color.ink}>{label}</Text>
+      <Text v="caption" c={color.inkSub}>{label}</Text>
       <Text v={v} c={c}>{text}</Text>
     </View>
   );
@@ -255,21 +248,19 @@ export function StatCell({ icon, badge, label, value, unit, style, tint }: { ico
     <View style={[st2.cell, tint ? tintStyle(tint) : st.cardEdge, style]} accessible accessibilityLabel={`${label} ${value}${unit ?? ''}`}>
       <IconBadge bg={b}>{icon}</IconBadge>
       <View style={{ flex: 1 }}>
-        <Text v="caption" c={tint ? pastel[tint].ink : color.inkSub} style={{ fontWeight: '700' }}>{label}</Text>
-        <Text v="num" c={color.inkStrong} num lines={1}>{value}{unit ? <Text v="label" c={color.inkStrong} style={{ fontWeight: '800' }}>{unit}</Text> : null}</Text>
+        <Text v="caption" c={color.inkSub}>{label}</Text>
+        <Text v="num" c={color.inkStrong} num lines={1}>{value}{unit ? <Text v="label" c={color.inkSub}>{unit}</Text> : null}</Text>
       </View>
     </View>
   );
 }
 
-/** 오늘의 한마디 쪽지: 빨랫줄에 장밋빛 집게로 걸린 흰 종이(1도 기울임). 문장마다 줄을 바꾼다. 글자는 모두 본문색(주인님 12/13 '빨간 글씨 없애') */
+/** 오늘의 한마디(v6): 쪽지·집게 없이 작은 라벨 + 고운바탕 본문색 문장. 문장마다 줄을 바꾼다. */
 export function NoteCard({ line, label = '오늘의 한마디' }: { line: string; label?: string }) {
   const text = line.split(/(?<=[.!?])\s+/).join('\n');
   return (
-    <View style={st2.note} accessible accessibilityLabel={`${label}. ${line}`}>
-      <View style={[st2.pin, { left: 40 }]} />
-      <View style={[st2.pin, { right: 40 }]} />
-      <Text v="caption" c={color.ink} style={{ fontWeight: '800', marginBottom: space.s }}>{label}</Text>
+    <View style={{ gap: space.s }} accessible accessibilityLabel={`${label}. ${line}`}>
+      <Text v="caption" c={color.inkSub}>{label}</Text>
       <Text v="quote" c={color.ink}>{text}</Text>
     </View>
   );
@@ -277,11 +268,6 @@ export function NoteCard({ line, label = '오늘의 한마디' }: { line: string
 
 const st2 = StyleSheet.create({
   cell: { flex: 1, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: 14, paddingVertical: space.m, borderRadius: radius.m, backgroundColor: color.surface },
-  note: {
-    backgroundColor: color.surface, borderRadius: 14, borderWidth: 2, borderColor: color.noteLine, paddingTop: space.xl, paddingBottom: space.xl, paddingHorizontal: space.xl, transform: [{ rotate: '-1deg' }],
-    shadowColor: color.ink, shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3,
-  },
-  pin: { position: 'absolute', top: -16, width: 12, height: 28, borderRadius: 4, backgroundColor: color.accent, borderWidth: 2, borderColor: color.ink },
 });
 
 /** 알약 모양 고르기(한 줄) */
@@ -290,9 +276,9 @@ export function Seg<T extends string | number>({ items, value, onChange }: { ite
     <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
       {items.map((i) => (
         <View key={String(i.v)} style={{ flex: 1 }}>
-          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? pastel.butter.bg : 'transparent', borderWidth: 1.5, borderColor: value === i.v ? color.outline : 'transparent' }}>
+          <Press label={i.t} onPress={() => onChange(i.v)} style={{ height: 36, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i.v ? color.bg : 'transparent' }}>
             {i.icon}
-            <Text v="label" c={value === i.v ? color.inkStrong : color.inkSub} style={value === i.v ? { fontWeight: '800' } : undefined}>{i.t}</Text>
+            <Text v="label" c={value === i.v ? color.accent : color.inkSub} style={value === i.v ? { fontWeight: '600' } : undefined}>{i.t}</Text>
           </Press>
         </View>
       ))}
@@ -303,15 +289,40 @@ export function Seg<T extends string | number>({ items, value, onChange }: { ite
 /** − 값 + : 숫자 하나를 단계만큼 올리고 내린다 */
 export function Stepper({ value, onChange, step, min, max, unit = '분', label }: { value: number; onChange: (v: number) => void; step: number; min: number; max: number; unit?: string; label: string }) {
   const btn = (d: number, off: boolean) => (
-    <Press label={`${label} ${d > 0 ? '늘리기' : '줄이기'}`} disabled={off} onPress={() => onChange(Math.min(max, Math.max(min, value + d)))} style={{ width: size.touch, height: size.touch, borderRadius: size.touch, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, opacity: off ? 0.4 : 1 }}>
+    <Press label={`${label} ${d > 0 ? '늘리기' : '줄이기'}`} disabled={off} onPress={() => onChange(Math.min(max, Math.max(min, value + d)))} style={{ width: size.touch, height: size.touch, borderRadius: size.touch, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 1, borderColor: color.line, opacity: off ? 0.4 : 1 }}>
       {d > 0 ? <Plus size={20} color={color.ink} /> : <Minus size={20} color={color.ink} />}
     </Press>
   );
   return (
     <View accessibilityLabel={`${label} ${value}${unit}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
       {btn(-step, value <= min)}
-      <Text v="heading" num style={{ minWidth: 72, textAlign: 'center' }}>{value}{unit}</Text>
+      <Text v="num" num style={{ minWidth: 72, textAlign: 'center' }}>{value}<Text v="label" c={color.inkSub}>{unit}</Text></Text>
       {btn(step, value >= max)}
+    </View>
+  );
+}
+
+/** 큰 분 숫자(v6): 숫자는 Fraunces 크게, '시간'·'분'은 고운바탕 작게. 예) 8시간 30분 */
+export function BigMinutes({ min, size: fs = big.fontSize, c = color.inkStrong }: { min: number; size?: number; c?: string }) {
+  const m = Math.max(0, Math.round(min)), h = Math.floor(m / 60), r = m % 60;
+  const unit = { fontFamily: font.serif, fontSize: Math.round(fs * 0.32), letterSpacing: 0 };
+  const n = (v: number) => <Text v="body" c={c} style={{ ...big, fontSize: fs, lineHeight: fs * 1.06 }}>{v}</Text>;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline' }} accessible accessibilityLabel={formatMin(m)}>
+      {h ? <>{n(h)}<Text v="body" c={c} style={[unit, { marginLeft: 3, marginRight: 8 }]}>시간</Text></> : null}
+      {r || !h ? <>{n(r)}<Text v="body" c={c} style={[unit, { marginLeft: 3 }]}>분</Text></> : null}
+    </View>
+  );
+}
+const formatMin = (m: number) => (Math.floor(m / 60) ? `${Math.floor(m / 60)}시간 ` : '') + (m % 60 || !Math.floor(m / 60) ? `${m % 60}분` : '');
+
+/** 밤 달리기 진행 선(v6 시그니처): 얇은 선 위에 지나온 만큼 굵은 선. 토끼를 얹을 땐 부모가 위치를 정한다. */
+export function RunLine({ ratio, done = color.accent, rest = color.line }: { ratio: number; done?: string; rest?: string }) {
+  const r = Math.min(1, Math.max(0, ratio));
+  return (
+    <View style={{ height: 3, justifyContent: 'center' }}>
+      <View style={{ height: 1, backgroundColor: rest }} />
+      <View style={{ position: 'absolute', left: 0, width: `${r * 100}%`, height: 3, borderRadius: 2, backgroundColor: done }} />
     </View>
   );
 }

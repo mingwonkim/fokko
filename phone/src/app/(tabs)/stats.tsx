@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Stamp } from '@/ui/props';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { CalendarDays, Check, ChevronRight, Minus, Moon, Plus } from 'lucide-react-native';
-import { Button, Card, Press, Screen, Text } from '@/ui/kit';
-import { color, pastel, radius, space } from '@/ui/tokens';
+import { BigMinutes, Button, Card, Press, RunLine, Screen, Text } from '@/ui/kit';
+import { Mascot } from '@/mascot/Mascot';
+import { color, radius, space } from '@/ui/tokens';
 import { formatMinutes, keptDay, missionDone } from '@/domain/rules';
 import { focusWeekDots, GOAL_MAX, GOAL_MIN } from '@/domain/habits';
 import { setGoalTarget, settleStreak, settleWeeklyGoal, useSettings } from '@/data/settings';
@@ -15,14 +15,13 @@ import { iosScreenTime, isAuthorized } from '@/data/screentime';
 import { UsageReport } from '@/ui/UsageReport';
 
 function Segmented({ value, onChange }: { value: 0 | 1; onChange: (v: 0 | 1) => void }) {
+  // v6: 알약 대신 글자 + 남색 밑줄, 아래 1px 선
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: color.surfaceMuted, borderRadius: radius.pill, padding: 4 }}>
+    <View style={{ flexDirection: 'row', gap: space.xl, borderBottomWidth: 1, borderBottomColor: color.line }}>
       {(['화면 시간', '집중'] as const).map((t, i) => (
-        <View key={t} style={{ flex: 1 }}>
-          <Press onPress={() => onChange(i as 0 | 1)} label={t} style={{ height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === i ? color.surface : 'transparent' }}>
-            <Text v="label" c={value === i ? color.ink : color.inkSub} style={value === i ? { fontWeight: '600' } : undefined}>{t}</Text>
-          </Press>
-        </View>
+        <Press key={t} onPress={() => onChange(i as 0 | 1)} label={t} style={{ height: 44, justifyContent: 'center', borderBottomWidth: 2, marginBottom: -1, borderBottomColor: value === i ? color.accent : 'transparent' }}>
+          <Text v="label" c={value === i ? color.ink : color.inkSub} style={value === i ? { fontWeight: '600' } : undefined}>{t}</Text>
+        </Press>
       ))}
     </View>
   );
@@ -51,23 +50,28 @@ function GoalCard({ target, lowered, dots, sub }: { target: number; lowered: boo
   const done = dots.filter(Boolean).length;
   const step = (d: number) => setGoalTarget(Math.min(GOAL_MAX, Math.max(GOAL_MIN, target + d)));
   return (
-    <Card tint="blush" style={{ gap: space.l }}>
+    <Card style={{ gap: space.l }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.m }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text v="caption" c={pastel.blush.ink} style={{ fontWeight: '700' }}>이번 주 집중 · 목표 횟수는 −/+ 로</Text>
+          <Text v="caption" c={color.inkSub}>이번 주 집중 · 목표 횟수는 −/+ 로</Text>
           <Text v="hero" num>{done}<Text v="bodyStrong" c={color.inkFaint}> / {target}회</Text></Text>
         </View>
-        {done >= target ? <Stamp s={44} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Press label="목표 한 번 줄이기" onPress={() => step(-1)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Minus size={18} color={color.inkSub} strokeWidth={1.75} /></Press>
           <Press label="목표 한 번 늘리기" onPress={() => step(1)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Plus size={18} color={color.inkSub} strokeWidth={1.75} /></Press>
         </View>
       </View>
+      {/* 밤 달리기 선: 목표까지 달린 만큼, 눈금은 목표 횟수 */}
+      <View style={{ height: 64, justifyContent: 'flex-end' }} accessibilityLabel={`목표 ${target}번 중 ${done}번`}>
+        <View style={{ position: 'absolute', bottom: 2, left: `${Math.min(1, done / target) * 100}%`, marginLeft: done ? -44 : -12 }}><Mascot mood="focus" size={64} breathe={false} /></View>
+        <RunLine ratio={done / target} />
+        {Array.from({ length: target }, (_, i) => <View key={i} style={{ position: 'absolute', bottom: -3, left: `${((i + 1) / target) * 100}%`, marginLeft: -0.5, width: 1, height: 9, backgroundColor: color.iconDim }} />)}
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {dots.map((on, i) => (
           <View key={i} style={{ alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? pastel.mint.mid : 'transparent' }}>
-              {on ? <Check size={16} color={pastel.mint.ink} strokeWidth={2.5} /> : <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color.surface, borderWidth: 1.5, borderColor: pastel.blush.mid }} />}
+            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.accent : 'transparent' }}>
+              {on ? <Check size={15} color={color.onAccent} strokeWidth={2} /> : <View style={{ width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.iconDim }} />}
             </View>
             <Text v="caption" c={on ? color.ink : color.inkFaint}>{WEEK[i]}</Text>
           </View>
@@ -96,30 +100,31 @@ export default function Stats() {
   const vals = week.map((d) => (tab === 0 ? d.usedMin : d.focusMin));
   if (empty) return <EmptyStats />;
   return (
-    <Screen sky={pastel.sky.edge}>
+    <Screen>
       <Text v="title" style={{ paddingTop: space.l }}>기록</Text>
       <Segmented value={tab} onChange={setTab} />
 
-      {/* v5: 큰 숫자 칸 대신 왼쪽 정렬 문장 + 칸 없는 막대 */}
-      <View style={{ gap: space.l }}>
-        <View style={{ gap: 4 }}>
-          {tab === 0
-            ? <Text v="sentence">하루에 폰을 평균 <Text v="sentence" c={pastel.sky.ink} style={{ fontWeight: '900' }}>{formatMinutes(avg)}</Text> 봤어요.</Text>
-            : <Text v="sentence">이번 주 <Text v="sentence" c={pastel.blush.ink} style={{ fontWeight: '900' }}>{formatMinutes(vals.reduce((a, b) => a + b, 0))}</Text> 집중했어요.</Text>}
-          {tab === 0 && lastWeekAvgMin > avg ? <Text v="caption" c={color.inkSub}>지난주보다 {formatMinutes(lastWeekAvgMin - avg)} 덜 봤어요</Text> : null}
+      {/* v6 A2: 큰 세리프 숫자 + 졸린 토끼(기록 = 하루를 돌아보는 자리), 얇은 막대(오늘만 남색) */}
+      <View style={{ gap: space.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          <View style={{ gap: space.s, flexShrink: 1 }}>
+            <Text v="caption" c={color.inkSub}>{tab === 0 ? '하루 평균 화면 시간' : '이번 주 집중'}</Text>
+            <BigMinutes min={tab === 0 ? avg : vals.reduce((a, b) => a + b, 0)} size={56} />
+            {tab === 0 && lastWeekAvgMin > avg ? <Text v="caption" c={color.inkSub}>지난주보다 <Text v="caption" c={color.accent} style={{ fontWeight: '700' }}>{formatMinutes(lastWeekAvgMin - avg)}</Text> 덜 봤어요</Text> : null}
+          </View>
+          <View style={{ marginRight: -space.m, marginBottom: -space.xs }}><Mascot mood="yawn" size={110} /></View>
         </View>
-        <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+        <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 10, borderBottomWidth: 1, borderBottomColor: color.line, paddingBottom: 0 }}>
           {tab === 0 ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (limitMin / max) * 128, borderTopWidth: 1, borderColor: color.iconDim }}>
             <Text v="micro" c={color.inkFaint} style={{ position: 'absolute', right: 0, bottom: 2, letterSpacing: 0 }}>한계 {formatMinutes(limitMin)}</Text>
           </View> : null}
           {week.map((d, i) => {
             const isToday = i === week.length - 1;
             const over = tab === 0 && !isToday && !kept[i];
-            const p = pastel[tab === 0 ? 'sky' : 'blush'];
-            const fill = isToday ? p.strong : over ? color.over : p.mid; // 넘은 날만 경고 코랄
+            const fill = isToday ? color.accent : over ? color.over : color.barFill; // 넘은 날만 경고색
             return (
               <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 28, height: Math.max(6, (vals[i] / max) * 128), borderRadius: 6, backgroundColor: fill }} />
+                <View style={{ width: 14, height: Math.max(6, (vals[i] / max) * 128), borderTopLeftRadius: 7, borderTopRightRadius: 7, backgroundColor: fill }} />
                 <Text v="caption" c={isToday ? color.ink : color.inkFaint} style={isToday ? { fontWeight: '700' } : undefined}>{d.day}</Text>
               </View>
             );
@@ -154,8 +159,8 @@ export default function Stats() {
         </View>
       ) : (
         <Press onPress={() => router.push('/sleep')} label="잠 지키기 켜기">
-          <Card tint="lilac" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <Moon size={20} color={pastel.lilac.ink} strokeWidth={1.75} />
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+            <Moon size={20} color={color.accent} strokeWidth={1.5} />
             <Text v="label" c={color.inkSub} style={{ flex: 1 }}>잠 지키기를 켜면 밤에 쓴 폰과 일어난 시각이 여기 쌓여요</Text>
             <ChevronRight size={18} color={color.inkFaint} />
           </Card>

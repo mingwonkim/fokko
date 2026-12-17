@@ -69,12 +69,14 @@ struct TotalActivityReport: DeviceActivityReportScene {
 
 // MARK: - 화면 (Fokko 디자인 토큰 phone/src/ui/tokens.ts: 바탕 #F3F8F6, 카드 흰색, 강조 #246454, 막대 바탕 #DCE8E2)
 
-private let accent = Color(red: 36 / 255, green: 100 / 255, blue: 84 / 255)
-private let accentText = Color(red: 27 / 255, green: 76 / 255, blue: 64 / 255)
-private let ink = Color(red: 31 / 255, green: 48 / 255, blue: 43 / 255)
-private let sub = Color(red: 82 / 255, green: 104 / 255, blue: 94 / 255)
-private let track = Color(red: 220 / 255, green: 232 / 255, blue: 226 / 255)
-private let bg = Color(red: 243 / 255, green: 248 / 255, blue: 246 / 255)
+// 앱 토큰(src/ui/tokens.ts v6 남색)과 같은 색
+private let accent = Color(red: 0x1B / 255, green: 0x23 / 255, blue: 0x42 / 255)
+private let accentText = Color(red: 0x1B / 255, green: 0x23 / 255, blue: 0x42 / 255)
+private let ink = Color(red: 0x2B / 255, green: 0x27 / 255, blue: 0x24 / 255)
+private let sub = Color(red: 0x6B / 255, green: 0x62 / 255, blue: 0x5B / 255)
+private let track = Color(red: 0xEC / 255, green: 0xE6 / 255, blue: 0xDC / 255)
+private let bg = Color(red: 0xFB / 255, green: 0xF8 / 255, blue: 0xF3 / 255)
+private let surface = Color(red: 0xF4 / 255, green: 0xEF / 255, blue: 0xE7 / 255)
 
 /// 기기 언어가 한국어면 한국어, 그 밖은 영어 (앱의 src/i18n.ts 와 같은 규칙)
 private let isKo = Locale.preferredLanguages.first?.hasPrefix("ko") ?? false
@@ -100,7 +102,7 @@ struct TotalActivityView: View {
       VStack(alignment: .leading, spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
           Text(tr("오늘 화면 본 시간", "Screen time today")).font(.system(size: 13, weight: .medium)).foregroundColor(sub)
-          Text(minutesLabel(report.screenTotal)).font(.system(size: 34, weight: .bold)).foregroundColor(ink)
+          Text(minutesLabel(report.screenTotal)).font(.system(size: 40, weight: .regular, design: .serif)).foregroundColor(ink)
         }
         .padding(.horizontal, 4)
 
@@ -115,7 +117,7 @@ struct TotalActivityView: View {
           }
           .padding(.vertical, 8)
           .padding(.horizontal, 16)
-          .background(Color.white)
+          .background(surface)
           .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
 
@@ -126,7 +128,7 @@ struct TotalActivityView: View {
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(16)
-          .background(Color.white)
+          .background(surface)
           .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
 

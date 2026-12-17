@@ -5,7 +5,6 @@ import { router } from 'expo-router';
 import { AppState, Platform, TextInput, View } from 'react-native';
 import { BellOff, Check, Footprints, Hand, Play, Trees } from 'lucide-react-native';
 import { Button, Card, Press, Quote, Screen, Seg, Stepper, Text, Toggle, TopBar } from '@/ui/kit';
-import { Tape } from '@/ui/props';
 import { color, radius, size, space, type, pastel } from '@/ui/tokens';
 import { FOCUS_LENGTHS, TRIAL_MIN } from '@/domain/habits';
 import { LEN_MAX, LEN_MIN, LEN_STEP } from '@/domain/records';
@@ -21,7 +20,7 @@ function Field({ label, value, onChange, placeholder, examples, prefix }: { labe
   return (
     <View style={{ gap: space.m }}>
       <Text v="caption" c={color.inkSub}>{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 54, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 3, borderBottomColor: color.edge }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 54, paddingHorizontal: space.l, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1, borderColor: color.line, borderBottomWidth: 1, borderBottomColor: color.edge }}>
         {prefix ? <Text v="bodyStrong" c={color.inkSub}>{prefix}</Text> : null}
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={color.inkFaint} accessibilityLabel={label} style={{ flex: 1, ...type.body, color: color.ink, paddingVertical: space.m }} />
       </View>
@@ -97,11 +96,7 @@ export default function FocusStart() {
             </View>
           </View>
         ) : null}
-        {/* v5: 첫 행동만 테이프 붙인 쪽지로 강조(설계서 4절) */}
-        <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, padding: space.l, paddingTop: space.xl, marginTop: space.s }}>
-          <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape /></View>
-          <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
-        </View>
+        <Field label="첫 행동 하나" value={action} onChange={setAction} placeholder="손이 바로 움직일 만큼 작게" examples={ACTION_EX} />
         {showIf ? <Field label="폰을 집고 싶으면" prefix="→" value={ifThen} onChange={setIfThen} placeholder="대신 할 일 한 가지" examples={IFTHEN_EX} />
           : <Press label="폰을 집고 싶을 때 대신 할 일 정하기" onPress={() => setShowIf(true)} style={{ height: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Text v="caption" c={color.inkSub}>+ 폰을 집고 싶을 때 대신 할 일 정하기</Text></Press>}
       </View>

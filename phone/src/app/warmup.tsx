@@ -52,7 +52,7 @@ export default function Warmup() {
         {!startedAt ? (
           <View style={{ flexDirection: 'row', gap: space.s }}>
             {plan.mins.map((m) => (
-              <Press key={m} label={`${m}분`} onPress={() => setMin(m)} style={{ height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: min === m ? color.calm : color.surface, borderWidth: 1.5, borderColor: min === m ? color.calmEdge : color.line }}>
+              <Press key={m} label={`${m}분`} onPress={() => setMin(m)} style={{ height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: min === m ? color.calm : color.surface, borderWidth: 1, borderColor: min === m ? color.calmEdge : color.line }}>
                 <Text v="label" c={min === m ? color.inkStrong : color.ink} style={min === m ? { fontWeight: '700' } : undefined}>{m}분</Text>
               </Press>
             ))}

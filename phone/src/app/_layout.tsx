@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { color } from '@/ui/tokens';
 import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
 import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import { rescheduleMotivation } from '@/data/notify';
@@ -39,6 +40,14 @@ export default function Root() {
   useEffect(() => settleStreak(), []); // 연속 집중: 빠진 날 프리즈로 메우기
   usePlusRefresh();
   useIosForeground();
+  // v6 A2: 숫자 Fraunces, 한마디·제목 고운바탕(한글 2350자+앱 문구로 줄인 파일). 다 읽을 때까지 시작 화면 유지.
+  const [fontsReady] = useFonts({
+    'Fraunces-Light': require('../../assets/fonts/Fraunces-Light.ttf'),
+    'Fraunces-Regular': require('../../assets/fonts/Fraunces-Regular.ttf'),
+    'GowunBatang-Regular': require('../../assets/fonts/GowunBatang-Regular.ttf'),
+    'GowunBatang-Bold': require('../../assets/fonts/GowunBatang-Bold.ttf'),
+  });
+  if (!fontsReady) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="dark" />

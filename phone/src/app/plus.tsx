@@ -2,10 +2,9 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, Platform, View } from 'react-native';
-import { BookHeart, CalendarDays, Clapperboard, Lock, Sparkles, X } from 'lucide-react-native';
+import { BookHeart, CalendarDays, Clapperboard, Lock, X } from 'lucide-react-native';
 import { Button, IconButton, Press, Screen, Text } from '@/ui/kit';
-import { color, pastel, radius, space, type Tint } from '@/ui/tokens';
-import { Tape } from '@/ui/props';
+import { color, font, pastel, radius, space, type Tint } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { buy, loadPrices, manageSubscription, restore, type Prices } from '@/data/purchases';
 import { setPlus, useSettings } from '@/data/settings';
@@ -128,25 +127,19 @@ export default function Paywall() {
       {/* 토끼가 제목 옆에 서고, 혜택은 역할 색 2×2 칸 */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.s }}>
         <View style={{ flex: 1, gap: space.s }}>
-          <View style={{ flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: space.xs, backgroundColor: pastel.blush.bg, borderRadius: radius.pill, paddingHorizontal: space.m, height: 28 }}>
-            <Sparkles size={14} color={pastel.blush.ink} strokeWidth={2.2} />
-            <Text v="caption" c={pastel.blush.ink} style={{ fontWeight: '800' }}>Fokko 플러스</Text>
-          </View>
+          <Text v="caption" c={color.inkSub} style={{ letterSpacing: 1 }}>Fokko 플러스</Text>
           <Text v="title">{plus ? '플러스를\n쓰고 있어요' : HEAD[from ?? 'default'] ?? HEAD.default}</Text>
           {plus && plusPlan ? <Text v="label" c={color.inkSub}>{PLAN_NAME[plusPlan]} · 모든 기능이 열려 있어요</Text> : null}
         </View>
         <Mascot mood="praise" size={112} />
       </View>
 
-      {/* v5: 혜택 2×2 칸 → 테이프 붙인 쪽지 한 장에 문장 목록 */}
-      <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, padding: space.l, paddingTop: space.xl, gap: space.m, marginTop: space.s }}>
-        <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape /></View>
-        {PERKS.map(({ tint, Icon, title }) => (
+      {/* v6: 혜택은 상자 없이 얇은 선 아이콘 + 한 줄 목록(촘촘하게, 요금제가 한 화면에 다 보이게) */}
+      <View style={{ gap: space.s }}>
+        {PERKS.map(({ Icon, title }) => (
           <View key={title} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: pastel[tint].bg, borderWidth: 1.5, borderColor: pastel[tint].edge }}>
-              <Icon size={16} color={pastel[tint].ink} strokeWidth={2.2} />
-            </View>
-            <Text v="label" c={color.ink} style={{ flex: 1, fontWeight: '600' }}>{title}</Text>
+            <Icon size={17} color={color.accent} strokeWidth={1.5} />
+            <Text v="label" c={color.ink} style={{ flex: 1 }}>{title}</Text>
           </View>
         ))}
       </View>
@@ -165,12 +158,12 @@ export default function Paywall() {
 function PlanCard({ on, onPress, badge, badgeTint, title, price, was, unit, note }: { on: boolean; onPress: () => void; badge?: string; badgeTint?: Tint; title: string; price: string; was?: string; unit?: string; note: string }) {
   const bt = badgeTint ? { bg: pastel[badgeTint].mid, fg: pastel[badgeTint].ink, edge: pastel[badgeTint].strong } : { bg: color.accentFill, fg: color.onAccent, edge: color.accentEdge };
   const tone = on
-    ? { backgroundColor: pastel.blush.bg, borderColor: pastel.blush.strong, borderBottomColor: pastel.blush.strong }
+    ? { backgroundColor: color.bg, borderColor: color.accent, borderBottomColor: color.accent }
     : { backgroundColor: color.surface, borderColor: color.line, borderBottomColor: color.edge };
   return (
-    <Press onPress={onPress} label={`${title} ${was ? `정가 ${was}에서 ` : ''}${price}${unit ?? ''} ${badge ?? ''} ${note}`} style={[{ minHeight: 64, borderRadius: radius.m, borderWidth: 2, borderBottomWidth: 4, paddingHorizontal: space.l, paddingVertical: space.m, paddingTop: badge ? space.l : space.m, flexDirection: 'row', alignItems: 'center', gap: space.m }, tone]}>
+    <Press onPress={onPress} label={`${title} ${was ? `정가 ${was}에서 ` : ''}${price}${unit ?? ''} ${badge ?? ''} ${note}`} style={[{ minHeight: 64, borderRadius: radius.m, borderWidth: 1, paddingHorizontal: space.l, paddingVertical: space.m, paddingTop: badge ? space.l : space.m, flexDirection: 'row', alignItems: 'center', gap: space.m }, tone]}>
       {badge ? (
-        <View style={{ position: 'absolute', top: -13, left: space.l, backgroundColor: bt.bg, borderRadius: radius.pill, paddingHorizontal: space.m, height: 24, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: bt.edge }}>
+        <View style={{ position: 'absolute', top: -13, left: space.l, backgroundColor: bt.bg, borderRadius: radius.pill, paddingHorizontal: space.m, height: 24, justifyContent: 'center' }}>
           <Text v="caption" c={bt.fg} style={{ fontWeight: '800' }}>{badge}</Text>
         </View>
       ) : null}
@@ -183,7 +176,7 @@ function PlanCard({ on, onPress, badge, badgeTint, title, price, was, unit, note
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         {was ? <Text v="caption" c={color.inkSub} num>정가 <Text v="caption" c={color.inkSub} num style={{ textDecorationLine: 'line-through' }}>{was}</Text></Text> : null}
-        <Text v="heading" c={color.inkStrong} num>{price}<Text v="label" c={color.inkSub}>{unit ?? ''}</Text></Text>
+        <Text v="heading" c={color.inkStrong} num style={{ fontFamily: font.num, fontWeight: '400' }}>{price}<Text v="label" c={color.inkSub}>{unit ?? ''}</Text></Text>
       </View>
     </Press>
   );

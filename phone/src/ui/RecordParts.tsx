@@ -99,7 +99,7 @@ export function SessionList({ log, from, to, tags }: { log: Session[]; from: num
         const d = new Date(x.start);
         const tag = x.tag ? tags.find((g) => g.id === x.tag)?.name ?? '지운 태그' : null;
         return (
-          <View key={x.start} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 60, borderBottomWidth: i === list.length - 1 ? 0 : 1.5, borderBottomColor: color.hair }}>
+          <View key={x.start} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 60, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: color.hair }}>
             <Text v="caption" num c={color.inkSub} style={{ width: 64 }}>{multiDay ? `${d.getMonth() + 1}/${d.getDate()} ` : ''}{hm(x.start)}</Text>
             <View style={{ flex: 1 }}>
               <Text v="body" lines={1}>{x.task || '집중'}</Text>

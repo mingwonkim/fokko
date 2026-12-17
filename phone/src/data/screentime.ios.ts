@@ -7,6 +7,7 @@ import {
   eventName, IOS_NUDGE_EVERY, lockNow, scheduleActive, MAX_MONITORS, minInterval, nudgeSteps, planSchedules, reachedOn, thresholds, webtoonEvery, type Sched,
 } from '@/domain/iosPlan';
 import { iosNudgeCaps } from '@/domain/plus';
+import { color } from '@/ui/tokens';
 
 export const iosScreenTime = DA.isAvailable();
 
@@ -60,12 +61,11 @@ export function screenMinOn(daysAgo: number): number | null {
 
 // ── 잠금 화면(시스템 shield) ──
 const rgb = (hex: string) => ({ red: parseInt(hex.slice(1, 3), 16), green: parseInt(hex.slice(3, 5), 16), blue: parseInt(hex.slice(5, 7), 16) });
-// 앱 테마(ui/tokens 라이트·톤 B)와 같게: 밝은 바탕 + 슬레이트 글자 + 연한 슬레이트 버튼. 흐림을 밝게 고정해야 시스템 다크 모드에서도 글자가 묻히지 않는다.
+// 앱 테마(ui/tokens v6 남색)와 같게: 크림 바탕 + 먹색 글자 + 남색 주 버튼(크림 글자). 흐림을 밝게 고정해야 시스템 다크 모드에서도 글자가 묻히지 않는다.
 const SHIELD_COLORS = {
   backgroundBlurStyle: DA.UIBlurEffectStyle.systemThickMaterialLight,
-  backgroundColor: rgb('#F2EEFB'), titleColor: rgb('#2E3850'), subtitleColor: rgb('#525B72'),
-  // 파스텔(12/13): 잠금 = 연보라(pastel.lilac). 주 버튼은 보라 테두리색 면 + 진한 보라 글자
-  primaryButtonBackgroundColor: rgb('#DCD3F3'), primaryButtonLabelColor: rgb('#5B4A9E'), secondaryButtonLabelColor: rgb('#525B72'),
+  backgroundColor: rgb(color.bg), titleColor: rgb(color.ink), subtitleColor: rgb(color.inkSub),
+  primaryButtonBackgroundColor: rgb(color.accent), primaryButtonLabelColor: rgb(color.onAccent), secondaryButtonLabelColor: rgb(color.inkSub),
 };
 let iconPath: string | undefined;
 

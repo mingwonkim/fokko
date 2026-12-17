@@ -7,13 +7,13 @@ import { Card, Press, Screen, Text, TopBar } from '@/ui/kit';
 import { color, pastel, radius, space, type } from '@/ui/tokens';
 import { addTask, deleteMemo, deleteTask, pickTask, promoteMemo, toggleTask, useSettings, type Task } from '@/data/settings';
 import { TagSheet } from '@/ui/TagSheet';
-import { Signpost, Tape } from '@/ui/props';
+import { Mascot } from '@/mascot/Mascot';
 
 // grouped: 태그 묶음 안이면 묶음 제목이 이미 태그라 줄을 빼고 아이콘만 둔다
 function TaskRow({ t, tagName, onTag, last, grouped }: { t: Task; tagName?: string; onTag: () => void; last: boolean; grouped?: boolean }) {
   const done = !!t.doneAt;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, borderBottomWidth: last ? 0 : 1.5, borderBottomColor: color.hair }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: color.hair }}>
       <Press label={done ? `${t.title} 다시 할 일로` : `${t.title} 끝냄`} onPress={() => toggleTask(t.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? pastel.mint.strong : 'transparent', borderWidth: done ? 0 : 2, borderColor: color.calmEdge }}>
           {done ? <Check size={16} color={color.onDark} strokeWidth={3} /> : null}
@@ -60,19 +60,22 @@ export default function Tasks() {
         <Press label="태그 관리" onPress={() => setTagFor(null)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><TagIcon size={20} color={color.ink} strokeWidth={1.75} /></Press>
       } />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 56, paddingLeft: space.l, paddingRight: space.xs, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 3, borderBottomColor: color.edge }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 56, paddingLeft: space.l, paddingRight: space.xs, borderRadius: radius.s, backgroundColor: color.surface, borderWidth: 1, borderColor: color.line, borderBottomWidth: 1, borderBottomColor: color.edge }}>
         <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" placeholder="할 일 하나 더하기" placeholderTextColor={color.inkSub} accessibilityLabel="할 일 더하기" style={{ flex: 1, ...type.body, color: color.ink }} />
         <Press label="더하기" disabled={!draft.trim()} onPress={add} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.trim() ? pastel.blush.strong : pastel.blush.mid }}>
-          <Plus size={20} color={color.ink} />
+          <Plus size={20} color={draft.trim() ? color.onAccent : color.ink} />
         </Press>
       </View>
 
       {groups.length === 0 ? (
-        <Text v="body" c={color.inkSub} center>할 일을 적어 두면 집중 준비에서 바로 고를 수 있어요.</Text>
+        <View style={{ alignItems: 'center', gap: space.m, paddingTop: space.xl }}>
+          <Mascot mood="ask" size={140} />
+          <Text v="body" c={color.inkSub} center>할 일을 적어 두면 집중 준비에서 바로 고를 수 있어요.</Text>
+        </View>
       ) : groups.map((g, gi) => (
         // v5: 묶음 칸 없이 팻말 제목 + 평평한 줄
         <View key={g.id ?? 'none'} style={{ gap: space.xs }}>
-          {g.title ? <Signpost text={g.title} /> : null}
+          {g.title ? <Text v="caption" c={color.inkSub}>{g.title}</Text> : null}
           <View>
             {g.items.map((t, i) => <TaskRow key={t.id} t={t} tagName={name(t.tag)} onTag={() => setTagFor(t.id)} last={i === g.items.length - 1} grouped />)}
           </View>
@@ -96,10 +99,9 @@ export default function Tasks() {
       {memos.length ? (
         <View style={{ gap: space.m }}>
           <Text v="caption" c={color.inkSub} style={{ fontWeight: '700' }}>딴생각 메모 {memos.length}</Text>
-          <View style={{ backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.noteLine, borderRadius: 8, paddingVertical: space.xs, paddingHorizontal: space.l, marginTop: space.s }}>
-            <View style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}><Tape /></View>
+          <View style={{ backgroundColor: color.paper, borderWidth: 1, borderColor: color.noteLine, borderRadius: 8, paddingVertical: space.xs, paddingHorizontal: space.l, marginTop: space.s }}>
             {[...memos].reverse().map((m, i, a) => (
-              <View key={m.at} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 60, paddingVertical: space.s, borderBottomWidth: i === a.length - 1 ? 0 : 1.5, borderBottomColor: color.hair }}>
+              <View key={m.at} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 60, paddingVertical: space.s, borderBottomWidth: i === a.length - 1 ? 0 : 1, borderBottomColor: color.hair }}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text v="body">{m.text}</Text>
                   {m.task ? <Text v="caption" c={color.inkSub}>{m.task} 하다가</Text> : null}

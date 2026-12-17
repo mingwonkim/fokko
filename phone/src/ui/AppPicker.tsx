@@ -31,7 +31,7 @@ export function AppPicker({ items, sel, onChange, max = Infinity, onLimit }: { i
     : ([['고른 앱', shown.filter((a) => sel.includes(a.id))], ['모든 앱', shown.filter((a) => !sel.includes(a.id))]] as const);
   return (
     <View style={{ gap: space.l }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 48, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, paddingHorizontal: space.l }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, height: 48, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1, borderColor: color.line, paddingHorizontal: space.l }}>
         <Search size={18} color={color.inkFaint} />
         <TextInput value={q} onChangeText={setQ} placeholder="앱 이름 찾기" placeholderTextColor={color.inkFaint} style={{ flex: 1, ...type.body, color: color.ink }} />
       </View>

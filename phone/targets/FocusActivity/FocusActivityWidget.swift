@@ -8,12 +8,10 @@ struct FocusActivityBundle: WidgetBundle {
   var body: some Widget { FocusActivityWidget() }
 }
 
-// 앱 파스텔 토큰(src/ui/tokens.ts)과 같은 색
-private let blushBg = Color(red: 0xFD / 255, green: 0xEE / 255, blue: 0xF1 / 255)
-private let blushStrong = Color(red: 0xD9 / 255, green: 0x8A / 255, blue: 0x98 / 255)
-private let blushInk = Color(red: 0x9A / 255, green: 0x3B / 255, blue: 0x50 / 255)
-private let mintStrong = Color(red: 0x4F / 255, green: 0xA5 / 255, blue: 0x7F / 255)
-private let ink = Color(red: 0x3B / 255, green: 0x46 / 255, blue: 0x60 / 255)
+// 앱 토큰(src/ui/tokens.ts, v6 남색 '밤 달리기')과 같은 색: 집중 화면처럼 남색 밤 + 크림 글자
+private let night = Color(red: 0x23 / 255, green: 0x26 / 255, blue: 0x41 / 255)
+private let cream = Color(red: 0xFB / 255, green: 0xF8 / 255, blue: 0xF3 / 255)
+private let creamSub = cream.opacity(0.65)
 
 private extension FocusLiveAttributes.ContentState {
   var head: String {
@@ -24,7 +22,7 @@ private extension FocusLiveAttributes.ContentState {
     }
   }
   var icon: String { phase == "focus" ? "hare.fill" : (phase == "rest" ? "cup.and.saucer.fill" : "figure.walk") }
-  var tint: Color { phase == "focus" ? blushStrong : mintStrong }
+  var tint: Color { phase == "focus" ? cream : creamSub }
   var range: ClosedRange<Date> { startedAt...max(endsAt, startedAt.addingTimeInterval(1)) }
 }
 
@@ -37,7 +35,7 @@ private func ring(_ s: FocusLiveAttributes.ContentState, size: CGFloat) -> some 
     ProgressView(timerInterval: s.range, countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
       .progressViewStyle(.circular)
       .tint(s.tint)
-    Image(systemName: s.icon).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(s.tint)
+    Image(systemName: s.icon).font(.system(size: size * 0.34, weight: .regular)).foregroundStyle(s.tint)
   }
   .frame(width: size, height: size)
 }
@@ -49,17 +47,17 @@ struct FocusActivityWidget: Widget {
       HStack(spacing: 16) {
         ring(s, size: 64)
         VStack(alignment: .leading, spacing: 2) {
-          Label(s.head, systemImage: s.icon).font(.subheadline.weight(.bold)).foregroundStyle(blushInk)
-          clock(s).font(.system(size: 44, weight: .heavy, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+          Label(s.head, systemImage: s.icon).font(.subheadline.weight(.medium)).foregroundStyle(creamSub)
+          clock(s).font(.system(size: 44, weight: .light, design: .serif)).minimumScaleFactor(0.5).lineLimit(1)
           if !s.title.isEmpty { Text(s.title).font(.subheadline.weight(.semibold)).lineLimit(1) }
         }
         Spacer(minLength: 0)
       }
-      .foregroundStyle(ink)
+      .foregroundStyle(cream)
       .padding(.horizontal, 18)
       .padding(.vertical, 14)
-      .activityBackgroundTint(blushBg.opacity(0.9))
-      .activitySystemActionForegroundColor(ink)
+      .activityBackgroundTint(night)
+      .activitySystemActionForegroundColor(cream)
     } dynamicIsland: { ctx in
       let s = ctx.state
       return DynamicIsland {
@@ -67,7 +65,7 @@ struct FocusActivityWidget: Widget {
           Label(s.head, systemImage: s.icon).font(.headline).foregroundStyle(s.tint)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          clock(s).font(.title2.weight(.semibold)).multilineTextAlignment(.trailing).frame(maxWidth: 90)
+          clock(s).font(.system(.title2, design: .serif).weight(.regular)).multilineTextAlignment(.trailing).frame(maxWidth: 90)
         }
         DynamicIslandExpandedRegion(.bottom) {
           if !s.title.isEmpty { Text(s.title).font(.caption).foregroundStyle(.secondary).lineLimit(1) }

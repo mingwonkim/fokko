@@ -1,18 +1,18 @@
 import { Redirect, Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookIcon, LockIcon, NoteIcon, TodayIcon } from '@/ui/props';
+import { BarChart3, BookOpen, House, Lock } from 'lucide-react-native';
 import { Press, Text } from '@/ui/kit';
-import { color, radius, size, space } from '@/ui/tokens';
+import { color, space } from '@/ui/tokens';
 import { useSettings } from '@/data/settings';
 import { FokkoUsage } from '../../../modules/fokko-usage';
 import { iosScreenTime } from '@/data/screentime';
 
 const ITEMS = [
-  { name: 'index', label: '오늘', Icon: TodayIcon },
-  { name: 'lock', label: '잠금', Icon: LockIcon },
-  { name: 'stats', label: '기록', Icon: NoteIcon },
-  { name: 'friends', label: '도감', Icon: BookIcon },
+  { name: 'index', label: '오늘', Icon: House },
+  { name: 'lock', label: '잠금', Icon: Lock },
+  { name: 'stats', label: '기록', Icon: BarChart3 },
+  { name: 'friends', label: '도감', Icon: BookOpen },
 ] as const;
 
 export default function TabsLayout() {
@@ -26,20 +26,19 @@ export default function TabsLayout() {
   );
 }
 
-// 아래에 뜬 흰 캡슐 탭바. v5: 네 칸 같은 폭, 마당 소품 아이콘 위·이름 아래. 선택은 아이콘 색이 차고 이름이 굵어지며 아래 작은 점.
+// v6: 바탕과 같은 크림 띠 + 위 1px 선, 얇은 선 아이콘. 선택은 남색(아이콘·이름), 나머지는 흐린 먹색.
 function CapsuleBar({ state, navigateToTab }: { state: { index: number; routes: { name: string; key: string }[] }; navigateToTab: (key: string) => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ position: 'absolute', left: space.l, right: space.l, bottom: Math.max(insets.bottom, space.m) + space.xs, height: size.tabBar + 10, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.line, borderBottomWidth: 3, borderBottomColor: color.edge, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, space.s), paddingTop: space.xs, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.line, flexDirection: 'row', paddingHorizontal: space.m }}>
       {state.routes.map((r, i) => {
         const item = ITEMS.find((x) => x.name === r.name)!;
         const on = state.index === i;
         return (
           <View key={r.key} style={{ flex: 1 }} accessibilityState={{ selected: on }}>
             <Press onPress={() => navigateToTab(r.key)} label={item.label} style={st.item}>
-              <item.Icon on={on} />
-              <Text v="caption" c={on ? color.inkStrong : color.inkSub} style={{ fontWeight: on ? '800' : '600' }}>{item.label}</Text>
-              <View style={[st.dot, { backgroundColor: on ? color.accent : 'transparent' }]} />
+              <item.Icon size={23} color={on ? color.accent : color.iconDim} strokeWidth={1.6} />
+              <Text v="caption" c={on ? color.accent : color.iconDim} style={{ fontSize: 11, fontWeight: on ? '600' : '500' }}>{item.label}</Text>
             </Press>
           </View>
         );
@@ -49,6 +48,5 @@ function CapsuleBar({ state, navigateToTab }: { state: { index: number; routes: 
 }
 
 const st = StyleSheet.create({
-  item: { height: 58, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  dot: { width: 4, height: 4, borderRadius: 2 },
+  item: { height: 52, alignItems: 'center', justifyContent: 'center', gap: 3 },
 });

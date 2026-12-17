@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Platform, View } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Stamp } from '@/ui/props';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, IconButton, Quote, Text } from '@/ui/kit';
-import { color, motion, space, pastel } from '@/ui/tokens';
+import { Button, Card, IconButton, Quote, RunLine, Text } from '@/ui/kit';
+import { color, motion, space } from '@/ui/tokens';
 import { Mascot } from '@/mascot/Mascot';
 import { nowTask } from '@/data/fake';
 import { iosScreenTime, isAuthorized } from '@/data/screentime';
@@ -19,9 +19,10 @@ import { fadeOutAmbient, playAmbient, resolveSound, useSoundPrefs } from '@/audi
 import { SoundSheet } from '@/ui/SoundSheet';
 import { MemoSheet } from '@/ui/MemoSheet';
 
-// 2차(Fable): 지름 280 링(선 4, 빨강은 남은 시간만큼), 안에 토끼 140, 아래 64pt 타이머. 장면·소리는 우상단 버튼 하나.
-// 보이는 타이머(evidence 7절): 남은 시간이 빨간 호 길이로 줄어든다.
-const D = 280, SW = 4, R = (D - SW) / 2, CIRC = 2 * Math.PI * R;
+// v6 A2 '밤 달리기'(docs/v6/screens-a2): 집중 중은 남색 밤 + 세리프 큰 타이머, 토끼가 진행 선 위를 달려간다(보이는 타이머, evidence 7절).
+// 휴식은 크림 바탕에 남은 만큼 줄어드는 링(남색), 끝 화면은 칭찬 토끼.
+const D = 240, SW = 3, R = (D - SW) / 2, CIRC = 2 * Math.PI * R;
+const RUN = 168; // 달리는 토끼 크기
 
 export default function Focus() {
   const { focus, locked, lockedNames, focusLen, dnd, iosPicked, memos, rest, restLen, focusLockAll } = useSettings();
@@ -73,23 +74,25 @@ export default function Focus() {
   const mm = Math.floor(left / 60_000), ss = Math.floor((left % 60_000) / 1000);
   const nLocked = iosScreenTime ? (isAuthorized() ? iosPicked.locked ?? 0 : 0) : new Set(locked.map((p) => lockedNames[p] ?? p)).size;
   const sessionMemos = doneMin != null ? memos.filter((m) => m.at >= doneFrom) : [];
+  const { width } = useWindowDimensions();
+  const lineW = width - space.gutter * 2;
   if (rest) {
     // 휴식: 민트 칸, 남은 만큼 줄어드는 링. 끝나면 다시 집중할지 고른다(잠금 화면·끝 알림은 data/live)
     const rTotal = rest.min * 60_000, rLeft = Math.max(0, rest.startedAt + rTotal - now);
     const rm = Math.floor(rLeft / 60_000), rs = Math.floor((rLeft % 60_000) / 1000);
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxxl }}>
           <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`휴식 남은 시간 ${rm}분`}>
             <Svg width={D} height={D} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-              <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.surface} strokeWidth={SW} fill="none" />
-              <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.mint.strong} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * (1 - rLeft / rTotal)} />
+              <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.line} strokeWidth={1} fill="none" />
+              <Circle cx={D / 2} cy={D / 2} r={R} stroke={color.accent} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * (1 - rLeft / rTotal)} />
             </Svg>
             <Animated.View entering={FadeIn.duration(motion.enter)}><Mascot mood="yawn" size={160} /></Animated.View>
           </View>
           <View style={{ alignItems: 'center', gap: space.xs }}>
             <Text v="timer" num>{`${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`}</Text>
-            <Text v="label" c={pastel.mint.ink}>{rLeft > 0 ? '쉬는 중 · 물 한 잔, 기지개 한 번' : '휴식 끝'}</Text>
+            <Text v="label" c={color.inkSub}>{rLeft > 0 ? '쉬는 중 · 물 한 잔, 기지개 한 번' : '휴식 끝'}</Text>
           </View>
         </View>
         {rLeft > 0 ? (
@@ -105,11 +108,10 @@ export default function Focus() {
   }
   if (doneMin != null) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: pastel.mint.bg, padding: space.gutter }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: color.bg, padding: space.gutter }}>
         <View style={{ flex: 1, justifyContent: 'center', gap: space.xxl }}>
           <Animated.View entering={FadeIn.duration(motion.enter)} style={{ alignItems: 'center' }}>
-            <Mascot mood="praise" size={160} />
-            <View style={{ position: 'absolute', right: '22%', bottom: 4 }}><Stamp s={52} /></View>
+            <Mascot mood="praise" size={180} />
           </Animated.View>
           <Text v="title" center>{`${doneMin}분, 해냈어요`}</Text>
           <Quote line={lineOf('afterFocus')} label="집중 끝" />
@@ -135,57 +137,58 @@ export default function Focus() {
     );
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: pastel.blush.bg, padding: space.gutter }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.night, padding: space.gutter }}>
+      <StatusBar style="light" />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          {focusLockAll && (!iosScreenTime || isAuthorized()) || nLocked > 0 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Lock size={14} color={color.inkFaint} strokeWidth={1.75} /><Text v="caption" c={color.inkFaint}>{focusLockAll ? '대부분의 앱 잠금 중' : `앱 ${nLocked}개 잠금 중`}</Text></View> : null}
-          {dnd && canHoldNotifications() && !askMore ? <Text v="caption" c={color.inkFaint}>알림 보류 중</Text> : null}
+          {focusLockAll && (!iosScreenTime || isAuthorized()) || nLocked > 0 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Lock size={14} color={color.nightSub} strokeWidth={1.5} /><Text v="caption" c={color.nightSub}>{focusLockAll ? '대부분의 앱 잠금 중' : `앱 ${nLocked}개 잠금 중`}</Text></View> : null}
+          {dnd && canHoldNotifications() && !askMore ? <Text v="caption" c={color.nightSub}>알림 보류 중</Text> : null}
         </View>
         {askMore ? null : (
           <IconButton label="장면과 소리 고르기" onPress={() => setSheet(true)}>
-            {sound ? <Volume2 size={24} color={color.inkSub} strokeWidth={1.75} /> : <VolumeX size={24} color={color.inkFaint} strokeWidth={1.75} />}
+            {sound ? <Volume2 size={24} color={color.nightSub} strokeWidth={1.5} /> : <VolumeX size={24} color={color.nightSub} strokeWidth={1.5} />}
           </IconButton>
         )}
       </View>
       {hidden && !askMore ? (
-        <Card tint="butter" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, marginTop: space.s }}>
-          <BellOff size={20} color={pastel.butter.ink} strokeWidth={1.75} />
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, marginTop: space.s, backgroundColor: color.nightCard }}>
+          <BellOff size={20} color={color.nightInk} strokeWidth={1.5} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text v="label" c={pastel.butter.ink} style={{ fontWeight: '700' }}>잠금 화면에 남은 시간이 안 보여요</Text>
-            <Text v="caption" c={color.inkSub}>{Platform.OS === 'ios' ? '설정 › Fokko › 실시간 현황을 켜 주세요' : '알림을 허용하면 잠금 화면에 보여요'}</Text>
+            <Text v="label" c={color.nightInk} style={{ fontWeight: '600' }}>잠금 화면에 남은 시간이 안 보여요</Text>
+            <Text v="caption" c={color.nightSub}>{Platform.OS === 'ios' ? '설정 › Fokko › 실시간 현황을 켜 주세요' : '알림을 허용하면 잠금 화면에 보여요'}</Text>
           </View>
-          <Button kind="soft" title="켜기" style={{ height: 40, paddingHorizontal: space.l }} onPress={openAppSettings} />
-          <IconButton label="안내 닫기" onPress={() => setHidden(false)}><X size={18} color={color.inkSub} /></IconButton>
+          <Button kind="night" title="켜기" style={{ height: 40, paddingHorizontal: space.l }} onPress={openAppSettings} />
+          <IconButton label="안내 닫기" onPress={() => setHidden(false)}><X size={18} color={color.nightSub} /></IconButton>
         </Card>
       ) : null}
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxxl, paddingBottom: space.xxxl }}>
-        <View style={{ width: D, height: D, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`남은 시간 ${mm}분`}>
-          <Svg width={D} height={D} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-            <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.blush.edge} strokeWidth={SW} fill="none" />
-            <Circle cx={D / 2} cy={D / 2} r={R} stroke={pastel.blush.strong} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC} ${CIRC}`} strokeDashoffset={CIRC * p} />
-          </Svg>
-          <Mascot mood="focus" size={160} />
+      <View style={{ flex: 1, justifyContent: 'center', gap: space.xxxl }}>
+        <View style={{ alignItems: 'center', gap: space.s }} accessibilityLabel={`남은 시간 ${mm}분`}>
+          <Text v="caption" c={color.nightSub} style={{ letterSpacing: 2 }}>집중하는 중</Text>
+          <Text v="timer" c={color.nightInk} num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text>
+          <Text v="bodyStrong" c={color.nightInk} style={{ fontWeight: '500' }}>{focus?.task ?? nowTask}</Text>
+          {focus?.firstAction ? <Text v="label" c={color.nightSub} center>{`먼저 ${focus.firstAction}`}</Text> : null}
+          {focus?.ifThen ? <Text v="caption" c={color.nightSub} center>{`폰을 집고 싶으면 → ${focus.ifThen}`}</Text> : null}
         </View>
-        <View style={{ alignItems: 'center', gap: space.xs }}>
-          <Text v="timer" num>{`${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}</Text>
-          <Text v="bodyStrong" c={color.inkStrong}>{focus?.task ?? nowTask}</Text>
-        </View>
-        {focus?.firstAction || focus?.ifThen ? (
-          // v5: 칸 없이 문장 두 줄(설계서 4절 '첫 행동 카드를 없앤다')
-          <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: space.xs }}>
-            {focus.firstAction ? <Text v="label" c={color.ink} center>먼저 <Text v="label" c={pastel.blush.ink} style={{ fontWeight: '800' }}>{focus.firstAction}</Text></Text> : null}
-            {focus.ifThen ? <Text v="caption" c={color.inkSub} center>{`폰을 집고 싶으면 → ${focus.ifThen}`}</Text> : null}
+        {/* 밤 달리기: 토끼가 지나온 만큼 선 위를 달려간다 */}
+        <View style={{ height: RUN + 24 }}>
+          <View style={{ position: 'absolute', bottom: 22, left: Math.min(lineW - RUN * 0.75, Math.max(-RUN * 0.3, lineW * p - RUN * 0.55)) }}>
+            <Mascot mood="focus" size={RUN} />
           </View>
-        ) : null}
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 18 }}><RunLine ratio={p} done={color.nightInk} rest={color.nightLine} /></View>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text v="caption" c={color.nightSub} num>0</Text>
+            <Text v="caption" c={color.nightSub} num>{`${focus?.plannedMin ?? focusLen}분`}</Text>
+          </View>
+        </View>
       </View>
       {askMore ? (
-        <Card style={{ gap: space.m, marginBottom: space.s }}>
+        <Card style={{ gap: space.m, marginBottom: space.s, backgroundColor: color.bg }}>
           <Text v="heading">{focus?.plannedMin}분 했어요. 더 할까요?</Text>
           <Button kind="dark" title={`${focusLen}분까지 계속`} onPress={() => extendFocus(focusLen)} />
           <Button kind="ghost" title="여기서 끝" onPress={() => finish(0)} />
         </Card>
       ) : askStop ? (
-        <Card style={{ gap: space.m, marginBottom: space.s }}>
+        <Card style={{ gap: space.m, marginBottom: space.s, backgroundColor: color.bg }}>
           <Text v="heading">여기서 그만둘까요?</Text>
           <Text v="label" c={color.inkSub}>지금까지 한 {Math.floor((now - (focus?.startedAt ?? now)) / 60_000)}분은 기록에 남아요.</Text>
           <Button kind="dark" title="계속 집중" onPress={() => setAskStop(false)} />
@@ -193,11 +196,11 @@ export default function Focus() {
         </Card>
       ) : (
         <View style={{ flexDirection: 'row', gap: space.s }}>
-          <View style={{ flex: 1 }}><Button kind="soft" title="딴생각 메모" icon={<PencilLine size={18} color={color.ink} strokeWidth={1.75} />} onPress={() => setMemo(true)} /></View>
+          <View style={{ flex: 1 }}><Button kind="night" title="딴생각 메모" icon={<PencilLine size={18} color={color.nightInk} strokeWidth={1.5} />} onPress={() => setMemo(true)} /></View>
           <View style={{ flex: 1 }}>
             {canCancel
-              ? <Button kind="ghost" title={`취소 · ${Math.ceil((CANCEL_MS - (now - focus!.startedAt)) / 1000)}초`} onPress={cancel} />
-              : <Button kind="ghost" title="그만두기" onPress={() => setAskStop(true)} />}
+              ? <Button kind="nightGhost" title={`취소 · ${Math.ceil((CANCEL_MS - (now - focus!.startedAt)) / 1000)}초`} onPress={cancel} />
+              : <Button kind="nightGhost" title="그만두기" onPress={() => setAskStop(true)} />}
           </View>
         </View>
       )}

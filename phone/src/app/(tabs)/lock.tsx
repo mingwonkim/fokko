@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { BookOpen, ChevronRight, Hourglass, Moon, Plus } from 'lucide-react-native';
-import { Card, Chip, Press, Row, Screen, Section, Text, Toggle } from '@/ui/kit';
+import { BigMinutes, Card, Chip, Press, Row, Screen, Section, Text, Toggle } from '@/ui/kit';
+import { Mascot } from '@/mascot/Mascot';
 import { color, pastel, radius, space } from '@/ui/tokens';
-import { formatMinutes } from '@/domain/rules';
 import { iosScreenTime } from '@/data/screentime';
 import { fmtTime, SLEEP_ID, updateSettings, updateSleep, useSettings } from '@/data/settings';
 import { AccessibilityCard } from '@/ui/AccessibilityCard';
@@ -15,7 +15,7 @@ function DayStrip({ start, end }: { start: number; end: number }) {
   const s = start / 60, e = end / 60;
   const segs = s < e ? [[s, e]] : [[s, 24], [0, e]];
   return (
-    <View style={{ height: 4, borderRadius: 2, backgroundColor: color.surface, overflow: 'hidden' }}>
+    <View style={{ height: 3, borderRadius: 2, backgroundColor: color.line, overflow: 'hidden' }}>
       {segs.map(([a, b], i) => <View key={i} style={{ position: 'absolute', left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, top: 0, bottom: 0, backgroundColor: pastel.lilac.strong }} />)}
     </View>
   );
@@ -29,18 +29,21 @@ export default function LockTab() {
   const iosLocked = iosPicked.locked ?? 0; // iOS 는 고른 개수만 안다(앱 이름은 시스템만)
   const iosStudy = iosPicked.study ?? 0;
   return (
-    <Screen sky={pastel.sky.edge}>
-      <Text v="title" style={{ paddingTop: space.l }}>잠금</Text>
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingTop: space.l }}>
+        <Text v="title">잠금</Text>
+        <View style={{ marginRight: -space.s, marginBottom: -space.l }}><Mascot mood="clear" size={84} breathe={false} /></View>
+      </View>
 
       <AccessibilityCard />
 
       <Card tint="sky" style={{ paddingVertical: space.xs }}>
         <Press onPress={() => router.push('/limit')} label="하루 한계 바꾸기">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 72, borderBottomWidth: 1.5, borderBottomColor: pastel.sky.edge }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 72, borderBottomWidth: 1, borderBottomColor: color.line }}>
             <Hourglass size={20} color={pastel.sky.ink} strokeWidth={1.75} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text v="caption" c={color.inkSub}>하루 한계</Text>
-              <Text v="title" num>{formatMinutes(limitMin)}</Text>
+              <BigMinutes min={limitMin} size={40} />
             </View>
             <ChevronRight size={18} color={color.iconDim} />
           </View>

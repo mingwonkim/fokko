@@ -62,12 +62,9 @@ export default function NudgeSettings() {
         {ITEMS.map((i, k) => (
           <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, paddingVertical: space.m, borderBottomWidth: k < ITEMS.length - 1 ? 1 : 0, borderBottomColor: color.hair }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
-                <Text v="bodyStrong">{i.title}</Text>
-                {counted(i.id) ? <View style={{ height: 20, paddingHorizontal: 6, borderRadius: 6, backgroundColor: color.accentSoft, justifyContent: 'center' }}><Text v="micro" c={color.accentInk} style={{ letterSpacing: 0 }}>{`하루 ${FREE_NUDGES_PER_DAY}번`}</Text></View> : null}
-                {i.lab ? <View style={{ height: 20, paddingHorizontal: 6, borderRadius: 6, backgroundColor: color.surfaceMuted, justifyContent: 'center' }}><Text v="micro" c={color.inkSub} style={{ letterSpacing: 0 }}>실험</Text></View> : null}
-              </View>
-              <Text v="caption" c={color.inkSub}>{i.sub}</Text>
+              <Text v="bodyStrong">{i.title}</Text>
+              {/* v6: 배지 대신 설명 줄 끝에 작은 글자(제목이 줄바꿈되지 않게) */}
+              <Text v="caption" c={color.inkSub}>{i.sub}{counted(i.id) ? <Text v="caption" c={color.accent}>{`  ·  무료 하루 ${FREE_NUDGES_PER_DAY}번`}</Text> : null}{i.lab ? '  ·  실험' : ''}</Text>
               {i.pick && on(i.id) ? (
                 <Press label="앱 고르기" onPress={() => router.push({ pathname: '/ios-pick', params: { id: i.pick } })}>
                   <Text v="label" c={color.ink}>{iosPicked[i.pick] ? `${iosPicked[i.pick]}개 골랐어요 · 바꾸기 →` : '앱 고르기 →'}</Text>
@@ -84,7 +81,7 @@ export default function NudgeSettings() {
         ))}
       </Card>
       {canUse('contentNudge', plus) ? null : (
-        <Press label="플러스로 말려 주기 무제한" onPress={() => openPaywall('contentNudge')} style={{ backgroundColor: pastel.butter.bg, borderWidth: 1.5, borderColor: pastel.butter.edge, borderRadius: 8, padding: space.l }}>
+        <Press label="플러스로 말려 주기 무제한" onPress={() => openPaywall('contentNudge')} style={{ backgroundColor: pastel.butter.bg, borderWidth: 1, borderColor: pastel.butter.edge, borderRadius: 8, padding: space.l }}>
           <Text v="label" c={pastel.butter.ink}>{iosScreenTime
             ? `무료는 하루 ${FREE_NUDGES_PER_DAY}번이에요. 쇼츠·웹툰을 둘 다 켜면 쇼츠 2번·웹툰 1번, 하나만 켜면 3번(자정에 다시 세요). 플러스는 무제한 →`
             : `쇼츠·릴스·웹툰·영상 넘김은 합쳐서 하루 ${FREE_NUDGES_PER_DAY}번까지 무료예요(자정에 다시 세요). 플러스는 무제한 →`}</Text>

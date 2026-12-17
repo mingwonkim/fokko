@@ -1,67 +1,65 @@
 // 디자인 토큰 — 화면 코드에 색·크기 하드코딩 금지(프로젝트 규칙과 같은 원칙).
 import type { MascotState } from '@/domain/rules';
 
-// 6차 라이트(주인님 12/13 확정, docs/v4/design/round5·round6): 밝은 바탕 + 흰 라운드 칸 + 슬레이트 글자 + 더스티 로즈 포인트(톤 B).
-// "빨강·남색이 너무 쨍해" → 넓은 면에 진한 색 금지. 진한 색은 글자·작은 포인트에만.
-// 대비(흰 칸 기준): ink 9.4, inkSub 5.0, accentInk 7.4, onAccent(버튼 글자) on accentFill 5.4. accent(#C9707A)·iconDim 은 그림·선 전용(글자 금지).
-// 칸의 '살짝 두께' = 아래 테두리 edge. 크림·베이지·갈색 테두리는 쓰지 않는다(주인님 취향).
+// v6 A2 남색 '밤 달리기'(주인님 12/17 확정, docs/v6/refs.md·screens-a2): 크림 바탕 1 + 남색 강조 1 + 따뜻한 먹색 보조 1.
+// 칸은 그림자·아래 두께 없이 바탕보다 한 단계 진한 톤으로만 구분, 선은 1px. 집중 화면만 남색 밤(night).
+// 대비(크림 칸 #F4EFE7 기준): ink 13.6, inkSub 5.2, accent(남색) 13.9, onAccent(크림) on accent 14.9.
 export const color = {
-  bg: '#F6F7FB',
-  surface: '#FFFFFF',
-  surfaceMuted: '#EEF0F5',
-  ink: '#3B4660',
-  inkStrong: '#2E3850', // 선택된 탭·큰 숫자
-  inkSub: '#525B72', // 파스텔 칸 위에서도 4.5:1 넘게(Fable 12/13)
-  inkFaint: '#525B72',
-  iconDim: '#8E97B3',
-  line: '#E3E6EF', // 칸 테두리
-  noteLine: '#C9CFDC', // 한마디 쪽지 테두리
-  edge: '#DDE1EC', // 칸 아래 두께
-  hair: '#EEF0F5', // 목록 구분선
-  track: '#E6E9F2', // 막대 홈
-  barFill: '#8C95B0', // 막대 그래프(그림 3:1)
-  accent: '#C9707A', // 더스티 로즈 — 집중 진행 링·막대·집게 같은 그림 포인트(글자 금지)
-  accentFill: '#EBBFC6', // 집중 시작 버튼 면
-  accentEdge: '#D9A6AE', // 집중 시작 버튼 아래 두께
-  onAccent: '#7A3340', // 집중 시작 버튼 글자·아이콘
-  accentInk: '#8A3D49', // 장밋빛 글자(라벨)
-  accentSoft: '#F8E6E8',
-  good: '#1F6B47',
-  goodSoft: '#E2F2EA',
-  warn: '#8A5A00',
-  warnSoft: '#FFF1CC',
-  calm: '#DDE2EE', // 선택된 탭 면·보통 버튼 면
-  calmEdge: '#C9D0E0',
-  calmSoft: '#ECEEF4', // 남색 계열 아이콘 동그라미
-  dark: '#3B4660',
-  onDark: '#FFFFFF',
-  scrim: '#3B466047', // 28% 슬레이트(진한 가림막 금지)
-  aura: '#C9707A', // 집중 무대 뒤 오라에만
-  bokeh: '#C9D2F0',
-  on: '#8B78D0', // 스위치 켜짐 트랙(진한 라일락 — 분홍은 오류처럼 보여서)
-  off: '#CFCBE0', // 스위치 꺼짐 트랙
-  over: '#E8877C', // 한계 넘음 경고 전용(막대·배지)
-  // v5 손맛(astra 설계서 docs/v5/app-design-spec.md): 소품·아이콘 선은 토끼 그림처럼 굵고 고른 선. 갈색은 그림 선에만.
-  paper: '#FFFFFF', // 쪽지·팻말 종이
-  outline: '#3B4660', // 소품·탭 아이콘 선(본문색과 같음)
-  artOutline: '#4A3226', // 나무 팻말·도장 같은 마당 소품 선(글자 금지)
-  tape: '#CFE2F3', // 마스킹 테이프
-  wood: '#F4D9A8', // 팻말 판(작은 면만)
-  heroFill: '#E8A9B4', // 주인공 버튼 면(Fable 12/15 '더 진하게') — onAccent 글자 4.53:1
-  heroEdge: '#B86E7C', // 주인공 버튼 아래 두께·테두리
+  bg: '#FBF8F3',
+  surface: '#F4EFE7', // 칸 = 한 단계 진한 톤
+  surfaceMuted: '#EEE8DE',
+  ink: '#2B2724',
+  inkStrong: '#1F1C1A', // 선택된 탭·큰 숫자
+  inkSub: '#6B625B',
+  inkFaint: '#6B625B',
+  iconDim: '#A39A90',
+  line: '#E9E2D7', // 1px 선
+  noteLine: '#E9E2D7',
+  edge: '#F4EFE7', // 아래 두께 없앰(칸과 같은 색)
+  hair: '#ECE6DC', // 목록 구분선
+  track: '#ECE6DC', // 막대 홈
+  barFill: '#DCD3C6', // 막대 그래프(오늘만 남색)
+  accent: '#1B2342', // 남색 — 진행 선·오늘 막대·선택 표시
+  accentFill: '#1B2342', // 집중 시작 버튼 면
+  accentEdge: '#1B2342',
+  onAccent: '#FBF8F3', // 남색 위 글자·아이콘(크림)
+  accentInk: '#1B2342',
+  accentSoft: '#E8E7EC',
+  good: '#2F5D46',
+  goodSoft: '#E9EEE6',
+  warn: '#7A5500',
+  warnSoft: '#F6EEDA',
+  calm: '#EEE8DE', // 선택된 칸 면·보통 버튼 면
+  calmEdge: '#DDD5C8',
+  calmSoft: '#EEE8DE', // 아이콘 동그라미
+  dark: '#1B2342',
+  onDark: '#FBF8F3',
+  scrim: '#1B234247', // 28% 남색 가림막
+  aura: '#1B2342', // (쓰지 않음, 호환용)
+  bokeh: '#EEE8DE',
+  on: '#1B2342', // 스위치 켜짐 트랙
+  off: '#DDD5C8', // 스위치 꺼짐 트랙
+  over: '#B4483F', // 한계 넘음 경고 전용(막대·배지)
+  // 밤 달리기(집중 화면 시그니처): 남색 밤 + 크림 글자, 지나온 선은 크림, 남은 선은 크림 25%.
+  night: '#232641',
+  nightInk: '#FBF8F3',
+  nightSub: '#FBF8F3A6',
+  nightLine: '#FBF8F340',
+  nightCard: '#FBF8F314', // 남색 위 안내 칸
+  // v5 소품 색(호환용 별칭) — 소품은 v6에서 모두 없앴다.
+  paper: '#F4EFE7',
+  outline: '#2B2724',
+  artOutline: '#2B2724',
+  tape: '#E9E2D7',
+  wood: '#EEE8DE',
+  heroFill: '#1B2342', // 주인공 버튼 = 남색 면
+  heroEdge: '#1B2342',
 } as const;
 
-// 파스텔(주인님 12/13 '색이 너무 없음 → 파스텔 톤으로'): 역할마다 한 색 고정. 넓은 면은 bg(아주 연하게), 진한 색은 ink(글자·아이콘)·mid(막대·점)만.
-// 하늘=시간·폰 사용, 분홍=집중, 민트=쉼·완료·공부, 노랑=미션·목표, 보라=잠·잠금 시간. ink 는 각 bg 위 4.5:1 이상.
-export const pastel = {
-  sky: { bg: '#EAF4FC', edge: '#CFE2F3', ink: '#2F5F8A', mid: '#9CC3E6', strong: '#5F93C4' },
-  blush: { bg: '#FDEEF1', edge: '#F3D3DA', ink: '#9A3B50', mid: '#E8AEB7', strong: '#D98A98' },
-  mint: { bg: '#EAF6EE', edge: '#CBE7D6', ink: '#2C6B47', mid: '#94D0B2', strong: '#4FA57F' },
-  butter: { bg: '#FFF6DC', edge: '#F1E1B0', ink: '#7A5500', mid: '#E6C766', strong: '#D9A200' },
-  lilac: { bg: '#F2EEFB', edge: '#DCD3F3', ink: '#5B4A9E', mid: '#BDB1E6', strong: '#8B78D0' },
-} as const;
+// v6: 역할별 파스텔을 없애고 모두 같은 크림 톤 + 남색으로 묶는다(색 수 줄이기). 키는 화면 코드 호환용.
+const tone = { bg: '#F4EFE7', edge: '#E9E2D7', ink: '#1B2342', mid: '#DCD3C6', strong: '#1B2342' };
+export const pastel = { sky: tone, blush: tone, mint: tone, butter: tone, lilac: tone } as const;
 export type Tint = keyof typeof pastel;
-// 칸 채움 방식(fill)으로 확정(주인님 12/13 '파스텔 버전 출시', Fable 비교 docs/v4/design/round8). 한 화면에 채움색 3종까지, 진한 색은 1~2곳.
 
 // 배경은 한 색으로 통일. 상태는 토끼 그림·문구로 전한다. 키는 화면 코드 호환용.
 export const stateTint: Record<MascotState, string> = {
@@ -77,15 +75,20 @@ export const stateTint: Record<MascotState, string> = {
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 24, section: 28, xxxl: 32, gutter: 20 } as const;
 export const radius = { s: 14, m: 20, l: 24, xl: 28, btn: 18, pill: 999 } as const; // 입력 14, 버튼 18, 칸 20, 큰 칸 24, 시트 28
 
+// v6 글꼴(assets/fonts, _layout 에서 읽음): 숫자 Fraunces, 한마디·제목 고운바탕. 나머지는 시스템 글꼴.
+export const font = { num: 'Fraunces-Regular', numLight: 'Fraunces-Light', serif: 'GowunBatang-Regular', serifBold: 'GowunBatang-Bold' } as const;
+// 큰 숫자(홈 오늘 집중·기록 이번 주): 숫자는 Fraunces, 단위는 고운바탕 작게.
+export const big = { fontFamily: font.num, fontSize: 72, lineHeight: 76, fontWeight: '400' as const, letterSpacing: -2 } as const;
+
 export const type = {
   // 12·13·15·17·20·22·28·34 (+타이머 64).
-  timer: { fontSize: 64, lineHeight: 72, fontWeight: '600' as const, letterSpacing: -1.5 },
-  quote: { fontSize: 19, lineHeight: 28, fontWeight: '700' as const, letterSpacing: -0.3 }, // v5: 집중 시작 버튼보다 약하게(Fable 12/15)
-  hero2: { fontSize: 20, lineHeight: 26, fontWeight: '800' as const, letterSpacing: -0.3 }, // 주인공 버튼 글자(v5)
-  sentence: { fontSize: 20, lineHeight: 30, fontWeight: '600' as const, letterSpacing: -0.3 }, // 숫자 칸 대신 문장 요약(v5): 숫자만 굵게 // 하루 한마디(빨랫줄 쪽지) — 쪽지 폭에 맞춰 22
-  num: { fontSize: 28, lineHeight: 32, fontWeight: '900' as const, letterSpacing: -0.6 }, // 칸 안 큰 숫자
-  hero: { fontSize: 34, lineHeight: 40, fontWeight: '700' as const, letterSpacing: -0.6 },
-  title: { fontSize: 28, lineHeight: 36, fontWeight: '700' as const, letterSpacing: -0.5 },
+  timer: { fontFamily: font.numLight, fontSize: 88, lineHeight: 96, fontWeight: '400' as const, letterSpacing: -3 }, // v6: 세리프 숫자(Fraunces)
+  quote: { fontFamily: font.serif, fontSize: 19, lineHeight: 31, fontWeight: '400' as const, letterSpacing: -0.2 }, // v5: 집중 시작 버튼보다 약하게(Fable 12/15)
+  hero2: { fontSize: 17, lineHeight: 24, fontWeight: '600' as const, letterSpacing: -0.1 }, // 주인공 버튼 글자(v5)
+  sentence: { fontSize: 17, lineHeight: 26, fontWeight: '500' as const, letterSpacing: -0.2 }, // 숫자 칸 대신 문장 요약(v5): 숫자만 굵게 // 하루 한마디(빨랫줄 쪽지) — 쪽지 폭에 맞춰 22
+  num: { fontFamily: font.num, fontSize: 30, lineHeight: 34, fontWeight: '400' as const, letterSpacing: -0.6 }, // 칸 안 큰 숫자
+  hero: { fontFamily: font.num, fontSize: 44, lineHeight: 48, fontWeight: '400' as const, letterSpacing: -1 },
+  title: { fontFamily: font.serifBold, fontSize: 27, lineHeight: 36, fontWeight: '400' as const, letterSpacing: -0.4 },
   heading: { fontSize: 20, lineHeight: 28, fontWeight: '700' as const, letterSpacing: -0.3 },
   body: { fontSize: 17, lineHeight: 26, fontWeight: '400' as const },
   bodyStrong: { fontSize: 17, lineHeight: 26, fontWeight: '600' as const },
@@ -94,7 +97,7 @@ export const type = {
   micro: { fontSize: 12, lineHeight: 16, fontWeight: '600' as const, letterSpacing: 0.6 },
 } as const;
 
-export const size = { tabBar: 56, button: 56, hero: 64, row: 60, touch: 44, propLine: 2.5 } as const;
+export const size = { tabBar: 56, button: 56, hero: 64, row: 60, touch: 44, propLine: 1.5 } as const;
 
 export const motion = {
   press: { damping: 24, stiffness: 320 },

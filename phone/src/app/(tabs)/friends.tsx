@@ -28,7 +28,7 @@ export default function Friends() {
         <Text v="caption" c={color.inkFaint}>모은 칭호 3 / {TITLES.length}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.m }}>
           {TITLES.map((x, i) => (
-            <View key={x.t} accessibilityLabel={`${x.t}${x.on ? '' : ' · 아직 잠김'}`} style={{ width: '30.5%', aspectRatio: 1, borderRadius: radius.m, backgroundColor: x.on ? EARNED[i % 3].bg : color.surface, borderWidth: 1, borderColor: x.on ? EARNED[i % 3].edge : color.line, borderBottomWidth: 3, borderBottomColor: x.on ? EARNED[i % 3].edge : color.edge, alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.s, opacity: x.on ? 1 : 0.6 }}>
+            <View key={x.t} accessibilityLabel={`${x.t}${x.on ? '' : ' · 아직 잠김'}`} style={{ width: '30.5%', aspectRatio: 1, borderRadius: radius.m, backgroundColor: x.on ? EARNED[i % 3].bg : color.surface, borderWidth: 1, borderColor: x.on ? EARNED[i % 3].edge : color.line, borderBottomWidth: 1, borderBottomColor: x.on ? EARNED[i % 3].edge : color.edge, alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.s, opacity: x.on ? 1 : 0.6 }}>
               <Award size={28} color={x.on ? EARNED[i % 3].ink : color.iconDim} strokeWidth={1.75} />
               <Text v="caption" c={x.on ? EARNED[i % 3].ink : color.inkSub} center style={x.on ? { fontWeight: '700' } : undefined}>{x.t}</Text>
             </View>
