@@ -546,3 +546,6 @@
 - [ ] 하루 한마디 92줄 전부 다시 다듬기(주인님 12/15 추가) — 완료 조건: Fable·astra 각각 지적+고친 안 받아 비교, docs/v5/quotes-draft.md '지금→바꾼 안' 표, 미리보기 띄움, 주인님 확인 뒤 앱 반영
   - [x] 1차안: Fable 기본 + astra 3줄, docs/v5/quotes-draft.md (원안 docs/v5/quotes-fable.md·quotes-astra.md), HTML 미리보기 띄움
   - [ ] 주인님 확인 → src/content/motivation.ts 반영
+- [ ] 3차 방향 시안(주인님 v5 피드백 '동화책 같아 거부감', 코디네이터 task_8b3e60547c7e) — 완료 조건: A 깔끔·B 말랑 각 홈·집중 중·기록 docs/v6/screens, refs.md, Fable 검토, 6장 띄움, 주인님 고르기 전 앱 반영 금지
+  - [x] 시안 6장(HTML→캡처, docs/v6/src/gen.mjs), Mobbin 근거 docs/v6/refs.md, Fable 검토 docs/v6/fable-review.md(추천 A) 일부 반영, all.png 띄움
+  - [ ] 주인님 A/B 고르기 → 앱 본선 반영·설치
